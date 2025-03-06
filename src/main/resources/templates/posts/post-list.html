@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h2>All Blog Posts</h2>
+    
+    <!-- Category Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <form th:action="@{/posts}" method="get" class="form-inline">
+                <div class="input-group">
+                    <select name="categoryId" class="form-select">
+                        <option value="">All Categories</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"
+                                th:selected="${category.id == selectedCategory}">
+                        </option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div sec:authorize="isAuthenticated()">
+        <a class="btn btn-primary mb-3" th:href="@{/posts/create}">Create New Post</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Title</th>
+            <th>Created At</th>
+            <th>👍 Likes</th>
+            <th>👎 Dislikes</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- 'posts' jest listą przekazaną przez kontroler do modelu -->
+        <tr th:each="post : ${posts}">
+            <td th:text="${post.title}">Post title</td>
+            <td th:text="${post.createdAt}">2025-01-01</td>
+            <td th:text="${post.likesCount}">0</td>
+            <td th:text="${post.dislikesCount}">0</td>
+            <td>
+                <a th:href="@{/posts/{id}(id=${post.id})}" class="btn btn-sm btn-info">View</a>
+                <div sec:authorize="isAuthenticated()" style="display: inline;">
+                    <a th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ADMIN'')')}"
+                       th:href="@{/posts/edit/{id}(id=${post.id})}" 
+                       class="btn btn-sm btn-warning">Edit</a>
+                    <a th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ADMIN'')')}"
+                       th:href="@{/posts/delete/{id}(id=${post.id})}" 
+                       class="btn btn-sm btn-danger">Delete</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

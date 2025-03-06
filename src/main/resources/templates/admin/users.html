@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}">
+    <title>User Management</title>
+</head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<div class="container mt-4">
+    <h2>User Management</h2>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button type="button" 
+                                    th:class="'btn btn-sm ' + (${user.roles.contains('ROLE_ADMIN')} ? 'btn-danger' : 'btn-outline-danger')"
+                                    th:onclick="'toggleRole(' + ${user.id} + ', \'ADMIN\')'">
+                                Admin
+                            </button>
+                            <button type="button" 
+                                    th:class="'btn btn-sm ' + (${user.roles.contains('ROLE_USER')} ? 'btn-success' : 'btn-outline-success')"
+                                    th:onclick="'toggleRole(' + ${user.id} + ', \'USER\')'">
+                                User
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" 
+                                th:onclick="'deleteUser(' + ${user.id} + ')'"
+                                th:unless="${user.username == #authentication.name}">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function toggleRole(userId, role) {
+    fetch(`/admin/users/${userId}/role/${role}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Failed to toggle role');
+        location.reload();
+    })
+    .catch(error => alert('Error: ' + error.message));
+}
+
+function deleteUser(userId) {
+    if (!confirm('Are you sure you want to delete this user?')) return;
+    
+    fetch(`/admin/users/${userId}`, {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Failed to delete user');
+        location.reload();
+    })
+    .catch(error => alert('Error: ' + error.message));
+}
+</script>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

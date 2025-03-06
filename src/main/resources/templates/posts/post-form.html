@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h2 th:text="${post.id == null ? 'Create Post' : 'Edit Post'}">Post Form</h2>
+
+    <form th:action="@{${post.id == null ? '/posts/create' : '/posts/edit/' + post.id}}"
+          method="post" th:object="${post}">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input
+                    type="text" class="form-control" id="title"
+                    th:field="*{title}" required />
+            <div class="text-danger" th:errors="*{title}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="content" class="form-label">Content</label>
+            <textarea
+                    class="form-control" id="content" rows="5"
+                    th:field="*{content}" required></textarea>
+            <div class="text-danger" th:errors="*{content}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <select class="form-select" id="category" th:field="*{category.id}">
+                <option value="" disabled selected>-- Select category --</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat.id}"
+                        th:text="${cat.name}"></option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a th:href="@{/posts}" class="btn btn-secondary">Cancel</a>
+    </form>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

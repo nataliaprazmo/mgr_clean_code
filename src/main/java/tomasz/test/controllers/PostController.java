@@ -1,0 +1,199 @@
+package tomasz.test.controllers;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import tomasz.test.models.Post;
+import tomasz.test.models.User;
+import tomasz.test.services.*;
+import tomasz.test.exceptions.*;
+import java.util.Map;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/posts")
+public class PostController {
+    private final PostService postService;
+    private final CategoryService categoryService;
+    private final UserService userService;
+    private final LikeService likeService;
+
+    @GetMapping
+    public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
+        if (categoryId != null) {
+            model.addAttribute("posts", postService.findByCategory(categoryId));
+            model.addAttribute("selectedCategory", categoryId);
+        } else {
+            model.addAttribute("posts", postService.findAll());
+        }
+        model.addAttribute("categories", categoryService.findAll());
+        return "posts/post-list";
+    }
+
+    @GetMapping("/{id}")
+    public String viewPost(@PathVariable Long id, Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+            model.addAttribute("post", post);
+            return "posts/post-detail";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
+
+    @GetMapping("/create")
+    public String createPostForm(Model model) {
+        model.addAttribute("post", new Post());
+        model.addAttribute("categories", categoryService.findAll());
+        return "posts/post-form";
+    }
+
+    @PostMapping("/create")
+    public String createPost(@ModelAttribute("post") @Valid Post post,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
+        try {
+            if (bindingResult.hasErrors()) {
+                model.addAttribute("categories", categoryService.findAll());
+                return "posts/post-form";
+            }
+
+            if (post.getContent().trim().isEmpty()) {
+                throw PostException.emptyContent();
+            }
+
+            String username = authentication.getName();
+            userService.findByUsername(username)
+                    .ifPresent(post::setAuthor);
+
+            postService.save(post);
+            return "redirect:/posts";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("categories", categoryService.findAll());
+            return "posts/post-form";
+        }
+    }
+
+    @GetMapping("/edit/{id}")
+    public String editPostForm(@PathVariable Long id, Model model, Authentication authentication) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(post, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            model.addAttribute("post", post);
+            model.addAttribute("categories", categoryService.findAll());
+            return "posts/post-form";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
+
+    @PostMapping("/edit/{id}")
+    public String editPost(@PathVariable Long id,
+            @ModelAttribute("post") @Valid Post updatedPost,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
+        try {
+            if (bindingResult.hasErrors()) {
+                model.addAttribute("categories", categoryService.findAll());
+                return "posts/post-form";
+            }
+
+            Post existingPost = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(existingPost, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            existingPost.setTitle(updatedPost.getTitle());
+            existingPost.setContent(updatedPost.getContent());
+            existingPost.setCategory(updatedPost.getCategory());
+            postService.save(existingPost);
+            return "redirect:/posts";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("categories", categoryService.findAll());
+            return "posts/post-form";
+        }
+    }
+
+    private boolean canEditPost(Post post, Authentication authentication) {
+        if (authentication == null)
+            return false;
+
+        User user = userService.findByUsername(authentication.getName())
+                .orElseThrow(UserException::notFound);
+
+        return user.getRoles().contains("ROLE_ADMIN") ||
+                post.getAuthor().getId().equals(user.getId());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseBody
+    public ResponseEntity<?> deletePost(@PathVariable Long id, Authentication authentication) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            if (!post.getAuthor().equals(user) &&
+                    !user.getRoles().contains("ROLE_ADMIN")) {
+                throw PostException.unauthorized();
+            }
+
+            postService.deleteById(id);
+            return ResponseEntity.ok().build();
+        } catch (CustomException e) {
+            return ResponseEntity.status(e.getStatus())
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/like")
+    @ResponseBody
+    public ResponseEntity<?> likePost(@PathVariable Long id, Authentication authentication) {
+        return handleLikeDislike(id, authentication, true);
+    }
+
+    @PostMapping("/{id}/dislike")
+    @ResponseBody
+    public ResponseEntity<?> dislikePost(@PathVariable Long id, Authentication authentication) {
+        return handleLikeDislike(id, authentication, false);
+    }
+
+    private ResponseEntity<?> handleLikeDislike(Long postId, Authentication authentication, boolean isLike) {
+        try {
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            likeService.toggleLike(postId, user.getId(), isLike);
+            Post post = postService.findById(postId)
+                    .orElseThrow(PostException::notFound);
+
+            return ResponseEntity.ok().body(Map.of(
+                    "likes", post.getLikesCount(),
+                    "dislikes", post.getDislikesCount()));
+        } catch (CustomException e) {
+            return ResponseEntity.status(e.getStatus())
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+}

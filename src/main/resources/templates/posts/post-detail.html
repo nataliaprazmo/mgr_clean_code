@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h2 th:text="${post.title}">Post Title</h2>
+    <p class="text-muted">
+        Created at: <span th:text="${post.createdAt}">2025-01-01</span> &nbsp;|&nbsp;
+        Author: <span th:text="${post.author?.username}">AuthorName</span>
+    </p>
+    <hr>
+    <h1 th:text="${post.title}">Post Title</h1>
+    <div class="post-content" th:text="${post.content}">
+        Post content goes here...
+    </div>
+
+    <p><strong>Category:</strong>
+        <span th:text="${post.category != null ? post.category.name : 'No category'}"></span>
+    </p>
+
+    <div sec:authorize="isAuthenticated()" class="mt-3">
+        <button onclick="handleLike(true)" class="btn btn-outline-primary">
+            👍 <span id="likes-count" th:text="${post.likesCount}">0</span>
+        </button>
+        <button onclick="handleLike(false)" class="btn btn-outline-danger">
+            👎 <span id="dislikes-count" th:text="${post.dislikesCount}">0</span>
+        </button>
+    </div>
+
+    <a th:href="@{/posts}" class="btn btn-primary">Back to List</a>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+
+<script th:inline="javascript">
+    function handleLike(isLike) {
+        const postId = /*[[${post.id}]]*/ 0;
+        const url = `/posts/${postId}/${isLike ? 'like' : 'dislike'}`;
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('likes-count').textContent = data.likes;
+            document.getElementById('dislikes-count').textContent = data.dislikes;
+        })
+        .catch(error => console.error('Error:', error));
+    }
+</script>
+</body>
+</html>

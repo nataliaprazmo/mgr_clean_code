@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+
+<div class="container-fluid px-4 py-5 my-4">
+    <div class="row align-items-center justify-content-center">
+        <div class="col-lg-6 text-center">
+            <h1 class="display-5 fw-bold mb-4 text-gradient">Welcome to PostLiker</h1>
+            <p class="lead mb-4 px-4">Share your thoughts, engage with others.</p>
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a th:href="@{/posts/create}" sec:authorize="isAuthenticated()" 
+                   class="btn btn-outline-primary btn-lg px-4 shadow-sm">
+                   <i class="bi bi-plus-circle"></i> Create Post
+                </a>
+                <a th:href="@{/posts}" class="btn btn-outline-primary btn-lg px-4 shadow-sm">
+                    <i class="bi bi-book"></i> Browse Posts
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row mb-5">
+        <!-- Recent Posts Section -->
+        <div class="col-md-8">
+            <h2 class="border-bottom pb-2 mb-4">
+                <i class="bi bi-clock-history"></i> Recent Posts
+            </h2>
+            <div class="row row-cols-1 row-cols-md-2 g-4" th:if="${recentPosts != null and !recentPosts.empty}">
+                <div class="col" th:each="post : ${recentPosts}">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${post.title}">Post Title</h5>
+                            <p class="card-text text-truncate" th:text="${post.content}">Content preview...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy')}">Date</small>
+                                <div class="btn-group">
+                                    <a th:href="@{/posts/{id}(id=${post.id})}" class="btn btn-sm btn-outline-primary">Read More</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-info" th:if="${recentPosts == null or recentPosts.empty}">
+                No posts available yet. Be the first to create one!
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Categories Widget -->
+            <div class="card mb-4">
+                <div class="card-header">Categories</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <ul class="list-unstyled mb-0" th:if="${categories != null}">
+                                <li th:each="category : ${categories}">
+                                    <a th:href="@{/posts(categoryId=${category.id})}" 
+                                       th:text="${category.name}"
+                                       class="text-decoration-none">
+                                        Category name
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Widget -->
+            <div class="card">
+                <div class="card-header">Blog Statistics</div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-file-text"></i>
+                            Total Posts: <span th:text="${totalPosts ?: 0}">0</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-people"></i>
+                            Active Users: <span th:text="${activeUsers ?: 0}">0</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-tags"></i>
+                            Categories: <span th:text="${totalCategories ?: 0}">0</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

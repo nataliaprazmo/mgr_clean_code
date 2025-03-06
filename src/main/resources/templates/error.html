@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<div class="container mt-4">
+    <div class="alert alert-danger">
+        <h1>Error</h1>
+        <p>An error occurred: <span th:text="${error}">Error Message</span></p>
+        <p>Status: <span th:text="${status}">Status Code</span></p>
+        <a href="/" class="btn btn-primary">Return to Home</a>
+    </div>
+</div>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>
