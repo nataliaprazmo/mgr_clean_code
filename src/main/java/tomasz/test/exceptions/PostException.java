@@ -26,4 +26,9 @@ public class PostException extends CustomException {
   public static PostException titleTooLong() {
     return new PostException("Post title exceeds maximum length", HttpStatus.BAD_REQUEST);
   }
+
+  // needed for L1 builder
+  public static PostException fromMessage(String message) {
+    return new PostException(message, HttpStatus.BAD_REQUEST);
+  }
 }
