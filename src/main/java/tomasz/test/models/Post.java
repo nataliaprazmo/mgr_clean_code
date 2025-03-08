@@ -60,34 +60,21 @@ public class Post {
 
     // start L1 builder
     public static class PostBuilder {
+        private Long id;
         private String title;
         private String content;
         private Category category;
         private User author;
+        private LocalDateTime createdAt;
         private Set<Like> likes = new HashSet<>();
 
-        public PostBuilder title(String title) {
-            this.title = title;
+        public PostBuilder id(Long id) {
+            this.id = id;
             return this;
         }
 
-        public PostBuilder content(String content) {
-            this.content = content;
-            return this;
-        }
-
-        public PostBuilder category(Category category) {
-            this.category = category;
-            return this;
-        }
-
-        public PostBuilder author(User author) {
-            this.author = author;
-            return this;
-        }
-
-        public PostBuilder addLike(Like like) {
-            this.likes.add(like);
+        public PostBuilder createdAt(LocalDateTime createdAt) {
+            this.createdAt = createdAt;
             return this;
         }
 
@@ -95,12 +82,18 @@ public class Post {
             validate();
 
             Post post = new Post();
+            if (id != null) {
+                post.setId(id);  // set the ID if it exists
+            }
             post.setTitle(title);
             post.setContent(content);
             post.setCategory(category);
             post.setAuthor(author);
             post.setLikes(likes);
-            post.setCreatedAt(LocalDateTime.now());
+
+            if (createdAt != null) {
+                post.setCreatedAt(createdAt);
+            }
 
             return post;
         }
@@ -137,10 +130,12 @@ public class Post {
 
     public PostBuilder toBuilder() {
         return new PostBuilder()
+                .id(this.id)
                 .title(this.title)
                 .content(this.content)
                 .category(this.category)
-                .author(this.author);
+                .author(this.author)
+                .createdAt(this.createdAt);
     }
 
 //    end L1 builder

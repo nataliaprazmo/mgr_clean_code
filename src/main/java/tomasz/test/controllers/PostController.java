@@ -69,10 +69,10 @@ public class PostController {
             }
 
 //            old code + in params changed name from post to postData
-            if (postData.getContent().trim().isEmpty()) {
-                throw PostException.emptyContent();
-            }
-
+//            if (postData.getContent().trim().isEmpty()) {
+//                throw PostException.emptyContent();
+//            }
+//
 //            String username = authentication.getName();
 //            userService.findByUsername(username)
 //                    .ifPresent(post::setAuthor);
@@ -82,7 +82,6 @@ public class PostController {
 
             // Use the builder to create a validated post
             Post post = Post.customBuilder()
-                    .id(postData.getId())
                     .title(postData.getTitle())
                     .content(postData.getContent())
                     .category(postData.getCategory())
@@ -142,12 +141,9 @@ public class PostController {
 //            existingPost.setCategory(updatedPost.getCategory());
 
             Post updatedPost = existingPost.toBuilder()
-                    .id(existingPost.getId())
                     .title(updatedPostData.getTitle())
                     .content(updatedPostData.getContent())
                     .category(updatedPostData.getCategory())
-                    .author(existingPost.getAuthor())
-                    .createdAt(existingPost.getCreatedAt())
                     .build();
 
 //            postService.save(existingPost);

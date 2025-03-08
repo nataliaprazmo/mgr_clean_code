@@ -27,9 +27,15 @@ public class Like {
 
     //  start L1 builder
     public static class LikeBuilder {
+        private Long id;
         private Post post;
         private User user;
         private boolean isLike;
+
+        public LikeBuilder id(Long id) {
+            this.id = id;
+            return this;
+        }
 
         public LikeBuilder post(Post post) {
             this.post = post;
@@ -48,6 +54,7 @@ public class Like {
 
         public Like build() {
             Like like = new Like();
+            like.setId(id);
             like.setPost(post);
             like.setUser(user);
             like.setLike(isLike);
@@ -61,6 +68,7 @@ public class Like {
 
     public LikeBuilder toBuilder() {
         return new LikeBuilder()
+                .id(this.id)
                 .post(this.post)
                 .user(this.user)
                 .isLike(this.isLike);
