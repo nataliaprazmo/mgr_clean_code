@@ -196,4 +196,26 @@ public class PostController {
                     .body(Map.of("error", e.getMessage()));
         }
     }
+
+    @GetMapping("/delete/{id}")
+    public String deletePostGet(@PathVariable Long id, Authentication authentication, Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            if (!post.getAuthor().equals(user) &&
+                    !user.getRoles().contains("ROLE_ADMIN")) {
+                throw PostException.unauthorized();
+            }
+
+            postService.deleteById(id);
+            return "redirect:/posts";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
 }
