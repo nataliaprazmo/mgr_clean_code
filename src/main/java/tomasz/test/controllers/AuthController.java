@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.security.JwtUtil;
 
 import java.net.URLEncoder;
@@ -46,7 +47,8 @@ public class AuthController {
       jwtCookie.setHttpOnly(true);
       jwtCookie.setMaxAge(24 * 60 * 60); // 24 hours
       response.addCookie(jwtCookie);
-
+      //usage L1 Singleton
+      DatabaseLogger.getInstance().info("jwt cookie created");
       return ResponseEntity.ok()
           .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
           .body(Map.of(
@@ -55,6 +57,7 @@ public class AuthController {
               "roles", userDetails.getAuthorities()));
     } catch (BadCredentialsException e) {
       log.error("Authentication failed for user: {}", request.username());
+
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
           .body(Map.of("error", "Invalid credentials"));
     }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.services.*;
@@ -32,6 +33,8 @@ public class PostController {
             model.addAttribute("posts", postService.findAll());
         }
         model.addAttribute("categories", categoryService.findAll());
+        //usage L1 Singleton
+        DatabaseLogger.getInstance().info("posts list");
         return "posts/post-list";
     }
 
@@ -41,6 +44,8 @@ public class PostController {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
             model.addAttribute("post", post);
+            //usage L1 Singleton
+            DatabaseLogger.getInstance().info("showing post: " + post);
             return "posts/post-detail";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
@@ -52,6 +57,8 @@ public class PostController {
     public String createPostForm(Model model) {
         model.addAttribute("post", new Post());
         model.addAttribute("categories", categoryService.findAll());
+        //usage L1 Singleton
+        DatabaseLogger.getInstance().info("post create form");
         return "posts/post-form";
     }
 

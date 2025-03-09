@@ -1,31 +1,31 @@
 package tomasz.test.databases;
-
 import java.sql.*;
 
+//start L1 Singleton
 public class LogsDatabaseConnection {
-    private static LogsDatabaseConnection instance;
+    private static volatile LogsDatabaseConnection instance;
     private Connection connection;
-
-    private final String URL = "jdbc:h2:file:./secondarydb;DB_CLOSE_DELAY=-1";
-    private final String USERNAME = "sa"; // Default H2 username
-    private final String PASSWORD = ""; // Default empty password
+    private final String URL = "jdbc:h2:file:./logsDatabase;DB_CLOSE_DELAY=-1";
+    private final String USERNAME = "sa";
+    private final String PASSWORD = "";
 
     private LogsDatabaseConnection() {
         try {
-            // Load the H2 JDBC driver
             Class.forName("org.h2.Driver");
-
             this.connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
-
             initializeDatabase();
         } catch (ClassNotFoundException | SQLException e) {
             throw new RuntimeException("Failed to initialize H2 database connection", e);
         }
     }
 
-    public static synchronized LogsDatabaseConnection getInstance() {
+    public static LogsDatabaseConnection getInstance() {
         if (instance == null) {
-            instance = new LogsDatabaseConnection();
+            synchronized (LogsDatabaseConnection.class) {
+                if (instance == null) {
+                    instance = new LogsDatabaseConnection();
+                }
+            }
         }
         return instance;
     }
@@ -33,7 +33,11 @@ public class LogsDatabaseConnection {
     public Connection getConnection() {
         try {
             if (connection == null || connection.isClosed()) {
-                connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+                synchronized (this) {
+                    if (connection == null || connection.isClosed()) {
+                        connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+                    }
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException("Failed to get H2 database connection", e);
@@ -43,30 +47,30 @@ public class LogsDatabaseConnection {
 
     public void closeConnection() {
         try {
-            if (connection != null && !connection.isClosed()) {
-                connection.close();
+            synchronized (this) {
+                if (connection != null && !connection.isClosed()) {
+                    connection.close();
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException("Failed to close H2 database connection", e);
         }
     }
 
-    // Initialize database tables if needed
     private void initializeDatabase() {
         try {
             Statement stmt = connection.createStatement();
-
-            // Example: Create your table if it doesn't exist
             String createTableSQL =
-                    "CREATE TABLE IF NOT EXISTS your_table (" +
+                    "CREATE TABLE IF NOT EXISTS logs (" +
                             "id INT AUTO_INCREMENT PRIMARY KEY, " +
-                            "field1 VARCHAR(255), " +
-                            "field2 VARCHAR(255))";
-
+                            "timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+                            "created_at DATE, " +
+                            "event_type VARCHAR(100), " +
+                            "message TEXT)";
             stmt.execute(createTableSQL);
             stmt.close();
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to initialize H2 database schema", e);
+            throw new RuntimeException("Failed to initialize logs table schema", e);
         }
     }
 
