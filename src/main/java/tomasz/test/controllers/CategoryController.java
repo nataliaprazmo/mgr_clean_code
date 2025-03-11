@@ -11,6 +11,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tomasz.test.models.Category;
 import tomasz.test.services.CategoryService;
 import tomasz.test.exceptions.CategoryException;
+import tomasz.test.models.factories.CategoryFactory;
 
 @Controller
 @RequiredArgsConstructor
@@ -28,7 +29,8 @@ public class CategoryController {
 
     @GetMapping("/create")
     public String showCreateForm(Model model) {
-        model.addAttribute("category", new Category());
+        // usage L1 Factory 4
+        model.addAttribute("category", CategoryFactory.createDefaultCategory());
         return "categories/category-form";
     }
 

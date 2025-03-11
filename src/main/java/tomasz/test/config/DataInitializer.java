@@ -8,9 +8,9 @@ import tomasz.test.models.Category;
 import tomasz.test.models.User;
 import tomasz.test.services.CategoryService;
 import tomasz.test.services.UserService;
-
-import java.util.HashSet;
-import java.util.Set;
+import tomasz.test.models.factories.UserFactory;
+import tomasz.test.models.factories.AdminUserFactory;
+import tomasz.test.models.factories.CategoryFactory;
 
 @Component
 @Slf4j
@@ -30,23 +30,16 @@ public class DataInitializer implements CommandLineRunner {
   public void run(String... args) {
     // Initialize admin user
     if (userService.findByUsername("admin123").isEmpty()) {
-      Set<String> adminRoles = new HashSet<>();
-      adminRoles.add("ROLE_ADMIN");
-      adminRoles.add("ROLE_USER");
-
       String plainPassword = "admin123";
       String encodedPassword = passwordEncoder.encode(plainPassword);
       log.info("Creating admin user with encoded password: {}", encodedPassword);
 
-      User admin = User.builder()
-          .username("admin123")
-          .password(encodedPassword)
-          .email("admin@example.com")
-          .roles(adminRoles)
-          .build();
+      // usage L1 Factory 3
+      UserFactory adminFactory = new AdminUserFactory();
+      User admin = adminFactory.createUser("admin123", "admin@example.com", encodedPassword);
 
       try {
-        User savedAdmin = userService.saveUser(admin); // Save directly to avoid double encoding
+        User savedAdmin = userService.saveUser(admin);
         log.info("Created admin user with roles: {} and password hash: {}",
             savedAdmin.getRoles(), savedAdmin.getPassword());
       } catch (Exception e) {
@@ -72,8 +65,8 @@ public class DataInitializer implements CommandLineRunner {
 
     for (String categoryName : categories) {
       if (categoryService.findByName(categoryName).isEmpty()) {
-        Category category = new Category();
-        category.setName(categoryName);
+        // usage L1 Factory 4
+        Category category = CategoryFactory.createCategory(categoryName);
         categoryService.save(category);
       }
     }

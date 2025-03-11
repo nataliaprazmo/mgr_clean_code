@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.models.Like;
+import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.services.*;
@@ -33,6 +34,8 @@ public class PostController {
             model.addAttribute("posts", postService.findAll());
         }
         model.addAttribute("categories", categoryService.findAll());
+        //usage L1 Singleton
+        DatabaseLogger.getInstance().info("posts list");
         return "posts/post-list";
     }
 
@@ -42,6 +45,8 @@ public class PostController {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
             model.addAttribute("post", post);
+            //usage L1 Singleton
+            DatabaseLogger.getInstance().info("showing post: " + post);
             return "posts/post-detail";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
@@ -53,6 +58,8 @@ public class PostController {
     public String createPostForm(Model model) {
         model.addAttribute("post", new Post());
         model.addAttribute("categories", categoryService.findAll());
+        //usage L1 Singleton
+        DatabaseLogger.getInstance().info("post create form");
         return "posts/post-form";
     }
 
@@ -252,6 +259,28 @@ public class PostController {
         } catch (CustomException e) {
             return ResponseEntity.status(e.getStatus())
                     .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/delete/{id}")
+    public String deletePostGet(@PathVariable Long id, Authentication authentication, Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            if (!post.getAuthor().equals(user) &&
+                    !user.getRoles().contains("ROLE_ADMIN")) {
+                throw PostException.unauthorized();
+            }
+
+            postService.deleteById(id);
+            return "redirect:/posts";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
         }
     }
 }

@@ -1,62 +1,55 @@
-Folder PATH listing
-Volume serial number is B2B6-21B2
-C:.
-�   BlogManagerApplication.java
-�   directory_structure.txt
-�   
-����config
-�       DataInitializer.java
-�       ThymeleafConfig.java
-�       WebConfig.java
-�       
-����controllers
-�       AdminController.java
-�       AuthController.java
-�       CategoryController.java
-�       HomeController.java
-�       LoginController.java
-�       PostController.java
-�       RegisterController.java
-�       UserController.java
-�       
-����exceptions
-�       AdminException.java
-�       CategoryException.java
-�       CustomException.java
-�       LikeOperationException.java
-�       LoginException.java
-�       PostException.java
-�       UserException.java
-�       
-����models
-�       Category.java
-�       Like.java
-�       Post.java
-�       User.java
-�       
-����repositories
-�       CategoryRepository.java
-�       LikeRepository.java
-�       PostRepository.java
-�       UserRepository.java
-�       
-����security
-�       CustomAuthenticationEntryPoint.java
-�       CustomUserDetails.java
-�       CustomUserDetailsService.java
-�       JwtAuthenticationFilter.java
-�       JwtUtil.java
-�       SecurityConfig.java
-�       
-����services
-    �   CategoryService.java
-    �   LikeService.java
-    �   PostService.java
-    �   UserService.java
-    �   
-    ����impl
-            CategoryServiceImpl.java
-            LikeServiceImpl.java
-            PostServiceImpl.java
-            UserServiceImpl.java
-            
+src/main/java/tomasz/test/
+├── BlogManagerApplication.java
+├── config/
+│   ├── DataInitializer.java
+│   ├── DatabaseConfig.java
+│   ├── ThymeleafConfig.java
+│   └── WebConfig.java
+├── controllers/
+│   ├── AdminController.java
+│   ├── AuthController.java
+│   ├── CategoryController.java
+│   ├── HomeController.java
+│   ├── LoginController.java
+│   ├── PostController.java
+│   ├── RegisterController.java
+│   └── UserController.java
+├── databases/
+│   └── LogsDatabaseConnection.java
+├── exceptions/
+│   ├── AdminException.java
+│   ├── CategoryException.java
+│   ├── CustomException.java
+│   ├── LikeOperationException.java
+│   ├── LoginException.java
+│   ├── PostException.java
+│   └── UserException.java
+├── loggers/
+│   └── DatabaseLogger.java
+├── models/
+│   ├── Category.java
+│   ├── Like.java
+│   ├── Post.java
+│   └── User.java
+├── repositories/
+│   ├── CategoryRepository.java
+│   ├── LikeRepository.java
+│   ├── PostRepository.java
+│   └── UserRepository.java
+├── security/
+│   ├── CustomAuthenticationEntryPoint.java
+│   ├── CustomUserDetails.java
+│   ├── CustomUserDetailsService.java
+│   ├── JwtAuthenticationFilter.java
+│   ├── JwtUtil.java
+│   └── SecurityConfig.java
+└── services/
+    ├── CategoryService.java
+    ├── LikeService.java
+    ├── PostService.java
+    ├── UserService.java
+    └── impl/
+        ├── CategoryServiceImpl.java
+        ├── LikeServiceImpl.java
+        ├── PostServiceImpl.java
+        └── UserServiceImpl.java

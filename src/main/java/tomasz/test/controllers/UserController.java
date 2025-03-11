@@ -9,6 +9,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.models.User;
 import tomasz.test.services.UserService;
+import tomasz.test.models.factories.UserFactory;
+import tomasz.test.models.factories.StandardUserFactory;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,19 +34,23 @@ public class UserController {
     /**
      * Handles the submission of the registration form.
      * 
-     * @param user          User object bound from the form.
+     * @param userForm      User object bound from the form.
      * @param bindingResult Validation results for the form inputs.
      * @return Redirect to the login page or return to the form if errors occur.
      */
     @PostMapping("/register")
-    public String register(@ModelAttribute("user") @Valid User user,
+    public String register(@ModelAttribute("user") @Valid User userForm,
             BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             return "user/register-form";
         }
 
-        // Assign a default role to the user
-        user.getRoles().add("ROLE_USER");
+        // usage L1 Factory 2
+        UserFactory standardUserFactory = new StandardUserFactory();
+        User user = standardUserFactory.createUser(
+                userForm.getUsername(),
+                userForm.getEmail(),
+                userForm.getPassword());
 
         // Save the user to the database
         userService.saveUser(user);
