@@ -12,6 +12,8 @@ import tomasz.test.models.User;
 import tomasz.test.services.UserService;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.LoginException;
+import tomasz.test.models.factories.UserFactory;
+import tomasz.test.models.factories.StandardUserFactory;
 
 @Controller
 public class RegisterController {
@@ -29,7 +31,7 @@ public class RegisterController {
   }
 
   @PostMapping("/register")
-  public String registerUser(@Valid @ModelAttribute("user") User user,
+  public String registerUser(@Valid @ModelAttribute("user") User userFromForm,
       BindingResult result,
       String confirmPassword,
       RedirectAttributes redirectAttributes) {
@@ -38,9 +40,16 @@ public class RegisterController {
         return "user/register-form";
       }
 
-      if (!user.getPassword().equals(confirmPassword)) {
+      if (!userFromForm.getPassword().equals(confirmPassword)) {
         throw LoginException.invalidCredentials();
       }
+
+      // usage L1 Factory 2
+      UserFactory standardUserFactory = new StandardUserFactory();
+      User user = standardUserFactory.createUser(
+          userFromForm.getUsername(),
+          userFromForm.getEmail(),
+          userFromForm.getPassword());
 
       userService.registerUser(user);
       redirectAttributes.addFlashAttribute("success", "Registration successful!");
