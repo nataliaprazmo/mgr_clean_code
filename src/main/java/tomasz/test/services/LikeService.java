@@ -4,7 +4,9 @@ import tomasz.test.models.Like;
 import java.util.Optional;
 
 public interface LikeService {
-  Like toggleLike(Long postId, Long userId, boolean isLike);
+//  edited for L1 builder
+//  Like toggleLike(Long postId, Long userId, boolean isLike);
+  Like toggleLike(Like like);
 
   Optional<Like> findByPostAndUser(Long postId, Long userId);
 

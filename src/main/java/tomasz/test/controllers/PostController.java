@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tomasz.test.models.Like;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
@@ -62,8 +63,9 @@ public class PostController {
         return "posts/post-form";
     }
 
+    // usage L1 builder
     @PostMapping("/create")
-    public String createPost(@ModelAttribute("post") @Valid Post post,
+    public String createPost(@ModelAttribute("post") @Valid Post postData,
             BindingResult bindingResult,
             Authentication authentication,
             Model model) {
@@ -73,13 +75,25 @@ public class PostController {
                 return "posts/post-form";
             }
 
-            if (post.getContent().trim().isEmpty()) {
-                throw PostException.emptyContent();
-            }
+//            old code + in params changed name from post to postData
+//            if (postData.getContent().trim().isEmpty()) {
+//                throw PostException.emptyContent();
+//            }
+//
+//            String username = authentication.getName();
+//            userService.findByUsername(username)
+//                    .ifPresent(post::setAuthor);
+            // Get the current user
+            User currentUser = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
 
-            String username = authentication.getName();
-            userService.findByUsername(username)
-                    .ifPresent(post::setAuthor);
+            // Use the builder to create a validated post
+            Post post = Post.customBuilder()
+                    .title(postData.getTitle())
+                    .content(postData.getContent())
+                    .category(postData.getCategory())
+                    .author(currentUser)
+                    .build();
 
             postService.save(post);
             return "redirect:/posts";
@@ -109,9 +123,10 @@ public class PostController {
         }
     }
 
+    // usage L1 builder
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-            @ModelAttribute("post") @Valid Post updatedPost,
+            @ModelAttribute("post") @Valid Post updatedPostData,
             BindingResult bindingResult,
             Authentication authentication,
             Model model) {
@@ -128,10 +143,18 @@ public class PostController {
                 throw PostException.unauthorized();
             }
 
-            existingPost.setTitle(updatedPost.getTitle());
-            existingPost.setContent(updatedPost.getContent());
-            existingPost.setCategory(updatedPost.getCategory());
-            postService.save(existingPost);
+//            existingPost.setTitle(updatedPost.getTitle());
+//            existingPost.setContent(updatedPost.getContent());
+//            existingPost.setCategory(updatedPost.getCategory());
+
+            Post updatedPost = existingPost.toBuilder()
+                    .title(updatedPostData.getTitle())
+                    .content(updatedPostData.getContent())
+                    .category(updatedPostData.getCategory())
+                    .build();
+
+//            postService.save(existingPost);
+            postService.save(updatedPost);
             return "redirect:/posts";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
@@ -149,6 +172,33 @@ public class PostController {
 
         return user.getRoles().contains("ROLE_ADMIN") ||
                 post.getAuthor().getId().equals(user.getId());
+    }
+
+    // usage L1 builder
+    // method to create a draft post
+    @PostMapping("/create-draft")
+    public String createDraftPost(@ModelAttribute("post") Post postData,
+                                  Authentication authentication,
+                                  Model model) {
+        try {
+            User currentUser = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            // buildDraft method for draft posts
+            Post draftPost = Post.customBuilder()
+                    .title(postData.getTitle())
+                    .content(postData.getContent())
+                    .category(postData.getCategory())
+                    .author(currentUser)
+                    .buildDraft();
+
+            postService.save(draftPost);
+            return "redirect:/posts";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("categories", categoryService.findAll());
+            return "posts/post-form";
+        }
     }
 
     @DeleteMapping("/{id}")
@@ -186,14 +236,22 @@ public class PostController {
         return handleLikeDislike(id, authentication, false);
     }
 
+    // usage L1 builder
     private ResponseEntity<?> handleLikeDislike(Long postId, Authentication authentication, boolean isLike) {
         try {
             User user = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
 
-            likeService.toggleLike(postId, user.getId(), isLike);
+//            likeService.toggleLike(postId, user.getId(), isLike);
             Post post = postService.findById(postId)
                     .orElseThrow(PostException::notFound);
+
+            Like like = Like.customLikeBuilder()
+                .post(post)
+                .user(user)
+                .isLike(isLike)
+                .build();
+            likeService.toggleLike(like);
 
             return ResponseEntity.ok().body(Map.of(
                     "likes", post.getLikesCount(),

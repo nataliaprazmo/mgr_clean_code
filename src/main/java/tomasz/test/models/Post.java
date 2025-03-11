@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import tomasz.test.exceptions.PostException;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -56,4 +57,86 @@ public class Post {
     public void prePersist() {
         createdAt = LocalDateTime.now();
     }
+
+    // start L1 builder
+    public static class PostBuilder {
+        private Long id;
+        private String title;
+        private String content;
+        private Category category;
+        private User author;
+        private LocalDateTime createdAt;
+        private Set<Like> likes = new HashSet<>();
+
+        public PostBuilder id(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public PostBuilder createdAt(LocalDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        public Post build() {
+            validate();
+
+            Post post = new Post();
+            if (id != null) {
+                post.setId(id);  // set the ID if it exists
+            }
+            post.setTitle(title);
+            post.setContent(content);
+            post.setCategory(category);
+            post.setAuthor(author);
+            post.setLikes(likes);
+
+            if (createdAt != null) {
+                post.setCreatedAt(createdAt);
+            }
+
+            return post;
+        }
+
+        public Post buildDraft() {
+            if (title != null && !title.contains("(Draft)")) {
+                title = "(Draft) " + title;
+            }
+            return build();
+        }
+
+        private void validate() {
+            if (title == null || title.isBlank()) {
+                throw PostException.fromMessage("Title cannot be blank");
+            }
+
+            if (title.length() < 3 || title.length() > 255) {
+                throw PostException.fromMessage("Title must be between 3 and 255 characters");
+            }
+
+            if (content == null || content.trim().isEmpty()) {
+                throw PostException.fromMessage("Content cannot be blank");
+            }
+
+            if (author == null) {
+                throw PostException.fromMessage("Post must have an author");
+            }
+        }
+    }
+
+    public static PostBuilder customBuilder() {
+        return new PostBuilder();
+    }
+
+    public PostBuilder toBuilder() {
+        return new PostBuilder()
+                .id(this.id)
+                .title(this.title)
+                .content(this.content)
+                .category(this.category)
+                .author(this.author)
+                .createdAt(this.createdAt);
+    }
+
+//    end L1 builder
 }
