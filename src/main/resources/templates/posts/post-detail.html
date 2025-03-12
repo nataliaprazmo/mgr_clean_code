@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:replace="~{layout :: head}"></head>
 <body>
 <nav th:replace="~{layout :: nav}"></nav>
@@ -28,6 +29,19 @@
         </button>
     </div>
 
+    <!--    needed for L1 prototype -->
+    <div sec:authorize="isAuthenticated()" class="mt-4"
+         th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ADMIN'')')}">
+        <h4>Post Management</h4>
+        <div class="btn-group">
+            <a th:href="@{/posts/edit/{id}(id=${post.id})}" class="btn btn-warning">Edit</a>
+            <a th:href="@{/posts/backup/{id}(id=${post.id})}" class="btn btn-info">Create Backup</a>
+            <a th:href="@{/posts/restore/{id}(id=${post.id})}" class="btn btn-secondary">Restore from Backup</a>
+            <a th:href="@{/posts/duplicate/{id}(id=${post.id})}" class="btn btn-success">Duplicate Post</a>
+            <a th:href="@{/posts/delete/{id}(id=${post.id})}" class="btn btn-danger">Delete</a>
+        </div>
+    </div>
+
     <a th:href="@{/posts}" class="btn btn-primary">Back to List</a>
 </main>
 <div th:replace="~{layout :: scripts}"></div>
@@ -36,7 +50,7 @@
     function handleLike(isLike) {
         const postId = /*[[${post.id}]]*/ 0;
         const url = `/posts/${postId}/${isLike ? 'like' : 'dislike'}`;
-        
+
         fetch(url, {
             method: 'POST',
             headers: {
@@ -44,12 +58,12 @@
             },
             credentials: 'same-origin'
         })
-        .then(response => response.json())
-        .then(data => {
-            document.getElementById('likes-count').textContent = data.likes;
-            document.getElementById('dislikes-count').textContent = data.dislikes;
-        })
-        .catch(error => console.error('Error:', error));
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('likes-count').textContent = data.likes;
+                document.getElementById('dislikes-count').textContent = data.dislikes;
+            })
+            .catch(error => console.error('Error:', error));
     }
 </script>
 </body>
