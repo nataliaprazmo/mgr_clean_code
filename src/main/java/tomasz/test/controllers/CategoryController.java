@@ -36,8 +36,8 @@ public class CategoryController {
 
     @PostMapping("/create")
     public String createCategory(@Valid @ModelAttribute Category category,
-            BindingResult result,
-            RedirectAttributes redirectAttributes) {
+                                 BindingResult result,
+                                 RedirectAttributes redirectAttributes) {
         try {
             if (result.hasErrors()) {
                 return "categories/category-form";
@@ -53,6 +53,25 @@ public class CategoryController {
         }
     }
 
+    //    usage L1 prototype
+    @GetMapping("/duplicate/{id}")
+    public String duplicateCategory(@PathVariable Long id, Model model) {
+        try {
+            Category originalCategory = categoryService.findById(id)
+                    .orElseThrow(CategoryException::notFound);
+
+            Category duplicatedCategory = originalCategory.clone();
+            duplicatedCategory.setName("Copy of " + duplicatedCategory.getName());
+
+            categoryService.save(duplicatedCategory);
+            model.addAttribute("message", "Category duplicated successfully");
+            return "redirect:/categories";
+        } catch (CategoryException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/categories";
+        }
+    }
+
     @GetMapping("/edit/{id}")
     public String showEditForm(@PathVariable Long id, Model model) {
         return categoryService.findById(id)
@@ -65,7 +84,7 @@ public class CategoryController {
 
     @PostMapping("/edit/{id}")
     public String updateCategory(@PathVariable Long id, @Valid @ModelAttribute Category category,
-            BindingResult result) {
+                                 BindingResult result) {
         if (result.hasErrors()) {
             return "categories/category-form";
         }

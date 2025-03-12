@@ -14,6 +14,7 @@ import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.services.*;
 import tomasz.test.exceptions.*;
+
 import java.util.Map;
 
 @Controller
@@ -24,6 +25,8 @@ public class PostController {
     private final CategoryService categoryService;
     private final UserService userService;
     private final LikeService likeService;
+    //    needed for L1 prototype
+    private final PostBackupService postBackupService;
 
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
@@ -66,9 +69,9 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                             BindingResult bindingResult,
+                             Authentication authentication,
+                             Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -126,10 +129,10 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-            @ModelAttribute("post") @Valid Post updatedPostData,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                           @ModelAttribute("post") @Valid Post updatedPostData,
+                           BindingResult bindingResult,
+                           Authentication authentication,
+                           Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -172,6 +175,74 @@ public class PostController {
 
         return user.getRoles().contains("ROLE_ADMIN") ||
                 post.getAuthor().getId().equals(user.getId());
+    }
+
+
+    //    usage L1 prototype
+    @GetMapping("/backup/{id}")
+    public String backupPost(@PathVariable Long id, Model model, Authentication authentication) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(post, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            postBackupService.createBackup(post);
+            model.addAttribute("message", "Post backup created successfully");
+            return "redirect:/posts/" + id;
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
+
+    @GetMapping("/restore/{id}")
+    public String restorePost(@PathVariable Long id, Model model, Authentication authentication) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(post, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            boolean restored = postBackupService.restoreBackup(id, postService);
+
+            if (restored) {
+                model.addAttribute("message", "Post restored from backup successfully");
+            } else {
+                model.addAttribute("error", "No backup available for this post");
+            }
+            return "redirect:/posts/" + id;
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
+
+    //    usage L1 prototype
+    @GetMapping("/duplicate/{id}")
+    public String duplicatePost(@PathVariable Long id, Model model, Authentication authentication) {
+        try {
+            Post originalPost = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(originalPost, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            Post duplicatedPost = originalPost.clone();
+            duplicatedPost.setTitle("Copy of " + duplicatedPost.getTitle());
+
+            postService.save(duplicatedPost);
+            model.addAttribute("message", "Post duplicated successfully");
+            return "redirect:/posts/" + duplicatedPost.getId();
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
     }
 
     // usage L1 builder
@@ -247,10 +318,10 @@ public class PostController {
                     .orElseThrow(PostException::notFound);
 
             Like like = Like.customLikeBuilder()
-                .post(post)
-                .user(user)
-                .isLike(isLike)
-                .build();
+                    .post(post)
+                    .user(user)
+                    .isLike(isLike)
+                    .build();
             likeService.toggleLike(like);
 
             return ResponseEntity.ok().body(Map.of(

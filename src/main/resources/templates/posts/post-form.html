@@ -6,13 +6,13 @@
 <main class="container mt-4">
     <h2 th:text="${post.id == null ? 'Create Post' : 'Edit Post'}">Post Form</h2>
 
-    <form th:action="@{${post.id == null ? '/posts/create' : '/posts/edit/' + post.id}}"
+    <form id="postForm" th:action="@{${post.id == null ? '/posts/create' : '/posts/edit/' + post.id}}"
           method="post" th:object="${post}">
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
             <input
                     type="text" class="form-control" id="title"
-                    th:field="*{title}" required />
+                    th:field="*{title}" required/>
             <div class="text-danger" th:errors="*{title}"></div>
         </div>
 
@@ -35,9 +35,20 @@
         </div>
 
         <button type="submit" class="btn btn-success">Save</button>
+        <!--        needed for L1 prototype -->
+        <button type="button" th:if="${post.id == null}"
+                onclick="submitAsDraft()" class="btn btn-secondary">Save as Draft
+        </button>
         <a th:href="@{/posts}" class="btn btn-secondary">Cancel</a>
     </form>
 </main>
 <div th:replace="~{layout :: scripts}"></div>
+<!--needed for L1 prototype-->
+<script>
+    function submitAsDraft() {
+        document.getElementById('postForm').action = "/posts/create-draft";
+        document.getElementById('postForm').submit();
+    }
+</script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import tomasz.test.exceptions.PostException;
+import tomasz.test.utils.Prototype;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -16,7 +17,8 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Post {
+//public class Post {
+public class Post implements Prototype<Post> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -139,4 +141,18 @@ public class Post {
     }
 
 //    end L1 builder
+
+    //    usage L1 prototype
+    //    usage L1 builder
+    @Override
+    public Post clone() {
+        return Post.builder()
+                .title(this.title)
+                .content(this.content)
+                .category(this.category)
+                .author(this.author)
+                .createdAt(LocalDateTime.now())
+                .build();
+    }
+
 }

@@ -5,7 +5,7 @@
 <nav th:replace="~{layout :: nav}"></nav>
 <main class="container mt-4">
     <h2>All Blog Posts</h2>
-    
+
     <!-- Category Filter -->
     <div class="row mb-3">
         <div class="col-md-6">
@@ -50,10 +50,10 @@
                 <a th:href="@{/posts/{id}(id=${post.id})}" class="btn btn-sm btn-info">View</a>
                 <div sec:authorize="isAuthenticated()" style="display: inline;">
                     <a th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ADMIN'')')}"
-                       th:href="@{/posts/edit/{id}(id=${post.id})}" 
+                       th:href="@{/posts/edit/{id}(id=${post.id})}"
                        class="btn btn-sm btn-warning">Edit</a>
                     <a th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ADMIN'')')}"
-                       th:href="@{/posts/delete/{id}(id=${post.id})}" 
+                       th:href="@{/posts/delete/{id}(id=${post.id})}"
                        class="btn btn-sm btn-danger">Delete</a>
                 </div>
             </td>
