@@ -9,6 +9,8 @@ import tomasz.test.services.UserService;
 import tomasz.test.exceptions.AdminException;
 import tomasz.test.exceptions.CustomException;
 import org.springframework.http.ResponseEntity;
+import tomasz.test.loggers.interfaces.ILogger;
+import tomasz.test.loggers.adapters.ConsoleLoggerAdapter;
 
 @Controller
 @RequestMapping("/admin")
@@ -18,8 +20,13 @@ public class AdminController {
 
   private final UserService userService;
 
+  // usage L2 Adapter 5
+  private final ILogger logger = new ConsoleLoggerAdapter();
+
   @GetMapping("/users")
   public String listUsers(Model model) {
+    // usage L2 Adapter 6
+    logger.info("Admin requested user list");
     model.addAttribute("users", userService.findAll());
     return "admin/users";
   }
@@ -32,8 +39,12 @@ public class AdminController {
         throw AdminException.invalidOperation();
       }
       boolean hasRole = userService.toggleRole(userId, "ROLE_" + role.toUpperCase());
+      // usage L2 Adapter 7
+      logger.info("Role " + role + " toggled for user ID: " + userId + ". Has role now: " + hasRole);
       return ResponseEntity.ok().body(new ToggleResponse(hasRole));
     } catch (CustomException e) {
+      // usage L2 Adapter 8
+      logger.error("Role toggle error: " + e.getMessage());
       return ResponseEntity.status(e.getStatus()).body(e.getMessage());
     }
   }

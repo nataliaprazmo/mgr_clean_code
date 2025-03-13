@@ -63,6 +63,33 @@ src/main/java/tomasz/test/
 └── utils/
     └── Prototype.java
 
+src/main/resources/
+├── application.properties
+├── static/
+│   ├── css/
+│   │   └── custom.css
+│   └── js/
+│       └── auth.js
+└── templates/
+    ├── admin/
+    │   └── users.html
+    ├── categories/
+    │   ├── category-form.html
+    │   └── category-list.html
+    ├── error.html
+    ├── fragments/
+    │   └── messages.html
+    ├── home.html
+    ├── layout.html
+    ├── login.html
+    └── posts/
+        ├── post-detail.html
+        ├── post-form.html
+        └── post-list.html
+    └── user/
+        ├── profile.html
+        └── register-form.html
+
 src/test/java/tomasz/test/
 └── services/
     └── LikeServiceTest.java

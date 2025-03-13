@@ -8,13 +8,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import tomasz.test.models.Like;
-import tomasz.test.loggers.DatabaseLogger;
+import tomasz.test.loggers.adapters.DatabaseLoggerAdapter;
+import tomasz.test.loggers.interfaces.ILogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.services.*;
 import tomasz.test.exceptions.*;
-
 import java.util.Map;
 
 @Controller
@@ -25,8 +24,9 @@ public class PostController {
     private final CategoryService categoryService;
     private final UserService userService;
     private final LikeService likeService;
-    //    needed for L1 prototype
-    private final PostBackupService postBackupService;
+
+    // usage L2 Adapter 1
+    private final ILogger logger = new DatabaseLoggerAdapter();
 
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
@@ -37,8 +37,8 @@ public class PostController {
             model.addAttribute("posts", postService.findAll());
         }
         model.addAttribute("categories", categoryService.findAll());
-        //usage L1 Singleton
-        DatabaseLogger.getInstance().info("posts list");
+        // usage L2 Adapter 2
+        logger.info("posts list viewed");
         return "posts/post-list";
     }
 
@@ -48,10 +48,12 @@ public class PostController {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
             model.addAttribute("post", post);
-            //usage L1 Singleton
-            DatabaseLogger.getInstance().info("showing post: " + post);
+            // usage L2 Adapter 3
+            logger.info("showing post: " + post.getTitle());
             return "posts/post-detail";
         } catch (CustomException e) {
+            // usage L2 Adapter 4
+            logger.error("Error viewing post: " + e.getMessage());
             model.addAttribute("error", e.getMessage());
             return "redirect:/posts";
         }
@@ -61,7 +63,7 @@ public class PostController {
     public String createPostForm(Model model) {
         model.addAttribute("post", new Post());
         model.addAttribute("categories", categoryService.findAll());
-        //usage L1 Singleton
+        // usage L1 Singleton
         DatabaseLogger.getInstance().info("post create form");
         return "posts/post-form";
     }
@@ -69,23 +71,15 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-                             BindingResult bindingResult,
-                             Authentication authentication,
-                             Model model) {
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
                 return "posts/post-form";
             }
 
-//            old code + in params changed name from post to postData
-//            if (postData.getContent().trim().isEmpty()) {
-//                throw PostException.emptyContent();
-//            }
-//
-//            String username = authentication.getName();
-//            userService.findByUsername(username)
-//                    .ifPresent(post::setAuthor);
             // Get the current user
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
@@ -129,10 +123,10 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-                           @ModelAttribute("post") @Valid Post updatedPostData,
-                           BindingResult bindingResult,
-                           Authentication authentication,
-                           Model model) {
+            @ModelAttribute("post") @Valid Post updatedPostData,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -146,17 +140,12 @@ public class PostController {
                 throw PostException.unauthorized();
             }
 
-//            existingPost.setTitle(updatedPost.getTitle());
-//            existingPost.setContent(updatedPost.getContent());
-//            existingPost.setCategory(updatedPost.getCategory());
-
             Post updatedPost = existingPost.toBuilder()
                     .title(updatedPostData.getTitle())
                     .content(updatedPostData.getContent())
                     .category(updatedPostData.getCategory())
                     .build();
 
-//            postService.save(existingPost);
             postService.save(updatedPost);
             return "redirect:/posts";
         } catch (CustomException e) {
@@ -177,8 +166,7 @@ public class PostController {
                 post.getAuthor().getId().equals(user.getId());
     }
 
-
-    //    usage L1 prototype
+    // usage L1 prototype
     @GetMapping("/backup/{id}")
     public String backupPost(@PathVariable Long id, Model model, Authentication authentication) {
         try {
@@ -222,7 +210,7 @@ public class PostController {
         }
     }
 
-    //    usage L1 prototype
+    // usage L1 prototype
     @GetMapping("/duplicate/{id}")
     public String duplicatePost(@PathVariable Long id, Model model, Authentication authentication) {
         try {
@@ -249,8 +237,8 @@ public class PostController {
     // method to create a draft post
     @PostMapping("/create-draft")
     public String createDraftPost(@ModelAttribute("post") Post postData,
-                                  Authentication authentication,
-                                  Model model) {
+            Authentication authentication,
+            Model model) {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
@@ -313,7 +301,6 @@ public class PostController {
             User user = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
 
-//            likeService.toggleLike(postId, user.getId(), isLike);
             Post post = postService.findById(postId)
                     .orElseThrow(PostException::notFound);
 
