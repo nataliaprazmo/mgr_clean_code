@@ -30,7 +30,12 @@ src/main/java/tomasz/test/
 │   ├── Category.java
 │   ├── Like.java
 │   ├── Post.java
-│   └── User.java
+│   ├── User.java
+│   └── factories/
+│       ├── AdminUserFactory.java
+│       ├── CategoryFactory.java
+│       ├── StandardUserFactory.java
+│       └── UserFactory.java
 ├── repositories/
 │   ├── CategoryRepository.java
 │   ├── LikeRepository.java
@@ -43,13 +48,21 @@ src/main/java/tomasz/test/
 │   ├── JwtAuthenticationFilter.java
 │   ├── JwtUtil.java
 │   └── SecurityConfig.java
+├── services/
+│   ├── CategoryService.java
+│   ├── LikeService.java
+│   ├── PostBackupService.java
+│   ├── PostService.java
+│   ├── UserService.java
+│   └── impl/
+│       ├── CategoryServiceImpl.java
+│       ├── LikeServiceImpl.java
+│       ├── PostBackupServiceImpl.java
+│       ├── PostServiceImpl.java
+│       └── UserServiceImpl.java
+└── utils/
+    └── Prototype.java
+
+src/test/java/tomasz/test/
 └── services/
-    ├── CategoryService.java
-    ├── LikeService.java
-    ├── PostService.java
-    ├── UserService.java
-    └── impl/
-        ├── CategoryServiceImpl.java
-        ├── LikeServiceImpl.java
-        ├── PostServiceImpl.java
-        └── UserServiceImpl.java
+    └── LikeServiceTest.java
