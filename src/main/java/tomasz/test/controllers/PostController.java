@@ -15,6 +15,7 @@ import tomasz.test.models.User;
 import tomasz.test.services.*;
 import tomasz.test.exceptions.*;
 import tomasz.test.decorators.*;
+import tomasz.test.renderers.*;
 
 import java.util.Map;
 import java.util.List;
@@ -40,14 +41,14 @@ public class PostController {
             posts = postService.findAll();
         }
 
-        // usage L2 Decorator 1
-        // Zastosuj podstawowe formatowanie do podglądu postów na liście
-        PostContentFormatter formatter = new DefaultPostContentFormatter();
+        // usage L2 Bridge 1
+        // Użycie wzorca Bridge do renderowania podglądów postów na liście
+        // PostRenderer (abstrakcja) + SanitizedHtmlRenderer (implementacja) - zapobiega
+        // atakom XSS
+        PostRenderer renderer = new PostRenderer(new SanitizedHtmlRenderer());
         posts.forEach(post -> {
-            // Utwórz krótki podgląd z pierwszych 100 znaków
-            String preview = post.getContent().length() > 100 ? post.getContent().substring(0, 100) + "..."
-                    : post.getContent();
-            post.setContent(formatter.format(preview));
+            String preview = renderer.renderExcerpt(post.getContent(), 100);
+            post.setContent(preview);
         });
 
         model.addAttribute("posts", posts);
@@ -65,12 +66,16 @@ public class PostController {
 
             // usage L2 Decorator 1
             // Zastosuj formatowanie markdown do treści postu podczas wyświetlania
-            // Pozwala na wyświetlanie formatowanego tekstu, list, nagłówków itp.
             PostContentFormatter markdownFormatter = new MarkdownDecorator(new DefaultPostContentFormatter());
             String formattedContent = markdownFormatter.format(post.getContent());
 
+            // usage L2 Bridge 2
+            // Użyj wzorca Bridge do renderowania sformatowanej treści z sanityzacją HTML
+            ContentRenderer renderer = new PostRenderer(new SanitizedHtmlRenderer());
+            String renderedContent = renderer.render(formattedContent);
+
             Post displayPost = post.toBuilder()
-                    .content(formattedContent)
+                    .content(renderedContent)
                     .build();
 
             model.addAttribute("post", displayPost);
@@ -111,15 +116,19 @@ public class PostController {
 
             // usage L2 Decorator 2
             // Zastosuj dekorator emoji do tytułu i treści postu podczas tworzenia
-            // Umożliwia użytkownikom wpisywanie emoji za pomocą kodów jak :smile:
             PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
             String formattedTitle = emojiFormatter.format(postData.getTitle());
             String formattedContent = emojiFormatter.format(postData.getContent());
 
+            // usage L2 Bridge 3
+            // Użyj wzorca Bridge do sanityzacji treści przed zapisem do bazy danych
+            ContentRenderer sanitizer = new PostRenderer(new SanitizedHtmlRenderer());
+            String sanitizedContent = sanitizer.render(formattedContent);
+
             // Use the builder to create a validated post with formatted content
             Post post = Post.customBuilder()
                     .title(formattedTitle)
-                    .content(formattedContent) // użyj już sformatowanej treści z emoji
+                    .content(sanitizedContent)
                     .category(postData.getCategory())
                     .author(currentUser)
                     .build();
