@@ -14,8 +14,10 @@ import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.services.*;
 import tomasz.test.exceptions.*;
+import tomasz.test.decorators.*;
 
 import java.util.Map;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -25,19 +27,32 @@ public class PostController {
     private final CategoryService categoryService;
     private final UserService userService;
     private final LikeService likeService;
-    //    needed for L1 prototype
+    // needed for L1 prototype
     private final PostBackupService postBackupService;
 
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
+        List<Post> posts;
         if (categoryId != null) {
-            model.addAttribute("posts", postService.findByCategory(categoryId));
+            posts = postService.findByCategory(categoryId);
             model.addAttribute("selectedCategory", categoryId);
         } else {
-            model.addAttribute("posts", postService.findAll());
+            posts = postService.findAll();
         }
+
+        // usage L2 Decorator 1
+        // Zastosuj podstawowe formatowanie do podglądu postów na liście
+        PostContentFormatter formatter = new DefaultPostContentFormatter();
+        posts.forEach(post -> {
+            // Utwórz krótki podgląd z pierwszych 100 znaków
+            String preview = post.getContent().length() > 100 ? post.getContent().substring(0, 100) + "..."
+                    : post.getContent();
+            post.setContent(formatter.format(preview));
+        });
+
+        model.addAttribute("posts", posts);
         model.addAttribute("categories", categoryService.findAll());
-        //usage L1 Singleton
+        // usage L1 Singleton
         DatabaseLogger.getInstance().info("posts list");
         return "posts/post-list";
     }
@@ -47,8 +62,20 @@ public class PostController {
         try {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
-            model.addAttribute("post", post);
-            //usage L1 Singleton
+
+            // usage L2 Decorator 1
+            // Zastosuj formatowanie markdown do treści postu podczas wyświetlania
+            // Pozwala na wyświetlanie formatowanego tekstu, list, nagłówków itp.
+            PostContentFormatter markdownFormatter = new MarkdownDecorator(new DefaultPostContentFormatter());
+            String formattedContent = markdownFormatter.format(post.getContent());
+
+            Post displayPost = post.toBuilder()
+                    .content(formattedContent)
+                    .build();
+
+            model.addAttribute("post", displayPost);
+
+            // usage L1 Singleton
             DatabaseLogger.getInstance().info("showing post: " + post);
             return "posts/post-detail";
         } catch (CustomException e) {
@@ -61,7 +88,7 @@ public class PostController {
     public String createPostForm(Model model) {
         model.addAttribute("post", new Post());
         model.addAttribute("categories", categoryService.findAll());
-        //usage L1 Singleton
+        // usage L1 Singleton
         DatabaseLogger.getInstance().info("post create form");
         return "posts/post-form";
     }
@@ -69,31 +96,30 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-                             BindingResult bindingResult,
-                             Authentication authentication,
-                             Model model) {
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
                 return "posts/post-form";
             }
 
-//            old code + in params changed name from post to postData
-//            if (postData.getContent().trim().isEmpty()) {
-//                throw PostException.emptyContent();
-//            }
-//
-//            String username = authentication.getName();
-//            userService.findByUsername(username)
-//                    .ifPresent(post::setAuthor);
             // Get the current user
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
 
-            // Use the builder to create a validated post
+            // usage L2 Decorator 2
+            // Zastosuj dekorator emoji do tytułu i treści postu podczas tworzenia
+            // Umożliwia użytkownikom wpisywanie emoji za pomocą kodów jak :smile:
+            PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
+            String formattedTitle = emojiFormatter.format(postData.getTitle());
+            String formattedContent = emojiFormatter.format(postData.getContent());
+
+            // Use the builder to create a validated post with formatted content
             Post post = Post.customBuilder()
-                    .title(postData.getTitle())
-                    .content(postData.getContent())
+                    .title(formattedTitle)
+                    .content(formattedContent) // użyj już sformatowanej treści z emoji
                     .category(postData.getCategory())
                     .author(currentUser)
                     .build();
@@ -129,10 +155,10 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-                           @ModelAttribute("post") @Valid Post updatedPostData,
-                           BindingResult bindingResult,
-                           Authentication authentication,
-                           Model model) {
+            @ModelAttribute("post") @Valid Post updatedPostData,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -146,17 +172,19 @@ public class PostController {
                 throw PostException.unauthorized();
             }
 
-//            existingPost.setTitle(updatedPost.getTitle());
-//            existingPost.setContent(updatedPost.getContent());
-//            existingPost.setCategory(updatedPost.getCategory());
+            // usage L2 Decorator 3
+            // Zastosuj dekorator emoji do tytułu i treści postu podczas edycji
+            // Zapewnia spójne działanie z funkcją tworzenia postów
+            PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
+            String formattedTitle = emojiFormatter.format(updatedPostData.getTitle());
+            String formattedContent = emojiFormatter.format(updatedPostData.getContent());
 
             Post updatedPost = existingPost.toBuilder()
-                    .title(updatedPostData.getTitle())
-                    .content(updatedPostData.getContent())
+                    .title(formattedTitle)
+                    .content(formattedContent)
                     .category(updatedPostData.getCategory())
                     .build();
 
-//            postService.save(existingPost);
             postService.save(updatedPost);
             return "redirect:/posts";
         } catch (CustomException e) {
@@ -177,8 +205,7 @@ public class PostController {
                 post.getAuthor().getId().equals(user.getId());
     }
 
-
-    //    usage L1 prototype
+    // usage L1 prototype
     @GetMapping("/backup/{id}")
     public String backupPost(@PathVariable Long id, Model model, Authentication authentication) {
         try {
@@ -222,7 +249,7 @@ public class PostController {
         }
     }
 
-    //    usage L1 prototype
+    // usage L1 prototype
     @GetMapping("/duplicate/{id}")
     public String duplicatePost(@PathVariable Long id, Model model, Authentication authentication) {
         try {
@@ -233,8 +260,26 @@ public class PostController {
                 throw PostException.unauthorized();
             }
 
+            // usage L2 Decorator 3
+            // Wzbogać treść postu przed duplikacją, dodając informację o źródle
+            PostContentFormatter attributionDecorator = new BasePostContentDecorator(
+                    new DefaultPostContentFormatter()) {
+                @Override
+                public String format(String content) {
+                    String formattedContent = super.format(content);
+                    return formattedContent + "\n\n---\n*Ten post jest duplikatem oryginalnego postu " +
+                            "utworzonego przez " + originalPost.getAuthor().getUsername() +
+                            " w dniu " + originalPost.getCreatedAt() + ".*";
+                }
+            };
+
+            // Stosowanie dekoratora do treści przed klonowaniem
+            String attributedContent = attributionDecorator.format(originalPost.getContent());
+
+            // Najpierw klonuj, potem modyfikuj treść
             Post duplicatedPost = originalPost.clone();
             duplicatedPost.setTitle("Copy of " + duplicatedPost.getTitle());
+            duplicatedPost.setContent(attributedContent);
 
             postService.save(duplicatedPost);
             model.addAttribute("message", "Post duplicated successfully");
@@ -249,8 +294,8 @@ public class PostController {
     // method to create a draft post
     @PostMapping("/create-draft")
     public String createDraftPost(@ModelAttribute("post") Post postData,
-                                  Authentication authentication,
-                                  Model model) {
+            Authentication authentication,
+            Model model) {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
@@ -313,7 +358,6 @@ public class PostController {
             User user = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
 
-//            likeService.toggleLike(postId, user.getId(), isLike);
             Post post = postService.findById(postId)
                     .orElseThrow(PostException::notFound);
 

@@ -16,6 +16,12 @@ src/main/java/tomasz/test/
 │   └── UserController.java
 ├── databases/
 │   └── LogsDatabaseConnection.java
+├── decorators/
+│   ├── BasePostContentDecorator.java
+│   ├── DefaultPostContentFormatter.java
+│   ├── EmojiDecorator.java
+│   ├── MarkdownDecorator.java
+│   └── PostContentFormatter.java
 ├── exceptions/
 │   ├── AdminException.java
 │   ├── CategoryException.java
@@ -30,7 +36,12 @@ src/main/java/tomasz/test/
 │   ├── Category.java
 │   ├── Like.java
 │   ├── Post.java
-│   └── User.java
+│   ├── User.java
+│   └── factories/
+│       ├── AdminUserFactory.java
+│       ├── CategoryFactory.java
+│       ├── StandardUserFactory.java
+│       └── UserFactory.java
 ├── repositories/
 │   ├── CategoryRepository.java
 │   ├── LikeRepository.java
@@ -43,13 +54,48 @@ src/main/java/tomasz/test/
 │   ├── JwtAuthenticationFilter.java
 │   ├── JwtUtil.java
 │   └── SecurityConfig.java
+├── services/
+│   ├── CategoryService.java
+│   ├── LikeService.java
+│   ├── PostBackupService.java
+│   ├── PostService.java
+│   ├── UserService.java
+│   └── impl/
+│       ├── CategoryServiceImpl.java
+│       ├── LikeServiceImpl.java
+│       ├── PostBackupServiceImpl.java
+│       ├── PostServiceImpl.java
+│       └── UserServiceImpl.java
+└── utils/
+    └── Prototype.java
+
+src/test/java/tomasz/test/
 └── services/
-    ├── CategoryService.java
-    ├── LikeService.java
-    ├── PostService.java
-    ├── UserService.java
-    └── impl/
-        ├── CategoryServiceImpl.java
-        ├── LikeServiceImpl.java
-        ├── PostServiceImpl.java
-        └── UserServiceImpl.java
+    └── LikeServiceTest.java
+
+src/main/resources/
+├── application.properties
+├── static/
+│   ├── css/
+│   │   └── custom.css
+│   └── js/
+│       └── auth.js
+└── templates/
+    ├── admin/
+    │   └── users.html
+    ├── categories/
+    │   ├── category-form.html
+    │   └── category-list.html
+    ├── error.html
+    ├── fragments/
+    │   └── messages.html
+    ├── home.html
+    ├── layout.html
+    ├── login.html
+    ├── posts/
+    │   ├── post-detail.html
+    │   ├── post-form.html
+    │   └── post-list.html
+    └── user/
+        ├── profile.html
+        └── register-form.html
