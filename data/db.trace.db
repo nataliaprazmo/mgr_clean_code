@@ -529,6 +529,3 @@ The object is already closed [90007-214]
 2025-03-12 20:23:53 jdbc[3]: exception
 org.h2.jdbc.JdbcSQLNonTransientException: Obiekt jest zamknięty
 The object is already closed [90007-214]
-2025-03-16 19:56:33 jdbc[13]: exception
-org.h2.jdbc.JdbcSQLNonTransientException: Obiekt jest zamknięty
-The object is already closed [90007-214]
