@@ -12,9 +12,11 @@ import tomasz.test.models.Like;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
+import tomasz.test.models.comments.Comment;
 import tomasz.test.services.*;
 import tomasz.test.exceptions.*;
 
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -48,6 +50,11 @@ public class PostController {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
             model.addAttribute("post", post);
+            // L2 composite comments fetch
+            List<Comment> comments = post.getComments();
+            if(!comments.isEmpty()) {
+                model.addAttribute("comments", comments);
+            }
             //usage L1 Singleton
             DatabaseLogger.getInstance().info("showing post: " + post);
             return "posts/post-detail";
