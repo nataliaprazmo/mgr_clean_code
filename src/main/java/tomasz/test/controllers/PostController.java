@@ -8,13 +8,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import tomasz.test.models.Like;
+import tomasz.test.exceptions.CustomException;
+import tomasz.test.exceptions.PostException;
+import tomasz.test.exceptions.UserException;
 import tomasz.test.loggers.DatabaseLogger;
+import tomasz.test.models.Like;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
-import tomasz.test.models.comments.Comment;
+import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.services.*;
-import tomasz.test.exceptions.*;
 
 import java.util.List;
 import java.util.Map;
@@ -51,8 +53,8 @@ public class PostController {
                     .orElseThrow(PostException::notFound);
             model.addAttribute("post", post);
             // L2 composite comments fetch
-            List<Comment> comments = post.getComments();
-            if(!comments.isEmpty()) {
+            List<CommentComponent> comments = post.getComments();
+            if (!comments.isEmpty()) {
                 model.addAttribute("comments", comments);
             }
             //usage L1 Singleton

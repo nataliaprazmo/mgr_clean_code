@@ -107,26 +107,20 @@ public class CategoryController {
 //            duplicatedCategory.setName("Copy of " + duplicatedCategory.getName());
 //
 //            categoryService.save(duplicatedCategory);
-//        usage L2 composite duplicae for category group
+
+//        usage L2 composite duplicate for category group
         try {
-            // Fetch the original category or category group
             CategoryComponent originalComponent = categoryService.findById(id)
                     .orElseThrow(CategoryException::notFound);
 
-            // Check if the original component is a Category or CategoryGroup
-            if (originalComponent instanceof Category) {
-                // Handle duplication for Category (leaf)
-                Category originalCategory = (Category) originalComponent;
+            if (originalComponent instanceof Category originalCategory) {
                 Category duplicatedCategory = originalCategory.clone();
                 duplicatedCategory.setName("Copy of " + duplicatedCategory.getName());
                 categoryService.save(duplicatedCategory);
-            } else if (originalComponent instanceof CategoryGroup) {
-                // Handle duplication for CategoryGroup (composite)
-                CategoryGroup originalGroup = (CategoryGroup) originalComponent;
+            } else if (originalComponent instanceof CategoryGroup originalGroup) {
                 CategoryGroup duplicatedGroup = new CategoryGroup();
                 duplicatedGroup.setName("Copy of " + originalGroup.getName());
 
-                // Save the duplicated group
                 categoryService.save(duplicatedGroup);
             }
             model.addAttribute("message", "Category duplicated successfully");

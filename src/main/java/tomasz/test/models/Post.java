@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.comments.Comment;
+import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.utils.Prototype;
 
 import java.time.LocalDateTime;
@@ -64,17 +65,24 @@ public class Post implements Prototype<Post> {
     }
 
     // L2 composite implemmentation
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Comment> comments = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "post_id")
+    @Builder.Default
+    private List<CommentComponent> comments = new ArrayList<>();
 
-    public void addComment(Comment comment) {
-        comments.add(comment);
-        comment.setPost(this);
+    public void addComment(CommentComponent comment) {
+        if (comment instanceof Comment) {
+            comments.add(comment);
+            ((Comment) comment).setPost(this);
+        } else {
+            throw new IllegalArgumentException("Only Comment type components can be added directly to a Post");
+        }
     }
 
-    public void removeComment(Comment comment) {
-        comments.remove(comment);
-        comment.setPost(null);
+    public void removeComment(CommentComponent comment) {
+        if (comments.remove(comment) && comment instanceof Comment) {
+            ((Comment) comment).setPost(null);
+        }
     }
 
     // start L1 builder

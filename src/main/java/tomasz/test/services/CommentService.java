@@ -1,22 +1,24 @@
 package tomasz.test.services;
 
 import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.comments.CommentComponent;
 
 import java.util.List;
 
 public interface CommentService {
-    Comment findById(Long id);
+    CommentComponent findById(Long id);
 
-    Comment save(Long postId, Comment comment);
+    Comment findCommentById(Long id);
+
+    CommentComponent save(Long postId, CommentComponent comment);
+
+    void updateCommentContent(Long commentId, String content);
 
     void deleteById(Long commentId);
 
-    List<Comment> findByPost(Long postId);
+    List<CommentComponent> findByPost(Long postId);
 
-    CommentReply addReply(Long commentId, CommentReply reply);
+    void addChildToComment(Long commentId, CommentComponent child);
 
-    CommentReply findReplyById(Long commentId, Long replyId);
-
-    void removeReply(Long commentId, CommentReply reply);
+    void removeChildFromComment(Long commentId, CommentComponent child);
 }

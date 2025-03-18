@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import tomasz.test.models.comments.Comment;
+import tomasz.test.models.comments.CommentComponent;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -41,7 +41,8 @@ public class User {
 
     // needed for L2 composite
     @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Comment> comments = new ArrayList<>();
+    @Builder.Default
+    private List<CommentComponent> comments = new ArrayList<>();
 
     // Przechowujemy role (np. "ROLE_USER", "ROLE_ADMIN") w osobnej tabeli
     @ElementCollection(fetch = FetchType.EAGER)

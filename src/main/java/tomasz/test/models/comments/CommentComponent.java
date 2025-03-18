@@ -1,19 +1,27 @@
 package tomasz.test.models.comments;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import tomasz.test.models.User;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 
 // L2 composite
 // component
 @Entity
 @Getter
 @Setter
+@NoArgsConstructor
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "comment_type", discriminatorType = DiscriminatorType.STRING)
 public abstract class CommentComponent {
+    public static final String TYPE_COMMENT = "COMMENT";
+    public static final String TYPE_REPLY = "REPLY";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -24,16 +32,24 @@ public abstract class CommentComponent {
     @JoinColumn(name = "author_id", nullable = false)
     private User author;
 
-    @ManyToOne
-    @JoinColumn(name = "parent_comment_id")
-    private Comment parentComment;
-
     private LocalDateTime createdAt;
+
+    public abstract void display();
+
+    public void add(CommentComponent component) {
+        throw new UnsupportedOperationException("Cannot add to this component type");
+    }
+
+    public void remove(CommentComponent component) {
+        throw new UnsupportedOperationException("Cannot remove from this component type");
+    }
+
+    public List<CommentComponent> getChildren() {
+        return Collections.emptyList();
+    }
 
     @PrePersist
     public void prePersist() {
         createdAt = LocalDateTime.now();
     }
-
-    public abstract void display();
 }

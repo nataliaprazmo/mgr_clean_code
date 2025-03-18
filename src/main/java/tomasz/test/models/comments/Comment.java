@@ -1,10 +1,12 @@
 package tomasz.test.models.comments;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 import tomasz.test.models.Post;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 // L2 composite
@@ -12,25 +14,29 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@DiscriminatorValue("COMMENT")
+@DiscriminatorValue(CommentComponent.TYPE_COMMENT)
 public class Comment extends CommentComponent {
     @ManyToOne
     @JoinColumn(name = "post_id")
     private Post post;
 
-    @OneToMany(mappedBy = "parentComment", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "parent_comment_id")
     private List<CommentComponent> replies = new ArrayList<>();
 
-    // Add a reply
-    public void addReply(CommentComponent reply) {
-        replies.add(reply);
-        reply.setParentComment(this);
+    @Override
+    public void add(CommentComponent component) {
+        replies.add(component);
     }
 
-    // Remove a reply
-    public void removeReply(CommentComponent reply) {
-        replies.remove(reply);
-        reply.setParentComment(null);
+    @Override
+    public void remove(CommentComponent component) {
+        replies.remove(component);
+    }
+
+    @Override
+    public List<CommentComponent> getChildren() {
+        return Collections.unmodifiableList(replies);
     }
 
     @Override
