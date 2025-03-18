@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:replace="~{layout :: head}"></head>
 <body>
 <nav th:replace="~{layout :: nav}"></nav>
@@ -7,6 +8,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Categories</h2>
         <a href="/categories/create" class="btn btn-primary">Create New Category</a>
+        <a href="/categories/group/create" class="btn btn-success">Create New Category Group</a>
     </div>
 
     <div class="table-responsive">
@@ -15,6 +17,7 @@
             <tr>
                 <th>Name</th>
                 <th>Posts</th>
+                <th>Subcategories</th>
                 <th>Actions</th>
             </tr>
             </thead>
@@ -23,17 +26,62 @@
                 <td th:text="${category.name}">Category Name</td>
                 <td th:text="${#lists.size(category.posts)}">0</td>
                 <td>
+                    <div th:if="${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}">
+                        <ul>
+                            <li th:each="child : ${category.children}" th:text="${child.name}">Subcategory</li>
+                        </ul>
+                    </div>
+                    <span th:unless="${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}">-</span>
+                </td>
+                <td>
                     <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-warning">Edit</a>
+                    <!-- Edit Group Button (for Groups) -->
+                    <a th:if="${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}"
+                       th:href="@{/categories/group/edit/{id}(id=${category.id})}"
+                       class="btn btn-sm btn-info me-2">Edit Group</a>
                     <a th:href="@{/categories/duplicate/{id}(id=${category.id})}" class="btn btn-sm btn-secondary">Duplicate</a>
-                    <a th:href="@{/categories/delete/{id}(id=${category.id})}" 
+                    <!--                    <a th:href="@{/categories/delete/{id}(id=${category.id})}"-->
+                    <!--                       class="btn btn-sm btn-danger"-->
+                    <!--                       onclick="return confirm('Are you sure you want to delete this category?')">Delete</a>-->
+                    <a th:href="@{/categories/delete/{id}(id=${category.id})}"
                        class="btn btn-sm btn-danger"
-                       onclick="return confirm('Are you sure you want to delete this category?')">Delete</a>
+                       data-bs-toggle="modal"
+                       data-bs-target="#deleteConfirmationModal"
+                       onclick="setDeleteLink(this)">
+                        Delete
+                    </a>
                 </td>
             </tr>
             </tbody>
+            <!-- Confirmation Modal -->
+            <div class="modal fade" id="deleteConfirmationModal" tabindex="-1"
+                 aria-labelledby="deleteConfirmationModalLabel" aria-hidden="true"
+                 data-bs-theme="dark">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="deleteConfirmationModalLabel">Confirm Deletion</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete this category?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <a id="deleteButton" href="#" class="btn btn-danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </table>
     </div>
 </main>
+<script>
+    function setDeleteLink(button) {
+        const deleteButton = document.getElementById('deleteButton');
+        deleteButton.href = button.href;
+    }
+</script>
 <div th:replace="~{layout :: scripts}"></div>
 </body>
 </html>
