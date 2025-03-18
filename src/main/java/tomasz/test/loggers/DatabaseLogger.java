@@ -11,9 +11,6 @@ public class DatabaseLogger {
     private static volatile DatabaseLogger instance;
     private final LogsDatabaseConnection dbConnection;
 
-    public enum LogLevel {
-        INFO, WARNING, ERROR, DEBUG
-    }
 
     private DatabaseLogger() {
         this.dbConnection = LogsDatabaseConnection.getInstance();
@@ -40,6 +37,7 @@ public class DatabaseLogger {
             e.printStackTrace();
         }
     }
+
 
     public void info(String message) {
         log(LogLevel.INFO, message);
@@ -73,32 +71,6 @@ public class DatabaseLogger {
         }
 
         log(LogLevel.ERROR, sb.toString());
-    }
-
-    public String getRecentLogs(int limit) {
-        StringBuilder result = new StringBuilder();
-        try {
-            String sql = "SELECT * FROM logs ORDER BY timestamp DESC LIMIT ?";
-            var resultSet = dbConnection.executeQuery(sql, limit);
-
-            while (resultSet.next()) {
-                String timestamp = resultSet.getTimestamp("timestamp").toString();
-                String eventType = resultSet.getString("event_type");
-                String logMessage = resultSet.getString("message");
-
-                result.append(timestamp)
-                        .append(" [").append(eventType).append("] ")
-                        .append(logMessage)
-                        .append("\n");
-            }
-
-            resultSet.getStatement().close();
-            resultSet.close();
-        } catch (SQLException e) {
-            return "Error retrieving logs: " + e.getMessage();
-        }
-
-        return result.toString();
     }
 
     private void addLog(java.sql.Date createdAt, String eventType, String message) throws SQLException {
