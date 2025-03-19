@@ -10,8 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-// L2 composite
-// component
+// start L2 composite comment component
 @Entity
 @Getter
 @Setter

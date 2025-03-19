@@ -9,8 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// L2 composite
-// composite
+// start L2 composite comment composite
 @Entity
 @Getter
 @Setter

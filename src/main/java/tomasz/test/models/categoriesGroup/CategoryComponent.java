@@ -12,8 +12,7 @@ import tomasz.test.models.Post;
 import java.util.ArrayList;
 import java.util.List;
 
-// L2 composite
-// component
+// start L2 composite category component
 @Entity
 @Getter
 @Setter

@@ -5,8 +5,7 @@ import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 
-// L2 composite
-// leaf
+// start L2 composite comment leaf
 @Entity
 @Getter
 @Setter

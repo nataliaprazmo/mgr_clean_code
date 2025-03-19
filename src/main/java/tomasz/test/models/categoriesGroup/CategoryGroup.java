@@ -7,8 +7,7 @@ import tomasz.test.utils.Prototype;
 import java.util.ArrayList;
 import java.util.List;
 
-// L2 composite
-// composite
+// start L2 composite category composite
 @Entity
 @DiscriminatorValue("CATEGORY_GROUP")
 public class CategoryGroup extends CategoryComponent implements Prototype<CategoryGroup> {

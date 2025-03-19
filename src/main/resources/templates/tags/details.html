@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+>
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h1 th:text="${tag.name}"></h1>
+
+    <div th:if="${tag.isComposite()}" class="tag-group-info">
+        <p th:text="${tag.description}"></p>
+        <h3>Tags in this group:</h3>
+        <ul>
+            <li th:each="child : ${tag.getChildren()}">
+                <a th:href="@{/tags/{id}(id=${child.id})}" th:text="${child.name}"></a>
+            </li>
+        </ul>
+    </div>
+
+    <h2>Posts with this tag</h2>
+    <div th:if="${posts.isEmpty()}">
+        <p>No posts found with this tag.</p>
+    </div>
+
+    <div th:unless="${posts.isEmpty()}" class="posts-list">
+        <div th:each="post : ${posts}" class="post-item">
+            <h3><a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}"></a></h3>
+            <p th:text="${#temporals.format(post.createdAt, 'dd-MM-yyyy HH:mm')}"></p>
+            <p th:text="${post.author.username}"></p>
+        </div>
+    </div>
+
+    <a th:href="@{/tags}" class="btn btn-secondary">Back to Tags</a>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

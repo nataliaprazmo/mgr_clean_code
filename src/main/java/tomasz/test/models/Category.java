@@ -8,8 +8,7 @@ import lombok.experimental.SuperBuilder;
 import tomasz.test.models.categoriesGroup.CategoryComponent;
 import tomasz.test.utils.Prototype;
 
-// L2 composite
-// leaf
+// start L2 composite category leaf
 @DiscriminatorValue("CATEGORY")
 @SuperBuilder
 @AllArgsConstructor

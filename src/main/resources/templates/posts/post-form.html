@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+>
 <head th:replace="~{layout :: head}"></head>
 <body>
 <nav th:replace="~{layout :: nav}"></nav>
@@ -32,6 +33,21 @@
                         th:value="${cat.id}"
                         th:text="${cat.name}"></option>
             </select>
+        </div>
+
+        <!--        needed for L2 composite-->
+        <!-- Tag selection section -->
+        <div class="mb-3" th:if="${availableTags != null && !availableTags.isEmpty()}">
+            <label class="form-label">Tags</label>
+            <div class="form-text mb-2">Select tags for your post (optional). You can add more tags later.</div>
+            <div th:each="tag : ${availableTags}" class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox"
+                       th:id="${'tag-' + tag.id}"
+                       name="tagIds"
+                       th:value="${tag.id}"
+                       th:checked="${postTags != null && postTags.contains(tag)}">
+                <label class="form-check-label" th:for="${'tag-' + tag.id}" th:text="${tag.name}">Tag name</label>
+            </div>
         </div>
 
         <button type="submit" class="btn btn-success">Save</button>

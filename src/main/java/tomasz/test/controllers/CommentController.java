@@ -113,7 +113,7 @@ public class CommentController {
     public String editCommentForm(@PathVariable Long commentId, Model model) {
         CommentComponent comment = commentService.findById(commentId);
         model.addAttribute("comment", comment);
-        return "comments/edit-form";
+        return "comments/comment-edit-form";
     }
 
     @PostMapping("/{commentId}/edit")
@@ -123,7 +123,7 @@ public class CommentController {
                               BindingResult bindingResult,
                               Model model) {
         if (bindingResult.hasErrors()) {
-            return "comments/edit-form";
+            return "comments/comment-edit-form";
         }
 
         try {
@@ -131,7 +131,7 @@ public class CommentController {
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
-            return "comments/edit-form";
+            return "comments/comment-edit-form";
         }
     }
 
