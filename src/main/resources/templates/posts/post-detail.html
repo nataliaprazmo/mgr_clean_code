@@ -12,7 +12,8 @@
     </p>
     <hr>
     <h1 th:text="${post.title}">Post Title</h1>
-    <div class="post-content" th:text="${post.content}">
+    <!-- Updated to properly render formatted HTML content with th:utext -->
+    <div class="post-content" th:utext="${post.content}">
         Post content goes here...
     </div>
 
