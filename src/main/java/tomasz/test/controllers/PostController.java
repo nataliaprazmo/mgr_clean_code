@@ -2,12 +2,15 @@ package tomasz.test.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tomasz.test.adapters.LoggerAdapter;
+import tomasz.test.loggers.Logger;
 import tomasz.test.models.Like;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
@@ -25,9 +28,10 @@ public class PostController {
     private final CategoryService categoryService;
     private final UserService userService;
     private final LikeService likeService;
+    // usage L2 adapter
+    Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //    needed for L1 prototype
-    private final PostBackupService postBackupService;
-
+    private final PostBackupService postBackupService;;
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
         if (categoryId != null) {
@@ -38,7 +42,7 @@ public class PostController {
         }
         model.addAttribute("categories", categoryService.findAll());
         //usage L1 Singleton
-        DatabaseLogger.getInstance().info("posts list");
+        log.info("list posts");
         return "posts/post-list";
     }
 
