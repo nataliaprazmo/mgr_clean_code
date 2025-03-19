@@ -7,6 +7,65 @@
 <main class="container mt-4">
     <h2 th:text="${post.id == null ? 'Create Post' : 'Edit Post'}">Post Form</h2>
 
+    <!-- Dodanie sekcji pomocy dla formatowania Markdown i Emoji -->
+    <div class="card bg-light mb-4">
+        <div class="card-header">
+            <a class="text-decoration-none" data-bs-toggle="collapse" href="#formattingHelp" role="button">
+                <i class="bi bi-info-circle"></i> Formatowanie i emotikony - kliknij, aby rozwinąć
+            </a>
+        </div>
+        <div class="collapse" id="formattingHelp">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Formatowanie Markdown:</h5>
+                        <table class="table table-sm table-dark">
+                            <tr>
+                                <td><code># Tytuł</code></td>
+                                <td>Nagłówek poziomu 1</td>
+                            </tr>
+                            <tr>
+                                <td><code>## Podtytuł</code></td>
+                                <td>Nagłówek poziomu 2</td>
+                            </tr>
+                            <tr>
+                                <td><code>**pogrubienie**</code></td>
+                                <td><strong>pogrubienie</strong></td>
+                            </tr>
+                            <tr>
+                                <td><code>*kursywa*</code></td>
+                                <td><em>kursywa</em></td>
+                            </tr>
+                            <tr>
+                                <td><code>- element listy</code></td>
+                                <td>Element listy punktowanej</td>
+                            </tr>
+                            <tr>
+                                <td><code>[link](http://example.com)</code></td>
+                                <td>Link do strony</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Emotikony:</h5>
+                        <table class="table table-sm table-dark">
+                            <tr><td><code>:smile:</code></td><td>😊</td></tr>
+                            <tr><td><code>:laughing:</code></td><td>😆</td></tr>
+                            <tr><td><code>:thumbsup:</code></td><td>👍</td></tr>
+                            <tr><td><code>:thumbsdown:</code></td><td>👎</td></tr>
+                            <tr><td><code>:heart:</code></td><td>❤️</td></tr>
+                            <tr><td><code>:check:</code></td><td>✅</td></tr>
+                            <tr><td><code>:x:</code></td><td>❌</td></tr>
+                            <tr><td><code>:star:</code></td><td>⭐</td></tr>
+                            <tr><td><code>:fire:</code></td><td>🔥</td></tr>
+                            <tr><td><code>:warning:</code></td><td>⚠️</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <form id="postForm" th:action="@{${post.id == null ? '/posts/create' : '/posts/edit/' + post.id}}"
           method="post" th:object="${post}">
         <div class="mb-3">

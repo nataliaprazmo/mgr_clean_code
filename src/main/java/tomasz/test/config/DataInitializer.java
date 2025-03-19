@@ -4,6 +4,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import tomasz.test.adapters.LoggerAdapter;
+import tomasz.test.loggers.DatabaseLogger;
+import tomasz.test.loggers.Logger;
 import tomasz.test.models.Category;
 import tomasz.test.models.User;
 import tomasz.test.models.factories.AdminUserFactory;
@@ -17,12 +20,13 @@ import tomasz.test.services.UserService;
 import java.util.List;
 
 @Component
-@Slf4j
 public class DataInitializer implements CommandLineRunner {
 
-    private final CategoryService categoryService;
-    private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
+  private final CategoryService categoryService;
+  private final UserService userService;
+  private final PasswordEncoder passwordEncoder;
+  // usage L2 adapter
+  Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //  needed for L2 composite
     private final TagService tagService;
 
@@ -113,7 +117,7 @@ public class DataInitializer implements CommandLineRunner {
         // Find the created group's ID
         Long groupId = findTagId(groupName);
         if (groupId == null) {
-            log.warn("Could not find created tag group '{}'", groupName);
+            log.warning("Could not find created tag group '{}'", groupName);
             return;
         }
 
@@ -145,7 +149,7 @@ public class DataInitializer implements CommandLineRunner {
                     tagService.addTagToGroup(tagId, groupId);
                 }
             } catch (Exception e) {
-                log.warn("Could not create or add tag '{}' to group: {}", tagName, e.getMessage());
+                log.warning("Could not create or add tag '{}' to group: {}", tagName, e.getMessage());
             }
         }
     }

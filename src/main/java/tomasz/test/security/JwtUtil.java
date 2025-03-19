@@ -2,9 +2,10 @@ package tomasz.test.security;
 
 import io.jsonwebtoken.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import tomasz.test.config.interfaces.JwtConfig;
+
 import javax.crypto.spec.SecretKeySpec;
 import java.security.Key;
 import java.util.Base64;
@@ -14,16 +15,15 @@ import java.util.Map;
 
 @Component
 @Slf4j
-public class JwtUtil {
+public class JwtUtil{
 
-  @Value("${jwt.secret}")
-  private String secret;
-
-  @Value("${jwt.expiration}")
-  private Long expiration;
+  JwtConfig jwtConfig;
+  JwtUtil(JwtConfig jwtConfig){
+    this.jwtConfig = jwtConfig;
+  }
 
   private Key getSigningKey() {
-    byte[] keyBytes = Base64.getDecoder().decode(secret);
+    byte[] keyBytes = Base64.getDecoder().decode(jwtConfig.getSecret());
     return new SecretKeySpec(keyBytes, SignatureAlgorithm.HS256.getJcaName());
   }
 
@@ -38,7 +38,7 @@ public class JwtUtil {
         .setClaims(claims)
         .setSubject(subject)
         .setIssuedAt(new Date(System.currentTimeMillis()))
-        .setExpiration(new Date(System.currentTimeMillis() + expiration))
+        .setExpiration(new Date(System.currentTimeMillis() + jwtConfig.getExpiration()))
         .signWith(getSigningKey())
         .compact();
   }
