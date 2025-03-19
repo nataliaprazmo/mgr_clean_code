@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+data/db.mv.db
+logsDatabase.mv.db
+data/db.trace.db
