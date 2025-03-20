@@ -49,6 +49,12 @@ public class LoggerAdapter implements Logger {
     }
 
     @Override
+    public void warning(String format, Object... args) {
+        String formattedMessage = String.format(format, args);
+        dbLogger.warning(formattedMessage);
+    }
+
+    @Override
     public void error(String message) {
         dbLogger.error(message);
     }

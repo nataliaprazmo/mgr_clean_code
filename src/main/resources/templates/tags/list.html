@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h1>All Tags</h1>
+
+    <div class="search-container">
+        <form th:action="@{/tags/search}" method="get">
+            <input type="text" name="query" th:value="${query}" placeholder="Search tags...">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <div sec:authorize="hasRole('ADMIN')" class="admin-controls">
+        <a th:href="@{/tags/create}" class="btn btn-primary">Create New Tag</a>
+    </div>
+
+    <div class="tags-list">
+        <div th:each="tag : ${tags}" class="tag-item">
+            <a th:href="@{/tags/{id}(id=${tag.id})}" class="tag-name" th:text="${tag.name}"></a>
+
+            <span th:if="${tag.isComposite()}" class="badge">Group</span>
+
+            <div sec:authorize="hasRole('ADMIN')" class="admin-controls">
+                <form th:action="@{/tags/{id}/delete(id=${tag.id})}" method="post">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

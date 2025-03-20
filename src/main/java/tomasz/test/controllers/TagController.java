@@ -1,0 +1,108 @@
+package tomasz.test.controllers;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import tomasz.test.models.Post;
+import tomasz.test.models.tags.Tag;
+import tomasz.test.models.tags.TagComponent;
+import tomasz.test.services.TagService;
+
+import java.util.List;
+import java.util.Set;
+
+@Controller
+@RequestMapping("/tags")
+@RequiredArgsConstructor
+public class TagController {
+
+    private final TagService tagService;
+
+    @GetMapping
+    public String listAllTags(Model model) {
+        List<TagComponent> tags = tagService.getAllTags();
+        model.addAttribute("tags", tags);
+        return "tags/list";
+    }
+
+    @GetMapping("/search")
+    public String searchTags(@RequestParam String query, Model model) {
+        List<TagComponent> tags = tagService.searchTags(query);
+        model.addAttribute("tags", tags);
+        model.addAttribute("query", query);
+        return "tags/list";
+    }
+
+    @GetMapping("/{tagId}")
+    public String viewTagDetails(@PathVariable Long tagId, Model model) {
+        TagComponent tag = tagService.getTagById(tagId);
+        List<Post> posts = tagService.getPostsByTag(tagId);
+
+        model.addAttribute("tag", tag);
+        model.addAttribute("posts", posts);
+
+        return "tags/details";
+    }
+
+    @GetMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String showCreateTagForm() {
+        return "tags/create";
+    }
+
+    @PostMapping("/create")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String createTag(@RequestParam String name, @RequestParam(required = false) String description) {
+        if (description != null && !description.isEmpty()) {
+            tagService.createTagGroup(name, description);
+        } else {
+            tagService.createTag(name);
+        }
+        return "redirect:/tags";
+    }
+
+    @PostMapping("/{tagId}/delete")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String deleteTag(@PathVariable Long tagId) {
+        tagService.deleteTag(tagId);
+        return "redirect:/tags";
+    }
+
+    @PostMapping("/group/{groupId}/add/{tagId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addTagToGroup(@PathVariable Long groupId, @PathVariable Long tagId) {
+        tagService.addTagToGroup(tagId, groupId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/group/{groupId}/remove/{tagId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> removeTagFromGroup(@PathVariable Long groupId, @PathVariable Long tagId) {
+        tagService.removeTagFromGroup(tagId, groupId);
+        return ResponseEntity.ok().build();
+    }
+
+    // Post tag management endpoints
+    @PostMapping("/post/{postId}/add/{tagId}")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public ResponseEntity<?> addTagToPost(@PathVariable Long postId, @PathVariable Long tagId) {
+        tagService.addTagToPost(postId, tagId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/post/{postId}/remove/{tagId}")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public ResponseEntity<?> removeTagFromPost(@PathVariable Long postId, @PathVariable Long tagId) {
+        tagService.removeTagFromPost(postId, tagId);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/post/{postId}")
+    public ResponseEntity<Set<Tag>> getTagsForPost(@PathVariable Long postId) {
+        Set<Tag> tags = tagService.getTagsForPost(postId);
+        return ResponseEntity.ok(tags);
+    }
+}

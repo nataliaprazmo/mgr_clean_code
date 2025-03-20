@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Comment</title>
+</head>
+<body>
+<div class="container mt-4">
+    <h2>Edit Comment</h2>
+    <form th:action="@{/posts/{postId}/comments/{commentId}/edit(postId=${post.id}, commentId=${comment.id})}" method="post">
+        <div class="mb-3">
+            <textarea name="content" class="form-control" th:text="${comment.content}" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a th:href="@{/posts/{postId}(postId=${post.id})}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</body>
+</html>

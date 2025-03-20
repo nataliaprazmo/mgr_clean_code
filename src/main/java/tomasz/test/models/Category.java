@@ -1,37 +1,43 @@
 package tomasz.test.models;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import tomasz.test.models.categoriesGroup.CategoryComponent;
 import tomasz.test.utils.Prototype;
 
-import java.util.ArrayList;
-import java.util.List;
-
+// start L2 composite category leaf
+@DiscriminatorValue("CATEGORY")
+@SuperBuilder
+@AllArgsConstructor
 @Entity
 @Data
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-public class Category implements Prototype<Category> {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Category extends CategoryComponent implements Prototype<Category> {
+    // already in component class
+//    @Id
+//    @GeneratedValue(strategy = GenerationType.IDENTITY)
+//    private Long id;
+//
+//    @NotBlank(message = "Category name is required")
+//    private String name;
+//
+//    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+//    private List<Post> posts = new ArrayList<>();
 
-    @NotBlank(message = "Category name is required")
-    private String name;
+    // L2 composite
+    @Override
+    public void display() {
+        System.out.println("Category: " + getName());
+    }
 
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
-    private List<Post> posts = new ArrayList<>();
-
-    //    L1 prototype
+    // L1 prototype
     @Override
     public Category clone() {
         return Category.builder()
-                .name(this.name)
+//                .name(this.name) // L2 composite name field is private
+                .name(this.getName())
                 .build();
     }
 }

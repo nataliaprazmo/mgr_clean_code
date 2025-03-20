@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<body>
+<div th:fragment="comments" class="mt-4 mb-4">
+    <h4>Comments</h4>
+
+    <!-- Display Comments -->
+    <div th:each="comment : ${comments}" class="card mb-1">
+        <div class="card-body">
+            <p th:text="${comment.content}" class="mb-0">Comment content</p>
+            <small class="text-muted">
+                By <span th:text="${comment.author.username}">Username</span> on
+                <span th:text="${comment.createdAt}">2025-01-01</span>
+            </small>
+
+            <!-- Edit and Delete Buttons for Comments -->
+            <div sec:authorize="isAuthenticated()"
+                 th:if="${#authentication.principal.username == comment.author.username}" class="mt-3 mb-3">
+                <!--                <a th:href="@{/posts/{postId}/comments/{commentId}/edit(postId=${post.id}, commentId=${comment.id})}"-->
+                <!--                   class="btn btn-sm btn-warning">Edit</a>-->
+                <button class="btn btn-sm btn-warning" th:onclick="'toggleEditForm(' + ${comment.id} + ')'">Edit
+                </button>
+                <a th:href="@{/posts/{postId}/comments/{commentId}/delete(postId=${post.id}, commentId=${comment.id})}"
+                   class="btn btn-sm btn-secondary">Delete
+                </a>
+
+                <!-- Edit Form (Hidden by Default) -->
+                <div th:id="'edit-form-' + ${comment.id}" style="display: none;" class="mt-1 mb-2">
+                    <form th:action="@{/posts/{postId}/comments/{commentId}/edit(postId=${post.id}, commentId=${comment.id})}"
+                          method="post">
+                        <div class="mb-2">
+                            <textarea name="content" class="form-control" th:text="${comment.content}" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-info">Save</button>
+                        <button type="button" class="btn btn-secondary"
+                                th:onclick="'toggleEditForm(' + ${comment.id} + ')'">Cancel
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Display Replies -->
+            <div th:each="reply : ${comment.replies}" class="card">
+                <div class="card-body">
+                    <p th:text="${reply.content}" class="mb-0">Reply content</p>
+                    <small class="text-muted">
+                        By <span th:text="${reply.author.username}">Username</span> on
+                        <span th:text="${reply.createdAt}">2025-01-01</span>
+                    </small>
+
+                    <!-- Edit and Delete Buttons for Replies -->
+                    <div sec:authorize="isAuthenticated()"
+                         th:if="${#authentication.principal.username == reply.author.username}" class="mt-3">
+                        <a th:href="@{/posts/{postId}/comments/{commentId}/replies/{replyId}/delete(postId=${post.id}, commentId=${comment.id}, replyId=${reply.id})}"
+                           class="btn btn-sm btn-secondary">Delete</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Reply Form -->
+            <div sec:authorize="isAuthenticated()" class="mt-3">
+                <form th:action="@{/posts/{postId}/comments/{commentId}/replies/add(postId=${post.id}, commentId=${comment.id})}"
+                      method="post">
+                    <div class="mb-2">
+                        <textarea name="content" class="form-control" placeholder="Write a reply..."
+                                  required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-info">Add Reply</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Comment Form -->
+    <div sec:authorize="isAuthenticated()" class="mt-3">
+        <form th:action="@{/posts/{postId}/comments/add(postId=${post.id})}" method="post">
+            <div class="mb-2">
+                <textarea name="content" class="form-control" placeholder="Write a comment..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-info">Add Comment</button>
+        </form>
+    </div>
+    <script>
+        function toggleEditForm(commentId) {
+            console.log(`Toggling edit form for comment ID: ${commentId}`); // Log the comment ID
+
+            const editForm = document.getElementById(`edit-form-${commentId}`);
+            const commentContent = document.getElementById(`comment-content-${commentId}`);
+
+            console.log(`Edit form:`, editForm); // Log the edit form element
+            console.log(`Comment content:`, commentContent); // Log the comment content element
+
+            if (editForm.style.display === "none") {
+                editForm.style.display = "block";
+                commentContent.style.display = "none";
+            } else {
+                editForm.style.display = "none";
+                commentContent.style.display = "block";
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

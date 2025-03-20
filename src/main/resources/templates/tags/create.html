@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+>
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h1>Create New Tag</h1>
+
+    <form th:action="@{/tags/create}" method="post">
+        <div class="form-group">
+            <label for="name">Tag Name:</label>
+            <input type="text" id="name" name="name" required class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description (optional - for tag groups):</label>
+            <textarea id="description" name="description" class="form-control"></textarea>
+            <small class="form-text text-muted">Leave empty for a simple tag, add description to create a tag
+                group.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create</button>
+        <a th:href="@{/tags}" class="btn btn-secondary">Cancel</a>
+    </form>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

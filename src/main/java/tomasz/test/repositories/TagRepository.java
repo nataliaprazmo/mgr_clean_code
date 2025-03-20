@@ -1,0 +1,16 @@
+package tomasz.test.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import tomasz.test.models.tags.Tag;
+import tomasz.test.models.tags.TagComponent;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface TagRepository extends JpaRepository<TagComponent, Long> {
+    Optional<Tag> findTagByName(String name);
+
+    List<TagComponent> findByNameContainingIgnoreCase(String name);
+
+    boolean existsByName(String name);
+}
