@@ -5,10 +5,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import tomasz.test.exceptions.PostException;
+import tomasz.test.models.comments.Comment;
+import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.models.tags.Tag;
 import tomasz.test.utils.Prototype;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -60,6 +65,47 @@ public class Post implements Prototype<Post> {
         createdAt = LocalDateTime.now();
     }
 
+    // L2 composite implemmentation
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "post_id")
+    @Builder.Default
+    private List<CommentComponent> comments = new ArrayList<>();
+
+    public void addComment(CommentComponent comment) {
+        if (comment instanceof Comment) {
+            comments.add(comment);
+            ((Comment) comment).setPost(this);
+        } else {
+            throw new IllegalArgumentException("Only Comment type components can be added directly to a Post");
+        }
+    }
+
+    public void removeComment(CommentComponent comment) {
+        if (comments.remove(comment) && comment instanceof Comment) {
+            ((Comment) comment).setPost(null);
+        }
+    }
+
+    //    usage L2 composite tags
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "post_tags",
+            joinColumns = @JoinColumn(name = "post_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    @Builder.Default
+    private Set<Tag> tags = new HashSet<>();
+
+    public void addTag(Tag tag) {
+        tags.add(tag);
+        tag.getPosts().add(this);
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
+        tag.getPosts().remove(this);
+    }
+
     // start L1 builder
     public static class PostBuilder {
         private Long id;
@@ -69,6 +115,8 @@ public class Post implements Prototype<Post> {
         private User author;
         private LocalDateTime createdAt;
         private Set<Like> likes = new HashSet<>();
+        //        usage L2 composite tag
+        private Set<Tag> tags = new HashSet<>();
 
         public PostBuilder id(Long id) {
             this.id = id;
@@ -77,6 +125,16 @@ public class Post implements Prototype<Post> {
 
         public PostBuilder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
+            return this;
+        }
+
+        public PostBuilder tags(Set<Tag> tags) {
+            this.tags = tags;
+            return this;
+        }
+
+        public PostBuilder addTag(Tag tag) {
+            this.tags.add(tag);
             return this;
         }
 
@@ -92,6 +150,7 @@ public class Post implements Prototype<Post> {
             post.setCategory(category);
             post.setAuthor(author);
             post.setLikes(likes);
+            post.setTags(tags);
 
             if (createdAt != null) {
                 post.setCreatedAt(createdAt);
@@ -137,7 +196,8 @@ public class Post implements Prototype<Post> {
                 .content(this.content)
                 .category(this.category)
                 .author(this.author)
-                .createdAt(this.createdAt);
+                .createdAt(this.createdAt)
+                .tags(new HashSet<>(this.tags));
     }
 
 //    end L1 builder
@@ -152,6 +212,7 @@ public class Post implements Prototype<Post> {
                 .category(this.category)
                 .author(this.author)
                 .createdAt(LocalDateTime.now())
+                .tags(new HashSet<>(this.tags))
                 .build();
     }
 

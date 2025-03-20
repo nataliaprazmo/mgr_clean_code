@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h1 class="mb-3">Create/Edit Category Group</h1>
+    <form th:action="@{${categoryGroup.id == null ? '/categories/group/create' : '/categories/group/edit/' + categoryGroup.id}}"
+          th:object="${categoryGroup}" method="post">
+        <div class="mb-2">
+            <label for="name">Group Name:</label>
+            <input type="text" id="name" th:field="*{name}" required/>
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+        <div class="mb-3">
+            <label>Child Categories:</label>
+            <div th:each="category : ${categories}">
+                <input th:if="!${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}" type="checkbox" name="childCategoryIds" th:value="${category.id}"/>
+                <span th:if="!${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}" th:text="${category.name}"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-info mb-2">Save</button>
+    </form>
+    <a th:href="@{/categories}" class="btn btn-outline-secondary">Back to List</a>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

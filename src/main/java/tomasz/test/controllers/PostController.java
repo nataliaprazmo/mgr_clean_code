@@ -9,19 +9,25 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tomasz.test.exceptions.CustomException;
+import tomasz.test.exceptions.PostException;
+import tomasz.test.exceptions.UserException;
 import tomasz.test.adapters.LoggerAdapter;
 import tomasz.test.loggers.Logger;
 import tomasz.test.models.Like;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
+import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.models.tags.Tag;
 import tomasz.test.services.*;
 import tomasz.test.exceptions.*;
 import tomasz.test.decorators.*;
 import tomasz.test.renderers.*;
 
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Controller
 @RequiredArgsConstructor
@@ -34,7 +40,9 @@ public class PostController {
     // usage L2 adapter
     Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //    needed for L1 prototype
-    private final PostBackupService postBackupService;;
+    private final PostBackupService postBackupService;
+    private final TagService tagService;
+
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
         List<Post> posts;
@@ -83,8 +91,16 @@ public class PostController {
                     .build();
 
             model.addAttribute("post", displayPost);
-
-            // usage L1 Singleton
+            // L2 composite comments fetch
+            List<CommentComponent> comments = post.getComments();
+            if (!comments.isEmpty()) {
+                model.addAttribute("comments", comments);
+            }
+            if (!tagService.getTagsForPost(id).isEmpty()) {
+                model.addAttribute("tags", tagService.getTagsForPost(id));
+            }
+            model.addAttribute("availableTags", tagService.getAllTags());
+            //usage L1 Singleton
             DatabaseLogger.getInstance().info("showing post: " + post);
             return "posts/post-detail";
         } catch (CustomException e) {
@@ -97,6 +113,7 @@ public class PostController {
     public String createPostForm(Model model) {
         model.addAttribute("post", new Post());
         model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("availableTags", tagService.getAllTags());
         // usage L1 Singleton
         DatabaseLogger.getInstance().info("post create form");
         return "posts/post-form";
@@ -158,11 +175,33 @@ public class PostController {
 
             model.addAttribute("post", post);
             model.addAttribute("categories", categoryService.findAll());
+            model.addAttribute("availableTags", tagService.getAllTags());
+            if (!tagService.getTagsForPost(id).isEmpty()) {
+                model.addAttribute("postTags", tagService.getTagsForPost(id));
+            }
             return "posts/post-form";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
             return "redirect:/posts";
         }
+    }
+
+    //    usage L2 composite
+    @PostMapping("/{postId}/tags")
+    public String updatePostTags(@PathVariable Long postId,
+                                 @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
+        Set<Tag> existingTags = tagService.getTagsForPost(postId);
+        for (Tag tag : existingTags) {
+            tagService.removeTagFromPost(postId, tag.getId());
+        }
+
+        if (tagIds != null) {
+            for (Long tagId : tagIds) {
+                tagService.addTagToPost(postId, tagId);
+            }
+        }
+
+        return "redirect:/posts/" + postId;
     }
 
     // usage L1 builder
