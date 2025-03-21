@@ -2,7 +2,6 @@ package tomasz.test.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -32,7 +31,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/posts")
@@ -42,7 +40,7 @@ public class PostController {
     private final UserService userService;
     private final LikeService likeService;
     // usage L2 adapter
-//    Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
+    Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //    needed for L1 prototype
     private final PostBackupService postBackupService;
     private final TagService tagService;
@@ -482,29 +480,15 @@ public class PostController {
         if (tagNames != null && !tagNames.isEmpty()) {
             Set<Tag> existingTags = tagService.getTagsForPost(postId);
             System.out.println("TagNames: " + tagNames);
-            log.debug("TagNames {}", tagNames);
-            log.info("TagNames {}", tagNames);
-            log.warn("TagNames {}", tagNames);
 
             Set<String> existingTagNames = existingTags.stream()
                     .map(Tag::getName)
                     .collect(Collectors.toSet());
 
-            log.debug("ExistingTagNames {}", existingTagNames);
-            log.info("ExistingTagNames {}", existingTagNames);
-            log.warn("ExistingTagNames {}", existingTagNames);
-
             Set<Long> tagsToRemove = existingTags.stream()
                     .filter(tag -> !tagNames.contains(tag.getName()))
                     .map(Tag::getId)
                     .collect(Collectors.toSet());
-
-            Set<String> tagsToRemoveNames = tagsToRemove.stream()
-                    .map(tagId -> tagService.getTagById(tagId).getName())
-                    .collect(Collectors.toSet());
-            log.debug("tagsToRemove {}", tagsToRemoveNames);
-            log.info("tagsToRemove {}", tagsToRemoveNames);
-            log.warn("tagsToRemove {}", tagsToRemoveNames);
 
             for (Long tagId : tagsToRemove) {
                 tagService.removeTagFromPost(postId, tagId);
@@ -513,11 +497,6 @@ public class PostController {
             Set<String> tagsToAdd = tagNames.stream()
                     .filter(tag -> !existingTagNames.contains(tag))
                     .collect(Collectors.toSet());
-
-
-            log.debug("tagsToAdd {}", tagsToAdd);
-            log.info("tagsToAdd {}", tagsToAdd);
-            log.warn("tagsToAdd {}", tagsToAdd);
 
             if (!tagsToAdd.isEmpty()) {
                 postService.addTagsToPost(postId, tagsToAdd);
