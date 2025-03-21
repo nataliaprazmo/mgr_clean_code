@@ -273,3 +273,7 @@ textarea.form-control:focus {
 [data-bs-theme="dark"] .btn-close {
     filter: invert(1); /* Invert the close button icon for better visibility */
 }
+
+.tag-link:hover {
+    color: inherit !important; /* Inherit the original text color */
+}

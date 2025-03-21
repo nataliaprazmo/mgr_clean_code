@@ -3,32 +3,36 @@ package tomasz.test.controllers;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Hibernate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tomasz.test.adapters.LoggerAdapter;
+import tomasz.test.decorators.*;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.exceptions.UserException;
-import tomasz.test.adapters.LoggerAdapter;
+import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
 import tomasz.test.models.Like;
-import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.tags.Tag;
+import tomasz.test.renderers.ContentRenderer;
+import tomasz.test.renderers.PostRenderer;
+import tomasz.test.renderers.SanitizedHtmlRenderer;
 import tomasz.test.services.*;
-import tomasz.test.exceptions.*;
-import tomasz.test.decorators.*;
-import tomasz.test.renderers.*;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+@Slf4j
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/posts")
@@ -38,7 +42,7 @@ public class PostController {
     private final UserService userService;
     private final LikeService likeService;
     // usage L2 adapter
-    Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
+//    Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //    needed for L1 prototype
     private final PostBackupService postBackupService;
     private final TagService tagService;
@@ -96,9 +100,7 @@ public class PostController {
             if (!comments.isEmpty()) {
                 model.addAttribute("comments", comments);
             }
-            if (!tagService.getTagsForPost(id).isEmpty()) {
-                model.addAttribute("tags", tagService.getTagsForPost(id));
-            }
+            model.addAttribute("tags", tagService.getTagsForPost(id));
             model.addAttribute("availableTags", tagService.getAllTags());
             //usage L1 Singleton
             DatabaseLogger.getInstance().info("showing post: " + post);
@@ -122,12 +124,14 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                             @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                             BindingResult bindingResult,
+                             Authentication authentication,
+                             Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
+                model.addAttribute("availableTags", tagService.getAllTags());
                 return "posts/post-form";
             }
 
@@ -155,6 +159,12 @@ public class PostController {
                     .build();
 
             postService.save(post);
+            //    usage L3 flyweight
+            if (tagNames != null && !tagNames.isEmpty()) {
+                postService.addTagsToPost(post.getId(), tagNames);
+                Hibernate.initialize(post.getTags());
+            }
+
             return "redirect:/posts";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
@@ -176,9 +186,7 @@ public class PostController {
             model.addAttribute("post", post);
             model.addAttribute("categories", categoryService.findAll());
             model.addAttribute("availableTags", tagService.getAllTags());
-            if (!tagService.getTagsForPost(id).isEmpty()) {
-                model.addAttribute("postTags", tagService.getTagsForPost(id));
-            }
+            model.addAttribute("postTags", tagService.getTagsForPost(id));
             return "posts/post-form";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
@@ -207,13 +215,15 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-            @ModelAttribute("post") @Valid Post updatedPostData,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                           @ModelAttribute("post") @Valid Post updatedPostData,
+                           @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                           BindingResult bindingResult,
+                           Authentication authentication,
+                           Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
+                model.addAttribute("availableTags", tagService.getAllTags());
                 return "posts/post-form";
             }
 
@@ -238,6 +248,9 @@ public class PostController {
                     .build();
 
             postService.save(updatedPost);
+            //    usage L3 flyweight
+            handleTagsUpdate(id, tagNames);
+
             return "redirect:/posts";
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
@@ -303,7 +316,10 @@ public class PostController {
 
     // usage L1 prototype
     @GetMapping("/duplicate/{id}")
-    public String duplicatePost(@PathVariable Long id, Model model, Authentication authentication) {
+    public String duplicatePost(@PathVariable Long id,
+                                @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                                Model model,
+                                Authentication authentication) {
         try {
             Post originalPost = postService.findById(id)
                     .orElseThrow(PostException::notFound);
@@ -334,6 +350,16 @@ public class PostController {
             duplicatedPost.setContent(attributedContent);
 
             postService.save(duplicatedPost);
+
+            //    usage L3 flyweight
+            Set<String> tagsToApply = tagNames;
+            if (tagsToApply == null || tagsToApply.isEmpty()) {
+                tagsToApply = originalPost.getTags().stream()
+                        .map(Tag::getName)
+                        .collect(Collectors.toSet());
+            }
+            handleTagsUpdate(duplicatedPost.getId(), tagsToApply);
+
             model.addAttribute("message", "Post duplicated successfully");
             return "redirect:/posts/" + duplicatedPost.getId();
         } catch (CustomException e) {
@@ -346,8 +372,8 @@ public class PostController {
     // method to create a draft post
     @PostMapping("/create-draft")
     public String createDraftPost(@ModelAttribute("post") Post postData,
-            Authentication authentication,
-            Model model) {
+                                  Authentication authentication,
+                                  Model model) {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
@@ -448,6 +474,54 @@ public class PostController {
         } catch (CustomException e) {
             model.addAttribute("error", e.getMessage());
             return "redirect:/posts";
+        }
+    }
+
+    //    helper function for usage L3 flyweight
+    private void handleTagsUpdate(Long postId, Set<String> tagNames) {
+        if (tagNames != null && !tagNames.isEmpty()) {
+            Set<Tag> existingTags = tagService.getTagsForPost(postId);
+            System.out.println("TagNames: " + tagNames);
+            log.debug("TagNames {}", tagNames);
+            log.info("TagNames {}", tagNames);
+            log.warn("TagNames {}", tagNames);
+
+            Set<String> existingTagNames = existingTags.stream()
+                    .map(Tag::getName)
+                    .collect(Collectors.toSet());
+
+            log.debug("ExistingTagNames {}", existingTagNames);
+            log.info("ExistingTagNames {}", existingTagNames);
+            log.warn("ExistingTagNames {}", existingTagNames);
+
+            Set<Long> tagsToRemove = existingTags.stream()
+                    .filter(tag -> !tagNames.contains(tag.getName()))
+                    .map(Tag::getId)
+                    .collect(Collectors.toSet());
+
+            Set<String> tagsToRemoveNames = tagsToRemove.stream()
+                    .map(tagId -> tagService.getTagById(tagId).getName())
+                    .collect(Collectors.toSet());
+            log.debug("tagsToRemove {}", tagsToRemoveNames);
+            log.info("tagsToRemove {}", tagsToRemoveNames);
+            log.warn("tagsToRemove {}", tagsToRemoveNames);
+
+            for (Long tagId : tagsToRemove) {
+                tagService.removeTagFromPost(postId, tagId);
+            }
+
+            Set<String> tagsToAdd = tagNames.stream()
+                    .filter(tag -> !existingTagNames.contains(tag))
+                    .collect(Collectors.toSet());
+
+
+            log.debug("tagsToAdd {}", tagsToAdd);
+            log.info("tagsToAdd {}", tagsToAdd);
+            log.warn("tagsToAdd {}", tagsToAdd);
+
+            if (!tagsToAdd.isEmpty()) {
+                postService.addTagsToPost(postId, tagsToAdd);
+            }
         }
     }
 }

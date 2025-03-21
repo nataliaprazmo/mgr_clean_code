@@ -1,20 +1,28 @@
 package tomasz.test.services.impl;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import tomasz.test.exceptions.PostException;
 import tomasz.test.models.Post;
+import tomasz.test.models.tags.Tag;
 import tomasz.test.repositories.PostRepository;
 import tomasz.test.services.PostService;
+import tomasz.test.services.TagService;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
   private final PostRepository postRepository;
+  //  usage L3 flyweight
+  private final TagService tagService;
 
   @Override
   public List<Post> findAll() {
@@ -51,4 +59,29 @@ public class PostServiceImpl implements PostService {
   public long count() {
     return postRepository.count();
   }
+
+    //  usage L3 flyweight
+    @Override
+    @Transactional
+    public Post addTagsToPost(Long postId, Set<String> tagNames) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(PostException::notFound);
+
+        Set<Tag> tags = tagService.getOrCreateTags(tagNames);
+
+        tags.forEach(post::addTag);
+        return postRepository.save(post);
+    }
+
+    @Override
+    @Transactional
+    public Post updatePostTags(Long postId, Set<String> tagNames) {
+        Post post = postRepository.findById(postId)
+                .orElseThrow(PostException::notFound);
+
+        Set<Tag> existingTags = new HashSet<>(post.getTags());
+        existingTags.forEach(post::removeTag);
+
+        return addTagsToPost(postId, tagNames);
+    }
 }

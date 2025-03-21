@@ -7,6 +7,7 @@ import tomasz.test.exceptions.TagException;
 import tomasz.test.models.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
+import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
 import tomasz.test.repositories.PostRepository;
 import tomasz.test.repositories.TagRepository;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,18 +25,22 @@ public class TagServiceImpl implements TagService {
 
     private final TagRepository tagRepository;
     private final PostRepository postRepository;
+    //    usage L3 flyweight
+    private final TagFlyweightFactory tagFlyweightFactory;
 
     @Override
     @Transactional
     public TagComponent createTag(String name) {
-        if (tagRepository.existsByName(name)) {
+//        if (tagRepository.existsByName(name)) {
+//            throw TagException.fromMessage("Tag with name '" + name + "' already exists");
+//        }
+//        L3 flyweight edit
+        String normalizedName = name.toLowerCase().trim();
+        if (tagRepository.existsByName(normalizedName)) {
             throw TagException.fromMessage("Tag with name '" + name + "' already exists");
         }
 
-        Tag tag = Tag.builder()
-                .name(name)
-                .posts(new HashSet<>())
-                .build();
+        Tag tag = tagFlyweightFactory.getTag(normalizedName);
 
         return tagRepository.save(tag);
     }
@@ -187,5 +193,39 @@ public class TagServiceImpl implements TagService {
                 posts.addAll(((Tag) child).getPosts());
             }
         }
+    }
+
+    //    usage L3 flyweight
+    @Override
+    @Transactional
+    public Set<Tag> getOrCreateTags(Set<String> tagNames) {
+        return tagNames.stream()
+                .map(name -> {
+                    Tag tag = tagFlyweightFactory.getTag(name);
+
+                    if (tag.getId() == null) {
+                        return tagRepository.save(tag);
+                    }
+                    return tag;
+                })
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional
+    public void initializeTagPool() {
+        List<TagComponent> allTags = tagRepository.findAll();
+
+        for (TagComponent component : allTags) {
+            if (!component.isComposite()) {
+                Tag tag = (Tag) component;
+                tagFlyweightFactory.addTagToPool(tag);
+            }
+        }
+    }
+
+    @Override
+    public int getTagPoolSize() {
+        return tagFlyweightFactory.getPoolSize();
     }
 }
