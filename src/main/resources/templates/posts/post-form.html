@@ -49,16 +49,46 @@
                     <div class="col-md-6">
                         <h5>Emotikony:</h5>
                         <table class="table table-sm table-dark">
-                            <tr><td><code>:smile:</code></td><td>😊</td></tr>
-                            <tr><td><code>:laughing:</code></td><td>😆</td></tr>
-                            <tr><td><code>:thumbsup:</code></td><td>👍</td></tr>
-                            <tr><td><code>:thumbsdown:</code></td><td>👎</td></tr>
-                            <tr><td><code>:heart:</code></td><td>❤️</td></tr>
-                            <tr><td><code>:check:</code></td><td>✅</td></tr>
-                            <tr><td><code>:x:</code></td><td>❌</td></tr>
-                            <tr><td><code>:star:</code></td><td>⭐</td></tr>
-                            <tr><td><code>:fire:</code></td><td>🔥</td></tr>
-                            <tr><td><code>:warning:</code></td><td>⚠️</td></tr>
+                            <tr>
+                                <td><code>:smile:</code></td>
+                                <td>😊</td>
+                            </tr>
+                            <tr>
+                                <td><code>:laughing:</code></td>
+                                <td>😆</td>
+                            </tr>
+                            <tr>
+                                <td><code>:thumbsup:</code></td>
+                                <td>👍</td>
+                            </tr>
+                            <tr>
+                                <td><code>:thumbsdown:</code></td>
+                                <td>👎</td>
+                            </tr>
+                            <tr>
+                                <td><code>:heart:</code></td>
+                                <td>❤️</td>
+                            </tr>
+                            <tr>
+                                <td><code>:check:</code></td>
+                                <td>✅</td>
+                            </tr>
+                            <tr>
+                                <td><code>:x:</code></td>
+                                <td>❌</td>
+                            </tr>
+                            <tr>
+                                <td><code>:star:</code></td>
+                                <td>⭐</td>
+                            </tr>
+                            <tr>
+                                <td><code>:fire:</code></td>
+                                <td>🔥</td>
+                            </tr>
+                            <tr>
+                                <td><code>:warning:</code></td>
+                                <td>⚠️</td>
+                            </tr>
                         </table>
                     </div>
                 </div>
@@ -94,18 +124,40 @@
             </select>
         </div>
 
-        <!--        needed for L2 composite-->
-        <!-- Tag selection section -->
-        <div class="mb-3" th:if="${availableTags != null && !availableTags.isEmpty()}">
+        <!--        needed for L2 composite, edited for L3 flyweight -->
+        <!-- Tag creation and selection section -->
+        <div class="mb-3">
             <label class="form-label">Tags</label>
-            <div class="form-text mb-2">Select tags for your post (optional). You can add more tags later.</div>
-            <div th:each="tag : ${availableTags}" class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox"
-                       th:id="${'tag-' + tag.id}"
-                       name="tagIds"
-                       th:value="${tag.id}"
-                       th:checked="${postTags != null && postTags.contains(tag)}">
-                <label class="form-check-label" th:for="${'tag-' + tag.id}" th:text="${tag.name}">Tag name</label>
+            <div class="form-text mb-2">Enter tags for your post separated by commas (e.g., java, spring,
+                programming).
+            </div>
+
+            <div class="input-group mb-3">
+                <input type="text" id="tagInput" class="form-control" placeholder="Enter tags...">
+                <button class="btn btn-outline-secondary" type="button" id="addTagBtn">Add</button>
+            </div>
+
+            <div id="selectedTags" class="d-flex flex-wrap gap-2 mb-3">
+                <!-- Selected tags will appear here as badges -->
+                <span th:each="tag : ${postTags}"
+                      class="badge bg-primary tag-badge d-inline-flex align-items-center"
+                      th:data-tag-name="${tag.name}">
+                    <span th:text="${tag.name}"></span>
+                    <input type="hidden" name="tagNames" th:value="${tag.name}">
+                    <button type="button" class="btn-close btn-close-white ms-1" aria-label="Remove tag"></button>
+                </span>
+            </div>
+
+            <!-- Display existing popular tags as suggestions -->
+            <div class="mt-2">
+                <small class="text-muted">Other tags:</small>
+                <div class="d-flex flex-wrap gap-1 mt-1">
+                    <span th:each="tag : ${availableTags}"
+                          class="badge bg-secondary tag-suggestion"
+                          role="button"
+                          th:text="${tag.name}"
+                          th:data-tag-name="${tag.name}">tag name</span>
+                </div>
             </div>
         </div>
 
@@ -124,6 +176,90 @@
         document.getElementById('postForm').action = "/posts/create-draft";
         document.getElementById('postForm').submit();
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const tagInput = document.getElementById('tagInput');
+        const addTagBtn = document.getElementById('addTagBtn');
+        const selectedTags = document.getElementById('selectedTags');
+
+        addTagBtn.addEventListener('click', function () {
+            addTagsFromInput();
+        });
+
+        tagInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent form submission
+                addTagsFromInput();
+            }
+        });
+
+        document.querySelectorAll('.tag-suggestion').forEach(tag => {
+            tag.addEventListener('click', function () {
+                const tagName = this.getAttribute('data-tag-name');
+                addTag(tagName);
+                tagInput.value = '';
+                tagInput.focus();
+            });
+        });
+
+        function addTagsFromInput() {
+            const tagsString = tagInput.value.trim();
+            if (tagsString) {
+                const tags = tagsString.split(',').map(tag => tag.trim()).filter(tag => tag);
+                tags.forEach(tag => addTag(tag));
+                tagInput.value = '';
+                tagInput.focus();
+            }
+        }
+
+        function addTag(tagName) {
+            if (tagExists(tagName)) return;
+
+            const tagBadge = document.createElement('span');
+            tagBadge.className = 'badge bg-primary tag-badge d-inline-flex align-items-center';
+            tagBadge.setAttribute('data-tag-name', tagName);
+
+            const spanName = document.createElement('span');
+            spanName.innerText = tagName;
+            tagBadge.appendChild(spanName);
+
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'tagNames';
+            hiddenInput.value = tagName;
+            tagBadge.appendChild(hiddenInput);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-close btn-close-white ms-1';
+            removeBtn.style.fontSize = '0.5rem';
+            removeBtn.setAttribute('aria-label', 'Remove tag');
+            removeBtn.addEventListener('click', function () {
+                selectedTags.removeChild(tagBadge);
+            });
+            tagBadge.appendChild(removeBtn);
+
+            selectedTags.appendChild(tagBadge);
+        }
+
+        function tagExists(tagName) {
+            const normalizedName = tagName.toLowerCase();
+            let exists = false;
+            document.querySelectorAll('.tag-badge').forEach(tag => {
+                if (tag.getAttribute('data-tag-name').toLowerCase() === normalizedName) {
+                    exists = true;
+                }
+            });
+            return exists;
+        }
+
+        document.querySelectorAll('.tag-badge').forEach(tag => {
+            const removeBtn = tag.querySelector('.btn-close');
+            removeBtn.addEventListener('click', function () {
+                selectedTags.removeChild(tag);
+            });
+        });
+    });
 </script>
 </body>
 </html>

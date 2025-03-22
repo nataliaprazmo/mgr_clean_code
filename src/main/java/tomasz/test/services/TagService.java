@@ -32,4 +32,11 @@ public interface TagService {
     void removeTagFromPost(Long postId, Long tagId);
 
     List<Post> getPostsByTag(Long tagId);
+
+    //    usage L3 flyweight
+    Set<Tag> getOrCreateTags(Set<String> tagNames);
+
+    void initializeTagPool();
+
+    int getTagPoolSize();
 }

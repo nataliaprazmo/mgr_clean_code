@@ -9,9 +9,12 @@ import org.springframework.web.bind.annotation.*;
 import tomasz.test.models.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
+import tomasz.test.services.PostService;
 import tomasz.test.services.TagService;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Controller
@@ -19,6 +22,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class TagController {
 
+    private final PostService postService;
     private final TagService tagService;
 
     @GetMapping
@@ -104,5 +108,46 @@ public class TagController {
     public ResponseEntity<Set<Tag>> getTagsForPost(@PathVariable Long postId) {
         Set<Tag> tags = tagService.getTagsForPost(postId);
         return ResponseEntity.ok(tags);
+    }
+
+    //    usage L3 flyweight
+    @PostMapping("/post/{postId}/update")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public String updatePostTags(
+            @PathVariable Long postId,
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames) {
+
+        if (tagNames != null && !tagNames.isEmpty()) {
+            postService.updatePostTags(postId, tagNames);
+        } else {
+            Set<Tag> existingTags = tagService.getTagsForPost(postId);
+            for (Tag tag : existingTags) {
+                tagService.removeTagFromPost(postId, tag.getId());
+            }
+        }
+
+        return "redirect:/posts/" + postId;
+    }
+
+    //    usage L3 flyweight
+    @PostMapping("/batch")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseBody
+    public ResponseEntity<Set<Tag>> getOrCreateTags(@RequestBody Set<String> tagNames) {
+        Set<Tag> tags = tagService.getOrCreateTags(tagNames);
+        return ResponseEntity.ok(tags);
+    }
+
+    //    usage L3 flyweight
+    @GetMapping("/pool-stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getTagPoolStats() {
+        int poolSize = tagService.getTagPoolSize();
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("poolSize", poolSize);
+        stats.put("totalTags", tagService.getAllTags().size());
+        return ResponseEntity.ok(stats);
     }
 }
