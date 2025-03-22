@@ -2,6 +2,7 @@ package tomasz.test.models.tags;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -21,7 +22,7 @@ import java.util.Set;
 @SuperBuilder
 public class Tag extends TagComponent {
 
-    @ManyToMany(mappedBy = "tags")
+    @ManyToMany(mappedBy = "tags", fetch = FetchType.EAGER)
     @Builder.Default
     private Set<Post> posts = new HashSet<>();
 

@@ -1,6 +1,7 @@
 package tomasz.test.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 
@@ -13,4 +14,8 @@ public interface TagRepository extends JpaRepository<TagComponent, Long> {
     List<TagComponent> findByNameContainingIgnoreCase(String name);
 
     boolean existsByName(String name);
+
+    //    for L3 flyweight
+    @Query("SELECT t FROM Tag t")
+    List<Tag> findAllTags();
 }
