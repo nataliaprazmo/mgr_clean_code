@@ -50,4 +50,9 @@ public class User {
     @Column(name = "role")
     @Builder.Default // This annotation is important for the builder pattern
     private Set<String> roles = new HashSet<>();
+
+    //    needed for L4 interpreter
+    private String contentFilterQuery;
+
+    private String recommendationQuery;
 }

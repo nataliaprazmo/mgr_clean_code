@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:replace="~{layout :: head}"></head>
 <body>
 <nav th:replace="~{layout :: nav}"></nav>
@@ -10,9 +11,9 @@
             <h1 class="display-5 fw-bold mb-4 text-gradient">Welcome to PostLiker</h1>
             <p class="lead mb-4 px-4">Share your thoughts, engage with others.</p>
             <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                <a th:href="@{/posts/create}" sec:authorize="isAuthenticated()" 
+                <a th:href="@{/posts/create}" sec:authorize="isAuthenticated()"
                    class="btn btn-outline-primary btn-lg px-4 shadow-sm">
-                   <i class="bi bi-plus-circle"></i> Create Post
+                    <i class="bi bi-plus-circle"></i> Create Post
                 </a>
                 <a th:href="@{/posts}" class="btn btn-outline-primary btn-lg px-4 shadow-sm">
                     <i class="bi bi-book"></i> Browse Posts
@@ -34,11 +35,12 @@
                     <div class="card h-100">
                         <div class="card-body">
                             <h5 class="card-title" th:text="${post.title}">Post Title</h5>
-                            <p class="card-text text-truncate" th:text="${post.content}">Content preview...</p>
+                            <p class="card-text text-truncate" th:utext="${post.content}">Content preview...</p>
                             <div class="d-flex justify-content-between align-items-center">
                                 <small class="text-muted" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy')}">Date</small>
                                 <div class="btn-group">
-                                    <a th:href="@{/posts/{id}(id=${post.id})}" class="btn btn-sm btn-outline-primary">Read More</a>
+                                    <a th:href="@{/posts/{id}(id=${post.id})}" class="btn btn-sm btn-outline-primary">Read
+                                        More</a>
                                 </div>
                             </div>
                         </div>
@@ -60,7 +62,7 @@
                         <div class="col">
                             <ul class="list-unstyled mb-0" th:if="${categories != null}">
                                 <li th:each="category : ${categories}">
-                                    <a th:href="@{/posts(categoryId=${category.id})}" 
+                                    <a th:href="@{/posts(categoryId=${category.id})}"
                                        th:text="${category.name}"
                                        class="text-decoration-none">
                                         Category name
@@ -90,6 +92,30 @@
                             Categories: <span th:text="${totalCategories ?: 0}">0</span>
                         </li>
                     </ul>
+                </div>
+            </div>
+        </div>
+
+        <!--        recommendations -->
+        <div th:if="${recommendedPosts != null and !recommendedPosts.empty}" class="col-md-8 mt-3">
+            <h2 class="border-bottom pb-2 mb-4">
+                <i class="bi bi-star"></i> Recommendations
+            </h2>
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                <div class="col" th:each="post : ${recommendedPosts}">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${post.title}">Post Title</h5>
+                            <p class="card-text text-truncate" th:utext="${post.content}">Content preview...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted" th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy')}">Date</small>
+                                <div class="btn-group">
+                                    <a th:href="@{/posts/{id}(id=${post.id})}" class="btn btn-sm btn-outline-primary">Read
+                                        More</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

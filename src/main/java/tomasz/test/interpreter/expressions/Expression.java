@@ -1,0 +1,11 @@
+package tomasz.test.interpreter.expressions;
+
+import tomasz.test.interpreter.Context;
+import tomasz.test.models.Post;
+
+import java.util.List;
+
+// L4 interpreter expression
+public interface Expression {
+    List<Post> interpret(Context context);
+}

@@ -1,12 +1,15 @@
 package tomasz.test.controllers;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.ui.Model;
-import tomasz.test.services.PostService;
-import tomasz.test.services.UserService;
-import tomasz.test.services.CategoryService;
+import org.springframework.web.bind.annotation.GetMapping;
+import tomasz.test.models.Post;
+import tomasz.test.models.User;
+import tomasz.test.services.*;
+
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -15,9 +18,27 @@ public class HomeController {
   private final PostService postService;
   private final UserService userService;
   private final CategoryService categoryService;
+  private final ContentFilterService contentFilterService;
+  private final RecommendationService recommendationService;
 
   @GetMapping("/")
-  public String home(Model model) {
+  public String home(Model model, Authentication authentication) {
+    User currentUser = null;
+    if (authentication != null && authentication.isAuthenticated()) {
+      String username = authentication.getName();
+      currentUser = userService.findByUsername(username).orElse(null);
+    }
+
+    //  usage L4 interpreter
+    // Get recommended posts
+    List<Post> recommendedPosts;
+    if (currentUser != null) {
+      recommendedPosts = recommendationService.getRecommendedPosts(currentUser, 4);
+      // Apply content filtering
+      recommendedPosts = contentFilterService.getFilteredPosts(currentUser, recommendedPosts);
+      model.addAttribute("recommendedPosts", recommendedPosts);
+    }
+
     // Add recent posts (limit to 4)
     model.addAttribute("recentPosts", postService.findRecentPosts(4));
 
