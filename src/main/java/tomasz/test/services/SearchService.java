@@ -1,7 +1,6 @@
 package tomasz.test.services;
 
 import tomasz.test.models.Post;
-import tomasz.test.repositories.PostRepository;
 
 import java.util.List;
 

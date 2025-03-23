@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.Post;
 import tomasz.test.models.tags.Tag;
-import tomasz.test.repositories.PostRepository;
+import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.services.PostService;
 import tomasz.test.services.TagService;
 

@@ -7,7 +7,7 @@ import tomasz.test.models.Post;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.repositories.CommentRepository;
-import tomasz.test.repositories.PostRepository;
+import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.services.CommentService;
 
 import java.util.List;

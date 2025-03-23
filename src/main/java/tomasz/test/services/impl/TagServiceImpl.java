@@ -9,7 +9,7 @@ import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
-import tomasz.test.repositories.PostRepository;
+import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.repositories.TagRepository;
 import tomasz.test.services.TagService;
 
