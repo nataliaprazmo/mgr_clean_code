@@ -4,13 +4,16 @@ import tomasz.test.models.Post;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
+
 // start L3 proxy
+
 public class PostCacheProxy implements CustomPostRepository{
-    private PostRepository postRepository;
+    private CustomPostRepository postRepository;
     private final HashMap<Long, Post> postCache = new HashMap<>();
     private final HashMap<Long, List<Post>> categoryCache = new HashMap<>();
 
-    public PostCacheProxy(PostRepository postRepository) {
+    public PostCacheProxy(CustomPostRepository postRepository) {
         this.postRepository = postRepository;
         List<Post> posts = postRepository.findAll();
         posts.forEach(post -> postCache.put(post.getId(), post));
@@ -29,6 +32,11 @@ public class PostCacheProxy implements CustomPostRepository{
         return posts;
     }
 
+    @Override
+    public List<Post> findAll() {
+        return postRepository.findAll();
+    }
+
     public void invalidateCategoryCache(Long categoryId) {
         categoryCache.remove(categoryId);
     }
@@ -41,9 +49,9 @@ public class PostCacheProxy implements CustomPostRepository{
         posts.forEach(post -> postCache.put(post.getId(), post));
     }
 
-    public Post findById(Long postId) {
+    public Optional<Post> findById(Long postId) {
         if (postCache.containsKey(postId)) {
-            return postCache.get(postId);
+            return Optional.ofNullable(postCache.get(postId));
         }
 
         Post post = postRepository.findById(postId).orElse(null);
@@ -52,6 +60,11 @@ public class PostCacheProxy implements CustomPostRepository{
             postCache.put(postId, post);
         }
 
-        return post;
+        return Optional.ofNullable(post);
+    }
+
+    @Override
+    public Post save(Post post) {
+        return postRepository.save(post);
     }
 }

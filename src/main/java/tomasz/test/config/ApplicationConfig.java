@@ -2,11 +2,14 @@ package tomasz.test.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import tomasz.test.adapters.SpringJwtConfigAdapter;
 import tomasz.test.config.interfaces.JwtConfig;
 import tomasz.test.models.Post;
+import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.repositories.postRepository.PostCacheProxy;
 import tomasz.test.repositories.postRepository.PostRepository;
+import tomasz.test.repositories.postRepository.PostRepositoryImpl;
 
 @Configuration
 public class ApplicationConfig {
@@ -17,7 +20,7 @@ public class ApplicationConfig {
     }
 
     @Bean
-    public PostCacheProxy postCacheProxy(PostRepository postRepository) {
-        return new PostCacheProxy(postRepository);
+    public CustomPostRepository postCacheProxy(PostRepository postRepository) {
+        return new PostCacheProxy(new PostRepositoryImpl(postRepository));
     }
 }

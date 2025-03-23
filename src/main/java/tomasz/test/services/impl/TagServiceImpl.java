@@ -9,6 +9,7 @@ import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
+import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.repositories.TagRepository;
 import tomasz.test.services.TagService;
@@ -24,7 +25,7 @@ import java.util.stream.Collectors;
 public class TagServiceImpl implements TagService {
 
     private final TagRepository tagRepository;
-    private final PostRepository postRepository;
+    private final CustomPostRepository postRepository;
     //    usage L3 flyweight
     private final TagFlyweightFactory tagFlyweightFactory;
 
