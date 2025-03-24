@@ -3,7 +3,7 @@ package tomasz.test.services.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.models.categoriesGroup.CategoryComponent;
-import tomasz.test.repositories.CategoryRepository;
+import tomasz.test.repositories.categoryRepository.CategoryRepository;
 import tomasz.test.services.CategoryService;
 
 import java.util.List;

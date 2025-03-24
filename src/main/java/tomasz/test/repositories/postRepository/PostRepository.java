@@ -1,12 +1,12 @@
-package tomasz.test.repositories;
+package tomasz.test.repositories.postRepository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 import tomasz.test.models.Post;
 
 import java.util.List;
-
+import java.util.Optional;
+@Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
-    // Możemy dodać metody wyszukiwania np. findByTitleContainingIgnoreCase(String
-    // title)
     List<Post> findByCategoryId(Long categoryId);
 }

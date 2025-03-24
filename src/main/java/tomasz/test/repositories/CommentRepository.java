@@ -11,4 +11,5 @@ import java.util.List;
 public interface CommentRepository extends JpaRepository<CommentComponent, Long> {
     @Query("SELECT c FROM Comment c WHERE c.post.id = :postId")
     List<CommentComponent> findByPostId(@Param("postId") Long postId);
+
 }

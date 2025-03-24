@@ -1,4 +1,4 @@
-package tomasz.test.repositories;
+package tomasz.test.repositories.categoryRepository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import tomasz.test.models.categoriesGroup.CategoryComponent;
