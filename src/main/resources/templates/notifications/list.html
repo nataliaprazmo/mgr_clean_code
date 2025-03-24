@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Notifications</h2>
+            <form th:if="${!notifications.empty}" th:action="@{/notifications/mark-all-read}" method="post">
+                <button type="submit" class="btn btn-outline-primary">
+                    Mark all as read
+                </button>
+            </form>
+        </div>
+
+        <div class="card-body">
+            <div th:if="${notifications.empty}" class="text-center text-muted py-4">
+                No notifications yet
+            </div>
+
+            <div class="list-group">
+                <div th:each="notification : ${notifications}"
+                     class="list-group-item"
+                     th:classappend="${!notification.read} ? 'list-group-item-primary'">
+
+                    <div class="d-flex justify-content-between">
+                        <div class="d-flex flex-column">
+                            <div>
+                                <a th:href="@{/posts/{id}(id=${notification.referenceId})}" class="text-decoration-none"
+                                   th:classappend="${!notification.read} ? 'fw-bold' : 'text-muted'"
+                                   th:text="${notification.message}"
+                                >
+                                    Mark read
+                                </a>
+                            </div>
+                            <small class="text-muted"
+                                   th:text="${notification.type.toString().replace('_', ' ')}"></small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted"
+                                   th:text="${#temporals.format(notification.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+                            <form th:if="${!notification.read}"
+                                  th:action="@{'/notifications/' + ${notification.id} + '/mark-read'}"
+                                  method="post"
+                                  class="mt-2">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    Mark as read
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

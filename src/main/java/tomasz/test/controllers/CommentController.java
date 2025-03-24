@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.exceptions.PostException;
+import tomasz.test.mediator.NotificationMediator;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
 import tomasz.test.models.comments.Comment;
@@ -32,6 +33,8 @@ public class CommentController {
     private final CommentService commentService;
     private final PostService postService;
     private final UserService userService;
+    //    usage L4 mediator
+    private final NotificationMediator notificationMediator;
 
     @ModelAttribute("post")
     public Post getPost(@PathVariable Long postId) {
@@ -84,8 +87,12 @@ public class CommentController {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(() -> new RuntimeException("User not found"));
+            Post post = postService.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
             comment.setAuthor(currentUser);
             commentService.save(postId, comment);
+            // usage L4 mediator
+            notificationMediator.notifyCommentAdded(post, comment, currentUser);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
@@ -115,8 +122,12 @@ public class CommentController {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(() -> new RuntimeException("User not found"));
+            Post post = postService.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
             reply.setAuthor(currentUser);
             commentService.addChildToComment(commentId, reply);
+            // usage L4 mediator
+            notificationMediator.notifyCommentReplied(commentService.findCommentById(commentId), reply, currentUser, post);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
