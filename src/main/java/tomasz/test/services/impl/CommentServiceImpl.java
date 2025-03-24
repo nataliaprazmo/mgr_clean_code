@@ -9,6 +9,7 @@ import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.repositories.CommentRepository;
 import tomasz.test.repositories.PostRepository;
 import tomasz.test.services.CommentService;
+import tomasz.test.visitor.CommentVisitor;
 
 import java.util.List;
 
@@ -77,5 +78,18 @@ public class CommentServiceImpl implements CommentService {
         Comment parentComment = findCommentById(commentId);
         parentComment.remove(child);
         commentComponentRepository.save(parentComment);
+    }
+
+    // L5 visitor
+    @Override
+    public void acceptVisitor(Long commentId, CommentVisitor visitor) {
+        CommentComponent component = findById(commentId);
+        component.accept(visitor);
+    }
+
+    @Override
+    public void acceptVisitorForPost(Long postId, CommentVisitor visitor) {
+        List<CommentComponent> comments = findByPost(postId);
+        comments.forEach(c -> c.accept(visitor));
     }
 }

@@ -2,6 +2,7 @@ package tomasz.test.services;
 
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.visitor.CommentVisitor;
 
 import java.util.List;
 
@@ -21,4 +22,9 @@ public interface CommentService {
     void addChildToComment(Long commentId, CommentComponent child);
 
     void removeChildFromComment(Long commentId, CommentComponent child);
+
+    // L5 visitor
+    void acceptVisitor(Long commentId, CommentVisitor visitor);
+
+    void acceptVisitorForPost(Long postId, CommentVisitor visitor);
 }

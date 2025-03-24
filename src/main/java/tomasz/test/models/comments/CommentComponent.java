@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import tomasz.test.models.User;
+import tomasz.test.visitor.CommentVisitor;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -33,6 +34,11 @@ public abstract class CommentComponent {
 
     private LocalDateTime createdAt;
 
+    // needed for L5 visitor
+    private LocalDateTime editedAt;
+
+    private boolean edited = false;
+
     public abstract void display();
 
     public void add(CommentComponent component) {
@@ -51,4 +57,7 @@ public abstract class CommentComponent {
     public void prePersist() {
         createdAt = LocalDateTime.now();
     }
+
+    // L5 visitor
+    public abstract void accept(CommentVisitor visitor);
 }
