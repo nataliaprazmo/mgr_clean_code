@@ -5,8 +5,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import tomasz.test.models.Post;
-import tomasz.test.models.User;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
 import tomasz.test.services.*;
 
 import java.util.List;

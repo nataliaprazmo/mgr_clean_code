@@ -1,6 +1,6 @@
 package tomasz.test.services;
 
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagGroup;

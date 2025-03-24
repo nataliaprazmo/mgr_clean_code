@@ -1,8 +1,10 @@
 package tomasz.test.repositories.userRepository;
 
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
+import tomasz.test.models.user.UserCollection;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,7 +15,13 @@ public class UserCacheProxy implements CustomUserRepository {
     public UserCacheProxy(CustomUserRepository customUserRepository) {
         this.customUserRepository = customUserRepository;
         List<User> users = customUserRepository.findAll();
-        users.forEach(user -> cache.put(user.getId(), user));
+        // L4 start usage
+        UserCollection userCollection = new UserCollection(users);
+        Iterator<User> iterator = userCollection.createIterator();
+        while (iterator.hasNext()) {
+            User user = iterator.next();
+            cache.put(user.getId(), user);
+        }
     }
 
     @Override

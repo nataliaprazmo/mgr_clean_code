@@ -1,4 +1,4 @@
-package tomasz.test.models;
+package tomasz.test.models.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.BatchSize;
+import tomasz.test.models.Notification;
 import tomasz.test.models.comments.CommentComponent;
 
 import java.util.ArrayList;

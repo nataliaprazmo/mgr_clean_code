@@ -1,6 +1,6 @@
 package tomasz.test.services;
 
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import java.util.Optional;
 import java.util.List;
 

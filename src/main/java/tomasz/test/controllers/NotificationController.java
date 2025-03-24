@@ -8,7 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.models.Notification;
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import tomasz.test.services.NotificationService;
 import tomasz.test.services.UserService;
 

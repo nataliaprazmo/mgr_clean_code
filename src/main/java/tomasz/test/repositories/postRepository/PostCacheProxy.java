@@ -1,8 +1,10 @@
 package tomasz.test.repositories.postRepository;
 
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.post.PostCollection;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -16,7 +18,13 @@ public class PostCacheProxy implements CustomPostRepository {
     public PostCacheProxy(CustomPostRepository customPostRepository) {
         this.customPostRepository = customPostRepository;
         List<Post> posts = customPostRepository.findAll();
-        posts.forEach(post -> cache.put(post.getId(), post));
+        // L4 iterator usage
+        PostCollection postCollection = new PostCollection(posts);
+        Iterator<Post> iterator = postCollection.createIterator();
+        while (iterator.hasNext()) {
+            Post post = iterator.next();
+            cache.put(post.getId(), post);
+        }
     }
 
     @Override

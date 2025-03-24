@@ -3,7 +3,7 @@ package tomasz.test.models.comments;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.visitor.CommentVisitor;
 
 import java.util.ArrayList;

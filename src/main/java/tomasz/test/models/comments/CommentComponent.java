@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import tomasz.test.visitor.CommentVisitor;
 
 import java.time.LocalDateTime;

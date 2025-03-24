@@ -1,6 +1,6 @@
 package tomasz.test.services;
 
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 
 import java.util.List;
 import java.util.Optional;

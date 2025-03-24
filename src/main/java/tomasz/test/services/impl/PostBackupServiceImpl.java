@@ -2,7 +2,7 @@ package tomasz.test.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.services.PostBackupService;
 import tomasz.test.services.PostService;
 

@@ -1,6 +1,6 @@
 package tomasz.test.models.factories;
 
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import java.util.HashSet;
 
 //start L1 Factory 2
