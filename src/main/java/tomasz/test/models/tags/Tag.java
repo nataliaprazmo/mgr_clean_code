@@ -6,7 +6,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 
 import java.util.Collection;
 import java.util.HashSet;

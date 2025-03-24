@@ -8,7 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import tomasz.test.models.factories.StandardUserFactory;
 import tomasz.test.models.factories.UserFactory;
 import tomasz.test.services.CategoryService;

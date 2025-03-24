@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import tomasz.test.models.enums.NotificationEvent;
+import tomasz.test.models.user.User;
 
 import java.time.LocalDateTime;
 

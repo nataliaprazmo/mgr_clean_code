@@ -3,7 +3,7 @@ package tomasz.test.services.impl;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.repositories.CommentRepository;

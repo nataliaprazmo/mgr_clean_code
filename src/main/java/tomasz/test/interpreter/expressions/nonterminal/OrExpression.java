@@ -3,7 +3,7 @@ package tomasz.test.interpreter.expressions.nonterminal;
 import lombok.RequiredArgsConstructor;
 import tomasz.test.interpreter.Context;
 import tomasz.test.interpreter.expressions.Expression;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 
 import java.util.ArrayList;
 import java.util.HashSet;

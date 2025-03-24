@@ -6,7 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.services.PostService;

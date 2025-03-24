@@ -1,10 +1,12 @@
 package tomasz.test.loggers;
 
 import tomasz.test.databases.LogsDatabaseConnection;
+import tomasz.test.models.logEntry.LogEntry;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Date;
+import java.util.Set;
 
 //start L1 Singleton
 public class DatabaseLogger {
@@ -80,6 +82,21 @@ public class DatabaseLogger {
 
     private ResultSet getLogs() throws SQLException {
         return dbConnection.executeQuery("SELECT * FROM logs ORDER BY timestamp DESC");
+    }
+
+    public Set<LogEntry> getLogsAsSet() throws SQLException {
+        Set<LogEntry> logSet = new java.util.HashSet<>(Set.of()); // Preserves insertion order
+        try (ResultSet rs = getLogs()) { // Automatically closes the ResultSet
+            while (rs.next()) {
+                LogEntry entry = new LogEntry(
+                        rs.getTimestamp("created_at"),
+                        rs.getString("event_type"),
+                        rs.getString("message")
+                );
+                logSet.add(entry);
+            }
+        }
+        return logSet;
     }
 
     public void close() {

@@ -1,10 +1,13 @@
-package tomasz.test.models;
+package tomasz.test.models.post;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import tomasz.test.exceptions.PostException;
+import tomasz.test.models.Category;
+import tomasz.test.models.Like;
+import tomasz.test.models.user.User;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.tags.Tag;

@@ -1,7 +1,7 @@
 package tomasz.test.repositories.userRepository;
 
 import lombok.AllArgsConstructor;
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 
 import java.util.List;
 import java.util.Optional;

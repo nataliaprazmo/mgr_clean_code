@@ -1,6 +1,6 @@
 package tomasz.test.models.factories;
 
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 
 //start L1 Factory 1
 //Interfejs fabryki dla tworzenia różnych typów użytkowników

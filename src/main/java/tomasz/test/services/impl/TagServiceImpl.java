@@ -4,13 +4,12 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.exceptions.TagException;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
 import tomasz.test.repositories.postRepository.CustomPostRepository;
-import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.repositories.TagRepository;
 import tomasz.test.services.TagService;
 

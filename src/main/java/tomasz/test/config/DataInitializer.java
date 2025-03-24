@@ -1,6 +1,5 @@
 package tomasz.test.config;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -8,16 +7,13 @@ import tomasz.test.adapters.LoggerAdapter;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
 import tomasz.test.models.Category;
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import tomasz.test.models.factories.AdminUserFactory;
 import tomasz.test.models.factories.CategoryFactory;
 import tomasz.test.models.factories.UserFactory;
-import tomasz.test.models.tags.TagComponent;
 import tomasz.test.services.CategoryService;
 import tomasz.test.services.TagService;
 import tomasz.test.services.UserService;
-
-import java.util.List;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
