@@ -16,6 +16,7 @@ import tomasz.test.exceptions.PostException;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
+import tomasz.test.mediator.NotificationMediator;
 import tomasz.test.models.Like;
 import tomasz.test.models.Post;
 import tomasz.test.models.User;
@@ -39,6 +40,8 @@ public class PostController {
     private final CategoryService categoryService;
     private final UserService userService;
     private final LikeService likeService;
+    // usage L4 mediator
+    private final NotificationMediator notificationMediator;
     // usage L2 adapter
     Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //    needed for L1 prototype
@@ -443,6 +446,8 @@ public class PostController {
                     .isLike(isLike)
                     .build();
             likeService.toggleLike(like);
+            // usage L4 mediator
+            notificationMediator.notifyPostLiked(post, like, user);
 
             return ResponseEntity.ok().body(Map.of(
                     "likes", post.getLikesCount(),
