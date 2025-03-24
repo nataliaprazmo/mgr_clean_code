@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import tomasz.test.models.comments.CommentComponent;
 
 import java.util.ArrayList;
@@ -38,6 +39,23 @@ public class User {
     @NotBlank(message = "Email is required")
     @Column(unique = true)
     private String email;
+
+    // needed for L4 mediator
+    @OneToMany(mappedBy = "recipient", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("createdAt DESC")
+    @BatchSize(size = 10)
+    @Builder.Default
+    private List<Notification> notifications = new ArrayList<>();
+
+    public void addNotification(Notification notification) {
+        notifications.add(notification);
+        notification.setRecipient(this);
+    }
+
+    public void removeNotification(Notification notification) {
+        notifications.remove(notification);
+        notification.setRecipient(null);
+    }
 
     // needed for L2 composite
     @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)
