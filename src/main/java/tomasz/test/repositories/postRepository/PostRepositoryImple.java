@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 @AllArgsConstructor
-public class PostRepositoryImpl implements CustomPostRepository {
+public class PostRepositoryImple implements CustomPostRepository {
     private final PostRepository postRepository;
 
     @Override
