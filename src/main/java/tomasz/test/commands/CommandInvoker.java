@@ -1,5 +1,6 @@
 package tomasz.test.commands;
 
+import org.springframework.stereotype.Component;
 import tomasz.test.adapters.LoggerAdapter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.loggers.DatabaseLogger;
@@ -10,6 +11,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 // L4 command invoker
+@Component
 public class CommandInvoker {
     private final Deque<Command> commandHistory = new ArrayDeque<>();
     private final Deque<Command> undoneCommands = new ArrayDeque<>();
