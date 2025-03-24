@@ -5,66 +5,44 @@ import tomasz.test.models.Post;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 // start L3 proxy
 
-public class PostCacheProxy implements CustomPostRepository{
-    private CustomPostRepository postRepository;
-    private final HashMap<Long, Post> postCache = new HashMap<>();
-    private final HashMap<Long, List<Post>> categoryCache = new HashMap<>();
+public class PostCacheProxy implements CustomPostRepository {
+    private final CustomPostRepository customPostRepository;
+    private final HashMap<Long, Post> cache = new HashMap<>();
 
-    public PostCacheProxy(CustomPostRepository postRepository) {
-        this.postRepository = postRepository;
-        List<Post> posts = postRepository.findAll();
-        posts.forEach(post -> postCache.put(post.getId(), post));
+    public PostCacheProxy(CustomPostRepository customPostRepository) {
+        this.customPostRepository = customPostRepository;
+        List<Post> posts = customPostRepository.findAll();
+        posts.forEach(post -> cache.put(post.getId(), post));
     }
 
     @Override
     public List<Post> findByCategoryId(Long categoryId) {
-        if (categoryCache.containsKey(categoryId)) {
-            return categoryCache.get(categoryId);
+        List<Post> postList =  cache.values().stream()
+                .filter(p -> p.getCategory().getId().equals(categoryId))
+                .collect(Collectors.toList());
+        if (postList.isEmpty()) {
+            postList = customPostRepository.findByCategoryId(categoryId);
         }
-
-        List<Post> posts = postRepository.findByCategoryId(categoryId);
-        categoryCache.put(categoryId, posts);
-        posts.forEach(post -> postCache.put(post.getId(), post));
-
-        return posts;
+        return postList;
     }
 
     @Override
     public List<Post> findAll() {
-        return postRepository.findAll();
-    }
-
-    public void invalidateCategoryCache(Long categoryId) {
-        categoryCache.remove(categoryId);
-    }
-
-    public void invalidateAllCaches() {
-        postCache.clear();
-        categoryCache.clear();
-
-        List<Post> posts = postRepository.findAll();
-        posts.forEach(post -> postCache.put(post.getId(), post));
-    }
-
-    public Optional<Post> findById(Long postId) {
-        if (postCache.containsKey(postId)) {
-            return Optional.ofNullable(postCache.get(postId));
-        }
-
-        Post post = postRepository.findById(postId).orElse(null);
-
-        if (post != null) {
-            postCache.put(postId, post);
-        }
-
-        return Optional.ofNullable(post);
+        return customPostRepository.findAll();
     }
 
     @Override
-    public Post save(Post post) {
-        return postRepository.save(post);
+    public void save(Post post) {
+        customPostRepository.save(post);
     }
+
+    @Override
+    public Optional<Post> findById(Long postId) {
+        return customPostRepository.findById(postId);
+    }
+
 }
