@@ -22,16 +22,20 @@ import tomasz.test.exceptions.PostException;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
+import tomasz.test.mediator.NotificationMediator;
 import tomasz.test.models.Like;
-import tomasz.test.models.Post;
-import tomasz.test.models.User;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.renderers.ContentRenderer;
 import tomasz.test.renderers.PostRenderer;
 import tomasz.test.renderers.SanitizedHtmlRenderer;
 import tomasz.test.services.*;
+import tomasz.test.visitor.DisplayVisitor;
+import tomasz.test.visitor.StatisticsVisitor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -46,6 +50,9 @@ public class PostController {
     private final UserService userService;
     private final LikeService likeService;
     private final TagUpdateService tagUpdateService;
+    private final CommentService commentService;
+    // usage L4 mediator
+    private final NotificationMediator notificationMediator;
     // usage L2 adapter
     Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //    needed for L1 prototype
@@ -105,7 +112,17 @@ public class PostController {
             // L2 composite comments fetch
             List<CommentComponent> comments = post.getComments();
             if (!comments.isEmpty()) {
+//                model.addAttribute("comments", comments);
+                // usage L5 visitor
+                StatisticsVisitor statsVisitor = new StatisticsVisitor();
+                commentService.acceptVisitorForPost(post.getId(), statsVisitor);
+                List<String> commentDisplays = new ArrayList<>();
+                DisplayVisitor displayVisitor = new DisplayVisitor();
+                commentService.acceptVisitorForPost(post.getId(), displayVisitor);
+
                 model.addAttribute("comments", comments);
+                model.addAttribute("commentDisplays", displayVisitor.getHtmlOutput());
+                model.addAttribute("stats", statsVisitor);
             }
             model.addAttribute("tags", tagService.getTagsForPost(id));
             model.addAttribute("availableTags", tagService.getAllTags());
@@ -493,6 +510,8 @@ public class PostController {
                     .isLike(isLike)
                     .build();
             likeService.toggleLike(like);
+            // usage L4 mediator
+            notificationMediator.notifyPostLiked(post, like, user);
 
             return ResponseEntity.ok().body(Map.of(
                     "likes", post.getLikesCount(),

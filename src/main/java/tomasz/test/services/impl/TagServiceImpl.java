@@ -4,12 +4,12 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.exceptions.TagException;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
-import tomasz.test.repositories.PostRepository;
+import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.repositories.TagRepository;
 import tomasz.test.services.TagService;
 
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 public class TagServiceImpl implements TagService {
 
     private final TagRepository tagRepository;
-    private final PostRepository postRepository;
+    private final CustomPostRepository postRepository;
     //    usage L3 flyweight
     private final TagFlyweightFactory tagFlyweightFactory;
 

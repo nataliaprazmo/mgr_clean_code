@@ -5,9 +5,9 @@ import org.springframework.stereotype.Service;
 import tomasz.test.interpreter.Context;
 import tomasz.test.interpreter.expressions.Expression;
 import tomasz.test.interpreter.query.QueryParser;
-import tomasz.test.models.Post;
-import tomasz.test.models.User;
-import tomasz.test.repositories.PostRepository;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
+import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.services.RecommendationService;
 
 import java.util.Comparator;

@@ -2,6 +2,8 @@ package tomasz.test.models;
 
 import jakarta.persistence.*;
 import lombok.*;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
 
 @Entity
 @Table(name = "post_likes")

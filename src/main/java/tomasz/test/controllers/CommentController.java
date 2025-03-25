@@ -8,8 +8,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.exceptions.PostException;
-import tomasz.test.models.Post;
-import tomasz.test.models.User;
+import tomasz.test.mediator.NotificationMediator;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.comments.CommentEditDTO;
@@ -17,8 +18,13 @@ import tomasz.test.models.comments.CommentReply;
 import tomasz.test.services.CommentService;
 import tomasz.test.services.PostService;
 import tomasz.test.services.UserService;
+import tomasz.test.visitor.DisplayVisitor;
+import tomasz.test.visitor.EditVisitor;
+import tomasz.test.visitor.StatisticsVisitor;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -27,6 +33,8 @@ public class CommentController {
     private final CommentService commentService;
     private final PostService postService;
     private final UserService userService;
+    //    usage L4 mediator
+    private final NotificationMediator notificationMediator;
 
     @ModelAttribute("post")
     public Post getPost(@PathVariable Long postId) {
@@ -37,7 +45,18 @@ public class CommentController {
     @GetMapping
     public String listComments(@PathVariable Long postId, Model model) {
         List<CommentComponent> comments = commentService.findByPost(postId);
+
+        // usage L5 visitor
+        StatisticsVisitor statsVisitor = new StatisticsVisitor();
+        commentService.acceptVisitorForPost(postId, statsVisitor);
+        List<String> commentDisplays = new ArrayList<>();
+        DisplayVisitor displayVisitor = new DisplayVisitor();
+        commentService.acceptVisitorForPost(postId, displayVisitor);
+
         model.addAttribute("comments", comments);
+        model.addAttribute("commentDisplays", displayVisitor.getHtmlOutput());
+        model.addAttribute("stats", statsVisitor);
+
         return "posts/post-detail";
     }
 
@@ -68,8 +87,12 @@ public class CommentController {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(() -> new RuntimeException("User not found"));
+            Post post = postService.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
             comment.setAuthor(currentUser);
             commentService.save(postId, comment);
+            // usage L4 mediator
+            notificationMediator.notifyCommentAdded(post, comment, currentUser);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
@@ -99,8 +122,12 @@ public class CommentController {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(() -> new RuntimeException("User not found"));
+            Post post = postService.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
             reply.setAuthor(currentUser);
             commentService.addChildToComment(commentId, reply);
+            // usage L4 mediator
+            notificationMediator.notifyCommentReplied(commentService.findCommentById(commentId), reply, currentUser, post);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
@@ -127,7 +154,12 @@ public class CommentController {
         }
 
         try {
-            commentService.updateCommentContent(commentId, commentForm.getContent());
+            // usage L5 visitor
+            EditVisitor visitor = new EditVisitor(commentForm);
+            commentService.acceptVisitor(commentId, visitor);
+            Comment comment = commentService.findCommentById(commentId);
+
+            commentService.updateCommentContent(commentId, comment.getContent());
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
@@ -161,5 +193,19 @@ public class CommentController {
             model.addAttribute("error", e.getMessage());
             return "redirect:/posts/" + postId;
         }
+    }
+
+    // usage L5 visitor
+    @GetMapping("/statistics")
+    @ResponseBody
+    public Map<String, Integer> getCommentStatistics(@PathVariable Long postId) {
+        StatisticsVisitor statsVisitor = new StatisticsVisitor();
+        commentService.acceptVisitorForPost(postId, statsVisitor);
+
+        return Map.of(
+                "totalComments", statsVisitor.getTotalCount(),
+                "rootComments", statsVisitor.getCommentCount(),
+                "replies", statsVisitor.getReplyCount()
+        );
     }
 }

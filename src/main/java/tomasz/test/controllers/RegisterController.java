@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.validation.Valid;
-import tomasz.test.models.User;
+import tomasz.test.models.user.User;
 import tomasz.test.services.UserService;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.LoginException;

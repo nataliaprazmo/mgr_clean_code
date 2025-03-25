@@ -5,8 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tomasz.test.models.User;
-import tomasz.test.repositories.UserRepository;
+import tomasz.test.models.user.User;
+import tomasz.test.repositories.userRepository.UserRepository;
 import tomasz.test.services.UserService;
 import tomasz.test.exceptions.UserException;
 

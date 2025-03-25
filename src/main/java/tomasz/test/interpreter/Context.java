@@ -3,8 +3,8 @@ package tomasz.test.interpreter;
 import lombok.Getter;
 import lombok.Setter;
 import tomasz.test.interpreter.expressions.Expression;
-import tomasz.test.models.Post;
-import tomasz.test.repositories.PostRepository;
+import tomasz.test.models.post.Post;
+import tomasz.test.repositories.postRepository.PostRepository;
 
 import java.util.HashMap;
 import java.util.List;

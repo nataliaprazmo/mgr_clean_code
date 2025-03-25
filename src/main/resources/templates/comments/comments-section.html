@@ -3,7 +3,15 @@
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <body>
 <div th:fragment="comments" class="mt-4 mb-4">
-    <h4>Comments</h4>
+    <!-- comments statistics for L5 visitor -->
+    <div class="d-flex flex-row justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 text-primary font-weight-bold">Comments</h4>
+        <div th:if="${stats}" class="d-flex flex-row gap-3">
+            <small class="text-muted">Total: <span th:text="${stats.totalCount}" class="fw-bold"></span></small>
+            <small class="text-muted">Comments: <span th:text="${stats.commentCount}" class="fw-bold"></span></small>
+            <small class="text-muted">Replies: <span th:text="${stats.replyCount}" class="fw-bold"></span></small>
+        </div>
+    </div>
 
     <!-- Display Comments -->
     <div th:each="comment : ${comments}" class="card mb-1">
@@ -12,6 +20,12 @@
             <small class="text-muted">
                 By <span th:text="${comment.author.username}">Username</span> on
                 <span th:text="${comment.createdAt}">2025-01-01</span>
+            </small>
+            <small th:if="${comment.edited}" class="text-warning">
+                edited on
+                <span th:text="${comment.editedAt}">
+                    2025-01-01
+                </span>
             </small>
 
             <!-- Edit and Delete Buttons for Comments -->
@@ -30,7 +44,8 @@
                     <form th:action="@{/posts/{postId}/comments/{commentId}/edit(postId=${post.id}, commentId=${comment.id})}"
                           method="post">
                         <div class="mb-2">
-                            <textarea name="content" class="form-control" th:text="${comment.content}" required></textarea>
+                            <textarea name="content" class="form-control" th:text="${comment.content}"
+                                      required></textarea>
                         </div>
                         <button type="submit" class="btn btn-info">Save</button>
                         <button type="button" class="btn btn-secondary"
@@ -81,6 +96,15 @@
             <button type="submit" class="btn btn-info">Add Comment</button>
         </form>
     </div>
+
+    <!-- comments history for L5 visitor -->
+    <details class="mt-4 mb-3">
+        <summary class="h5 text-info">Comments history</summary>
+        <div th:each="display : ${commentDisplays}">
+            <p th:utext="${display}"></p>
+        </div>
+    </details>
+
     <script>
         function toggleEditForm(commentId) {
             console.log(`Toggling edit form for comment ID: ${commentId}`); // Log the comment ID

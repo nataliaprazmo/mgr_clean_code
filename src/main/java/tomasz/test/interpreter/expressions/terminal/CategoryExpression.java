@@ -1,6 +1,6 @@
 package tomasz.test.interpreter.expressions.terminal;
 
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 
 // L4 interpreter terminal expression
 public class CategoryExpression extends BaseExpression {
