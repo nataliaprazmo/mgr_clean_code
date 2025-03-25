@@ -15,7 +15,7 @@ import tomasz.test.repositories.userRepository.UserRepositoryImple;
 
 @Configuration
 public class ApplicationConfig {
-    //usage l2 Adapter
+    // usage l2 Adapter
     @Bean
     public JwtConfig jwtConfig(SpringJwtConfig config) {
         return new SpringJwtConfigAdapter(config);
@@ -27,7 +27,8 @@ public class ApplicationConfig {
     }
 
     @Bean
-    public CustomUserRepository userCacheProxy(UserRepository userRepository) {
-        return new UserCacheProxy(new UserRepositoryImple(userRepository));
+    public UserRepository userCacheProxy(UserRepository userRepository) {
+        // Direct use of UserRepository instead of wrapping it in UserRepositoryImple
+        return new UserCacheProxy(userRepository);
     }
 }
