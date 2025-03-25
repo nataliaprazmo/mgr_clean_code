@@ -8,7 +8,7 @@ import tomasz.test.decorators.DefaultPostContentFormatter;
 import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
-import tomasz.test.models.Post;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.services.*;
 

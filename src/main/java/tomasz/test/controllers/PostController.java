@@ -13,7 +13,6 @@ import tomasz.test.commands.CommandInvoker;
 import tomasz.test.commands.post.CreatePostCommand;
 import tomasz.test.commands.post.DuplicatePostCommand;
 import tomasz.test.commands.post.EditPostCommand;
-import tomasz.test.decorators.BasePostContentDecorator;
 import tomasz.test.decorators.DefaultPostContentFormatter;
 import tomasz.test.decorators.MarkdownDecorator;
 import tomasz.test.decorators.PostContentFormatter;
@@ -24,10 +23,10 @@ import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
 import tomasz.test.mediator.NotificationMediator;
 import tomasz.test.models.Like;
-import tomasz.test.models.post.Post;
-import tomasz.test.models.user.User;
 import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tags.Tag;
+import tomasz.test.models.user.User;
 import tomasz.test.renderers.ContentRenderer;
 import tomasz.test.renderers.PostRenderer;
 import tomasz.test.renderers.SanitizedHtmlRenderer;
@@ -39,7 +38,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
