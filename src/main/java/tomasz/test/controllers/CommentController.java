@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.exceptions.PostException;
+import tomasz.test.facade.ContentManagementFacade;
 import tomasz.test.mediator.NotificationMediator;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
@@ -33,8 +34,10 @@ public class CommentController {
     private final CommentService commentService;
     private final PostService postService;
     private final UserService userService;
-    //    usage L4 mediator
+    // usage L4 mediator
     private final NotificationMediator notificationMediator;
+    // usage L3 Facade 3
+    private final ContentManagementFacade contentFacade;
 
     @ModelAttribute("post")
     public Post getPost(@PathVariable Long postId) {
@@ -76,10 +79,10 @@ public class CommentController {
 
     @PostMapping("/add")
     public String addComment(@PathVariable Long postId,
-                             @ModelAttribute("comment") @Valid Comment comment,
-                             BindingResult bindingResult,
-                             Authentication authentication,
-                             Model model) {
+            @ModelAttribute("comment") @Valid Comment comment,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         if (bindingResult.hasErrors()) {
             return "posts/post-detail";
         }
@@ -89,10 +92,12 @@ public class CommentController {
                     .orElseThrow(() -> new RuntimeException("User not found"));
             Post post = postService.findById(postId)
                     .orElseThrow(() -> new RuntimeException("Post not found"));
-            comment.setAuthor(currentUser);
-            commentService.save(postId, comment);
+
+            // usage L3 Facade 3
+            Comment savedComment = contentFacade.addCommentToPost(postId, comment.getContent(), currentUser);
+
             // usage L4 mediator
-            notificationMediator.notifyCommentAdded(post, comment, currentUser);
+            notificationMediator.notifyCommentAdded(post, savedComment, currentUser);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
@@ -109,11 +114,11 @@ public class CommentController {
 
     @PostMapping("/{commentId}/replies/add")
     public String addReply(@PathVariable Long postId,
-                           @PathVariable Long commentId,
-                           @ModelAttribute("reply") @Valid CommentReply reply,
-                           BindingResult bindingResult,
-                           Authentication authentication,
-                           Model model) {
+            @PathVariable Long commentId,
+            @ModelAttribute("reply") @Valid CommentReply reply,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("commentId", commentId);
             return "comments/reply-form";
@@ -127,7 +132,8 @@ public class CommentController {
             reply.setAuthor(currentUser);
             commentService.addChildToComment(commentId, reply);
             // usage L4 mediator
-            notificationMediator.notifyCommentReplied(commentService.findCommentById(commentId), reply, currentUser, post);
+            notificationMediator.notifyCommentReplied(commentService.findCommentById(commentId), reply, currentUser,
+                    post);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
@@ -145,10 +151,10 @@ public class CommentController {
 
     @PostMapping("/{commentId}/edit")
     public String editComment(@PathVariable Long postId,
-                              @PathVariable Long commentId,
-                              @ModelAttribute("commentForm") @Valid CommentEditDTO commentForm,
-                              BindingResult bindingResult,
-                              Model model) {
+            @PathVariable Long commentId,
+            @ModelAttribute("commentForm") @Valid CommentEditDTO commentForm,
+            BindingResult bindingResult,
+            Model model) {
         if (bindingResult.hasErrors()) {
             return "comments/comment-edit-form";
         }
@@ -169,9 +175,9 @@ public class CommentController {
 
     @GetMapping("/{commentId}/replies/{replyId}/delete")
     public String deleteReply(@PathVariable Long postId,
-                              @PathVariable Long commentId,
-                              @PathVariable Long replyId,
-                              Model model) {
+            @PathVariable Long commentId,
+            @PathVariable Long replyId,
+            Model model) {
         try {
             CommentComponent replyToDelete = commentService.findById(replyId);
             commentService.removeChildFromComment(commentId, replyToDelete);
@@ -184,8 +190,8 @@ public class CommentController {
 
     @GetMapping("/{commentId}/delete")
     public String deleteComment(@PathVariable Long postId,
-                                @PathVariable Long commentId,
-                                Model model) {
+            @PathVariable Long commentId,
+            Model model) {
         try {
             commentService.deleteById(commentId);
             return "redirect:/posts/" + postId;
@@ -205,7 +211,6 @@ public class CommentController {
         return Map.of(
                 "totalComments", statsVisitor.getTotalCount(),
                 "rootComments", statsVisitor.getCommentCount(),
-                "replies", statsVisitor.getReplyCount()
-        );
+                "replies", statsVisitor.getReplyCount());
     }
 }

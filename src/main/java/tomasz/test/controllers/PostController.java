@@ -19,6 +19,7 @@ import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.exceptions.UserException;
+import tomasz.test.facade.ContentManagementFacade;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
 import tomasz.test.mediator.NotificationMediator;
@@ -53,11 +54,13 @@ public class PostController {
     private final NotificationMediator notificationMediator;
     // usage L2 adapter
     Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
-    //    needed for L1 prototype
+    // needed for L1 prototype
     private final PostBackupService postBackupService;
     private final TagService tagService;
     // usage L4 command
     private final CommandInvoker commandInvoker;
+    // usage L3 Facade 1
+    private final ContentManagementFacade contentFacade;
 
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
@@ -66,7 +69,8 @@ public class PostController {
             posts = postService.findByCategory(categoryId);
             model.addAttribute("selectedCategory", categoryId);
         } else {
-            posts = postService.findAll();
+            // usage L3 Facade 2
+            posts = contentFacade.getAllPosts();
         }
 
         // usage L2 Bridge 1
@@ -89,7 +93,8 @@ public class PostController {
     @GetMapping("/{id}")
     public String viewPost(@PathVariable Long id, Model model) {
         try {
-            Post post = postService.findById(id)
+            // usage L3 Facade 4
+            Post post = contentFacade.getPostById(id)
                     .orElseThrow(PostException::notFound);
 
             // usage L2 Decorator 1
@@ -110,7 +115,7 @@ public class PostController {
             // L2 composite comments fetch
             List<CommentComponent> comments = post.getComments();
             if (!comments.isEmpty()) {
-//                model.addAttribute("comments", comments);
+                // model.addAttribute("comments", comments);
                 // usage L5 visitor
                 StatisticsVisitor statsVisitor = new StatisticsVisitor();
                 commentService.acceptVisitorForPost(post.getId(), statsVisitor);
@@ -124,7 +129,7 @@ public class PostController {
             }
             model.addAttribute("tags", tagService.getTagsForPost(id));
             model.addAttribute("availableTags", tagService.getAllTags());
-            //usage L1 Singleton
+            // usage L1 Singleton
             DatabaseLogger.getInstance().info("showing post: " + post);
             return "posts/post-detail";
         } catch (CustomException e) {
@@ -137,7 +142,8 @@ public class PostController {
     public String createPostForm(Model model) {
         model.addAttribute("post", new Post());
         model.addAttribute("categories", categoryService.findAll());
-        model.addAttribute("availableTags", tagService.getAllTags());
+        // usage L3 Facade 5
+        model.addAttribute("availableTags", contentFacade.getAllTags());
         // usage L1 Singleton
         DatabaseLogger.getInstance().info("post create form");
         return "posts/post-form";
@@ -146,46 +152,47 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-                             @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-                             BindingResult bindingResult,
-                             Authentication authentication,
-                             Model model) {
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
                 model.addAttribute("availableTags", tagService.getAllTags());
                 return "posts/post-form";
             }
-//
-//            // Get the current user
-//            User currentUser = userService.findByUsername(authentication.getName())
-//                    .orElseThrow(UserException::notFound);
-//
-//            // usage L2 Decorator 2
-//            // Zastosuj dekorator emoji do tytułu i treści postu podczas tworzenia
-//            PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
-//            String formattedTitle = emojiFormatter.format(postData.getTitle());
-//            String formattedContent = emojiFormatter.format(postData.getContent());
-//
-//            // usage L2 Bridge 3
-//            // Użyj wzorca Bridge do sanityzacji treści przed zapisem do bazy danych
-//            ContentRenderer sanitizer = new PostRenderer(new SanitizedHtmlRenderer());
-//            String sanitizedContent = sanitizer.render(formattedContent);
-//
-//            // Use the builder to create a validated post with formatted content
-//            Post post = Post.customBuilder()
-//                    .title(formattedTitle)
-//                    .content(sanitizedContent)
-//                    .category(postData.getCategory())
-//                    .author(currentUser)
-//                    .build();
-//
-//            postService.save(post);
-//            //    usage L3 flyweight
-//            if (tagNames != null && !tagNames.isEmpty()) {
-//                postService.addTagsToPost(post.getId(), tagNames);
-//                Hibernate.initialize(post.getTags());
-//            }
+            //
+            // // Get the current user
+            // User currentUser = userService.findByUsername(authentication.getName())
+            // .orElseThrow(UserException::notFound);
+            //
+            // // usage L2 Decorator 2
+            // // Zastosuj dekorator emoji do tytułu i treści postu podczas tworzenia
+            // PostContentFormatter emojiFormatter = new EmojiDecorator(new
+            // DefaultPostContentFormatter());
+            // String formattedTitle = emojiFormatter.format(postData.getTitle());
+            // String formattedContent = emojiFormatter.format(postData.getContent());
+            //
+            // // usage L2 Bridge 3
+            // // Użyj wzorca Bridge do sanityzacji treści przed zapisem do bazy danych
+            // ContentRenderer sanitizer = new PostRenderer(new SanitizedHtmlRenderer());
+            // String sanitizedContent = sanitizer.render(formattedContent);
+            //
+            // // Use the builder to create a validated post with formatted content
+            // Post post = Post.customBuilder()
+            // .title(formattedTitle)
+            // .content(sanitizedContent)
+            // .category(postData.getCategory())
+            // .author(currentUser)
+            // .build();
+            //
+            // postService.save(post);
+            // // usage L3 flyweight
+            // if (tagNames != null && !tagNames.isEmpty()) {
+            // postService.addTagsToPost(post.getId(), tagNames);
+            // Hibernate.initialize(post.getTags());
+            // }
             // usage L4 command
             CreatePostCommand command = new CreatePostCommand(
                     postService,
@@ -228,10 +235,10 @@ public class PostController {
         }
     }
 
-    //    usage L2 composite
+    // usage L2 composite
     @PostMapping("/{postId}/tags")
     public String updatePostTags(@PathVariable Long postId,
-                                 @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
+            @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
         Set<Tag> existingTags = tagService.getTagsForPost(postId);
         for (Tag tag : existingTags) {
             tagService.removeTagFromPost(postId, tag.getId());
@@ -249,11 +256,11 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-                           @ModelAttribute("post") @Valid Post updatedPostData,
-                           @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-                           BindingResult bindingResult,
-                           Authentication authentication,
-                           Model model) {
+            @ModelAttribute("post") @Valid Post updatedPostData,
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -261,29 +268,31 @@ public class PostController {
                 return "posts/post-form";
             }
 
-//            Post existingPost = postService.findById(id)
-//                    .orElseThrow(PostException::notFound);
-//
-//            if (!canEditPost(existingPost, authentication)) {
-//                throw PostException.unauthorized();
-//            }
-//
-//            // usage L2 Decorator 3
-//            // Zastosuj dekorator emoji do tytułu i treści postu podczas edycji
-//            // Zapewnia spójne działanie z funkcją tworzenia postów
-//            PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
-//            String formattedTitle = emojiFormatter.format(updatedPostData.getTitle());
-//            String formattedContent = emojiFormatter.format(updatedPostData.getContent());
-//
-//            Post updatedPost = existingPost.toBuilder()
-//                    .title(formattedTitle)
-//                    .content(formattedContent)
-//                    .category(updatedPostData.getCategory())
-//                    .build();
-//
-//            postService.save(updatedPost);
-//            //    usage L3 flyweight
-//            tagUpdateService.handleTagsUpdate(id, tagNames);
+            // Post existingPost = postService.findById(id)
+            // .orElseThrow(PostException::notFound);
+            //
+            // if (!canEditPost(existingPost, authentication)) {
+            // throw PostException.unauthorized();
+            // }
+            //
+            // // usage L2 Decorator 3
+            // // Zastosuj dekorator emoji do tytułu i treści postu podczas edycji
+            // // Zapewnia spójne działanie z funkcją tworzenia postów
+            // PostContentFormatter emojiFormatter = new EmojiDecorator(new
+            // DefaultPostContentFormatter());
+            // String formattedTitle = emojiFormatter.format(updatedPostData.getTitle());
+            // String formattedContent =
+            // emojiFormatter.format(updatedPostData.getContent());
+            //
+            // Post updatedPost = existingPost.toBuilder()
+            // .title(formattedTitle)
+            // .content(formattedContent)
+            // .category(updatedPostData.getCategory())
+            // .build();
+            //
+            // postService.save(updatedPost);
+            // // usage L3 flyweight
+            // tagUpdateService.handleTagsUpdate(id, tagNames);
             // usage L4 command
             EditPostCommand command = new EditPostCommand(
                     postService,
@@ -365,50 +374,52 @@ public class PostController {
     // usage L1 prototype
     @GetMapping("/duplicate/{id}")
     public String duplicatePost(@PathVariable Long id,
-                                @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-                                Model model,
-                                Authentication authentication) {
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+            Model model,
+            Authentication authentication) {
         try {
-//            Post originalPost = postService.findById(id)
-//                    .orElseThrow(PostException::notFound);
-//
-//            if (!canEditPost(originalPost, authentication)) {
-//                throw PostException.unauthorized();
-//            }
-//
-//            // usage L2 Decorator 3
-//            // Wzbogać treść postu przed duplikacją, dodając informację o źródle
-//            PostContentFormatter attributionDecorator = new BasePostContentDecorator(
-//                    new DefaultPostContentFormatter()) {
-//                @Override
-//                public String format(String content) {
-//                    String formattedContent = super.format(content);
-//                    return formattedContent + "\n\n---\n*Ten post jest duplikatem oryginalnego postu " +
-//                            "utworzonego przez " + originalPost.getAuthor().getUsername() +
-//                            " w dniu " + originalPost.getCreatedAt() + ".*";
-//                }
-//            };
-//
-//            // Stosowanie dekoratora do treści przed klonowaniem
-//            String attributedContent = attributionDecorator.format(originalPost.getContent());
-//
-//            // Najpierw klonuj, potem modyfikuj treść
-//            Post duplicatedPost = originalPost.clone();
-//            duplicatedPost.setTitle("Copy of " + duplicatedPost.getTitle());
-//            duplicatedPost.setContent(attributedContent);
-//
-//            postService.save(duplicatedPost);
-//
-//            //    usage L3 flyweight
-//            Set<String> tagsToApply = tagNames;
-//            if (tagsToApply == null || tagsToApply.isEmpty()) {
-//                tagsToApply = originalPost.getTags().stream()
-//                        .map(Tag::getName)
-//                        .collect(Collectors.toSet());
-//            }
-//            tagUpdateService.handleTagsUpdate(duplicatedPost.getId(), tagsToApply);
-//
-//            model.addAttribute("message", "Post duplicated successfully");
+            // Post originalPost = postService.findById(id)
+            // .orElseThrow(PostException::notFound);
+            //
+            // if (!canEditPost(originalPost, authentication)) {
+            // throw PostException.unauthorized();
+            // }
+            //
+            // // usage L2 Decorator 3
+            // // Wzbogać treść postu przed duplikacją, dodając informację o źródle
+            // PostContentFormatter attributionDecorator = new BasePostContentDecorator(
+            // new DefaultPostContentFormatter()) {
+            // @Override
+            // public String format(String content) {
+            // String formattedContent = super.format(content);
+            // return formattedContent + "\n\n---\n*Ten post jest duplikatem oryginalnego
+            // postu " +
+            // "utworzonego przez " + originalPost.getAuthor().getUsername() +
+            // " w dniu " + originalPost.getCreatedAt() + ".*";
+            // }
+            // };
+            //
+            // // Stosowanie dekoratora do treści przed klonowaniem
+            // String attributedContent =
+            // attributionDecorator.format(originalPost.getContent());
+            //
+            // // Najpierw klonuj, potem modyfikuj treść
+            // Post duplicatedPost = originalPost.clone();
+            // duplicatedPost.setTitle("Copy of " + duplicatedPost.getTitle());
+            // duplicatedPost.setContent(attributedContent);
+            //
+            // postService.save(duplicatedPost);
+            //
+            // // usage L3 flyweight
+            // Set<String> tagsToApply = tagNames;
+            // if (tagsToApply == null || tagsToApply.isEmpty()) {
+            // tagsToApply = originalPost.getTags().stream()
+            // .map(Tag::getName)
+            // .collect(Collectors.toSet());
+            // }
+            // tagUpdateService.handleTagsUpdate(duplicatedPost.getId(), tagsToApply);
+            //
+            // model.addAttribute("message", "Post duplicated successfully");
 
             // usage L4 command
             DuplicatePostCommand command = new DuplicatePostCommand(
@@ -420,8 +431,7 @@ public class PostController {
                     tagNames,
                     authentication,
                     model,
-                    id
-            );
+                    id);
             commandInvoker.execute(command);
 
             return "redirect:/posts/" + command.getResult().getId();
@@ -435,8 +445,8 @@ public class PostController {
     // method to create a draft post
     @PostMapping("/create-draft")
     public String createDraftPost(@ModelAttribute("post") Post postData,
-                                  Authentication authentication,
-                                  Model model) {
+            Authentication authentication,
+            Model model) {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
@@ -566,33 +576,33 @@ public class PostController {
         return "redirect:/posts";
     }
 
-    //    helper function for usage L3 flyweight
+    // helper function for usage L3 flyweight
     // extracted to service
-//    private void handleTagsUpdate(Long postId, Set<String> tagNames) {
-//        if (tagNames != null && !tagNames.isEmpty()) {
-//            Set<Tag> existingTags = tagService.getTagsForPost(postId);
-//            System.out.println("TagNames: " + tagNames);
-//
-//            Set<String> existingTagNames = existingTags.stream()
-//                    .map(Tag::getName)
-//                    .collect(Collectors.toSet());
-//
-//            Set<Long> tagsToRemove = existingTags.stream()
-//                    .filter(tag -> !tagNames.contains(tag.getName()))
-//                    .map(Tag::getId)
-//                    .collect(Collectors.toSet());
-//
-//            for (Long tagId : tagsToRemove) {
-//                tagService.removeTagFromPost(postId, tagId);
-//            }
-//
-//            Set<String> tagsToAdd = tagNames.stream()
-//                    .filter(tag -> !existingTagNames.contains(tag))
-//                    .collect(Collectors.toSet());
-//
-//            if (!tagsToAdd.isEmpty()) {
-//                postService.addTagsToPost(postId, tagsToAdd);
-//            }
-//        }
-//    }
+    // private void handleTagsUpdate(Long postId, Set<String> tagNames) {
+    // if (tagNames != null && !tagNames.isEmpty()) {
+    // Set<Tag> existingTags = tagService.getTagsForPost(postId);
+    // System.out.println("TagNames: " + tagNames);
+    //
+    // Set<String> existingTagNames = existingTags.stream()
+    // .map(Tag::getName)
+    // .collect(Collectors.toSet());
+    //
+    // Set<Long> tagsToRemove = existingTags.stream()
+    // .filter(tag -> !tagNames.contains(tag.getName()))
+    // .map(Tag::getId)
+    // .collect(Collectors.toSet());
+    //
+    // for (Long tagId : tagsToRemove) {
+    // tagService.removeTagFromPost(postId, tagId);
+    // }
+    //
+    // Set<String> tagsToAdd = tagNames.stream()
+    // .filter(tag -> !existingTagNames.contains(tag))
+    // .collect(Collectors.toSet());
+    //
+    // if (!tagsToAdd.isEmpty()) {
+    // postService.addTagsToPost(postId, tagsToAdd);
+    // }
+    // }
+    // }
 }

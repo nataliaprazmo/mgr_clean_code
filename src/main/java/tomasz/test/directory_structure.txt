@@ -1,101 +1,225 @@
 src/main/java/tomasz/test/
 ├── BlogManagerApplication.java
-├── config/
-│   ├── DataInitializer.java
-│   ├── DatabaseConfig.java
-│   ├── ThymeleafConfig.java
-│   └── WebConfig.java
-├── controllers/
-│   ├── AdminController.java
-│   ├── AuthController.java
-│   ├── CategoryController.java
-│   ├── HomeController.java
-│   ├── LoginController.java
-│   ├── PostController.java
-│   ├── RegisterController.java
-│   └── UserController.java
-├── databases/
-│   └── LogsDatabaseConnection.java
-├── decorators/
-│   ├── BasePostContentDecorator.java
-│   ├── DefaultPostContentFormatter.java
-│   ├── EmojiDecorator.java
-│   ├── MarkdownDecorator.java
-│   └── PostContentFormatter.java
-├── exceptions/
-│   ├── AdminException.java
-│   ├── CategoryException.java
-│   ├── CustomException.java
-│   ├── LikeOperationException.java
-│   ├── LoginException.java
-│   ├── PostException.java
-│   └── UserException.java
-├── loggers/
-│   └── DatabaseLogger.java
-├── models/
-│   ├── Category.java
-│   ├── Like.java
-│   ├── Post.java
-│   ├── User.java
-│   └── factories/
-│       ├── AdminUserFactory.java
-│       ├── CategoryFactory.java
-│       ├── StandardUserFactory.java
-│       └── UserFactory.java
-├── repositories/
-│   ├── CategoryRepository.java
-│   ├── LikeRepository.java
-│   ├── PostRepository.java
-│   └── UserRepository.java
-├── security/
-│   ├── CustomAuthenticationEntryPoint.java
-│   ├── CustomUserDetails.java
-│   ├── CustomUserDetailsService.java
-│   ├── JwtAuthenticationFilter.java
-│   ├── JwtUtil.java
-│   └── SecurityConfig.java
-├── services/
-│   ├── CategoryService.java
-│   ├── LikeService.java
-│   ├── PostBackupService.java
-│   ├── PostService.java
-│   ├── UserService.java
-│   └── impl/
-│       ├── CategoryServiceImpl.java
-│       ├── LikeServiceImpl.java
-│       ├── PostBackupServiceImpl.java
-│       ├── PostServiceImpl.java
-│       └── UserServiceImpl.java
-└── utils/
+├── adapters
+    ├── LoggerAdapter.java
+    └── SpringJwtConfigAdapter.java
+├── commands
+    ├── Command.java
+    ├── CommandInvoker.java
+    └── post
+    │   ├── CreatePostCommand.java
+    │   ├── DuplicatePostCommand.java
+    │   ├── EditPostCommand.java
+    │   └── PostCommand.java
+├── config
+    ├── ApplicationConfig.java
+    ├── DataInitializer.java
+    ├── DatabaseConfig.java
+    ├── MediatorConfig.java
+    ├── SearchConfig.java
+    ├── SpringJwtConfig.java
+    ├── ThymeleafConfig.java
+    ├── WebConfig.java
+    └── interfaces
+    │   └── JwtConfig.java
+├── controllers
+    ├── AdminController.java
+    ├── AuthController.java
+    ├── CategoryController.java
+    ├── CommentController.java
+    ├── HomeController.java
+    ├── LoginController.java
+    ├── LogsController.java
+    ├── NotificationController.java
+    ├── PostController.java
+    ├── RegisterController.java
+    ├── SearchController.java
+    ├── TagController.java
+    └── UserController.java
+├── databases
+    └── LogsDatabaseConnection.java
+├── decorators
+    ├── BasePostContentDecorator.java
+    ├── DefaultPostContentFormatter.java
+    ├── EmojiDecorator.java
+    ├── MarkdownDecorator.java
+    └── PostContentFormatter.java
+├── exceptions
+    ├── AdminException.java
+    ├── CategoryException.java
+    ├── CustomException.java
+    ├── LikeOperationException.java
+    ├── LoginException.java
+    ├── PostException.java
+    ├── TagException.java
+    └── UserException.java
+├── interpreter
+    ├── Context.java
+    ├── expressions
+    │   ├── Expression.java
+    │   ├── nonterminal
+    │   │   ├── AndExpression.java
+    │   │   ├── NotExpression.java
+    │   │   └── OrExpression.java
+    │   └── terminal
+    │   │   ├── AuthorExpression.java
+    │   │   ├── BaseExpression.java
+    │   │   ├── CategoryExpression.java
+    │   │   ├── ContentExpression.java
+    │   │   ├── TagExpression.java
+    │   │   └── TitleExpression.java
+    └── query
+    │   └── QueryParser.java
+├── loggers
+    ├── DatabaseLogger.java
+    ├── LogLevel.java
+    └── Logger.java
+├── mediator
+    ├── NotificationMediator.java
+    └── NotificationMediatorImpl.java
+├── models
+    ├── Category.java
+    ├── Like.java
+    ├── Notification.java
+    ├── categoriesGroup
+    │   ├── CategoryComponent.java
+    │   ├── CategoryFlyweightFactory.java
+    │   └── CategoryGroup.java
+    ├── comments
+    │   ├── Comment.java
+    │   ├── CommentComponent.java
+    │   ├── CommentEditDTO.java
+    │   └── CommentReply.java
+    ├── enums
+    │   └── NotificationEvent.java
+    ├── factories
+    │   ├── AdminUserFactory.java
+    │   ├── CategoryFactory.java
+    │   ├── StandardUserFactory.java
+    │   └── UserFactory.java
+    ├── logEntry
+    │   ├── LogEntry.java
+    │   ├── LogEntryCollection.java
+    │   └── LogEntryIterator.java
+    ├── post
+    │   ├── Post.java
+    │   ├── PostCollection.java
+    │   └── PostIterator.java
+    ├── tags
+    │   ├── Tag.java
+    │   ├── TagComponent.java
+    │   ├── TagFlyweightFactory.java
+    │   ├── TagGroup.java
+    │   └── TagPoolInitializer.java
+    └── user
+    │   ├── User.java
+    │   ├── UserCollection.java
+    │   └── UserIterator.java
+├── renderers
+    ├── ContentRenderer.java
+    ├── PostRenderer.java
+    ├── RenderingImplementation.java
+    └── SanitizedHtmlRenderer.java
+├── repositories
+    ├── CommentRepository.java
+    ├── LikeRepository.java
+    ├── NotificationRepository.java
+    ├── TagRepository.java
+    ├── categoryRepository
+    │   └── CategoryRepository.java
+    ├── postRepository
+    │   ├── CustomPostRepository.java
+    │   ├── PostCacheProxy.java
+    │   ├── PostRepository.java
+    │   └── PostRepositoryImple.java
+    └── userRepository
+    │   ├── CustomUserRepository.java
+    │   ├── UserCacheProxy.java
+    │   ├── UserRepository.java
+    │   └── UserRepositoryImple.java
+├── security
+    ├── CustomAuthenticationEntryPoint.java
+    ├── CustomUserDetails.java
+    ├── CustomUserDetailsService.java
+    ├── JwtAuthenticationFilter.java
+    ├── JwtUtil.java
+    └── SecurityConfig.java
+├── services
+    ├── CategoryService.java
+    ├── CommentService.java
+    ├── ContentFilterService.java
+    ├── LikeService.java
+    ├── NotificationService.java
+    ├── PostBackupService.java
+    ├── PostService.java
+    ├── RecommendationService.java
+    ├── SearchService.java
+    ├── TagService.java
+    ├── TagUpdateService.java
+    ├── UserService.java
+    └── impl
+    │   ├── CategoryServiceImpl.java
+    │   ├── CommentServiceImpl.java
+    │   ├── ContentFilterServiceImpl.java
+    │   ├── LikeServiceImpl.java
+    │   ├── NotificationServiceImpl.java
+    │   ├── PostBackupServiceImpl.java
+    │   ├── PostServiceImpl.java
+    │   ├── RecommendationServiceImpl.java
+    │   ├── SearchServiceImpl.java
+    │   ├── TagServiceImpl.java
+    │   ├── TagUpdateServiceImpl.java
+    │   └── UserServiceImpl.java
+├── utils
+    ├── IterableCollection.java
     └── Prototype.java
+└── visitor
+    ├── CommentVisitor.java
+    ├── DisplayVisitor.java
+    ├── EditVisitor.java
+    └── StatisticsVisitor.java
 
 src/test/java/tomasz/test/
-└── services/
+└── services
     └── LikeServiceTest.java
 
 src/main/resources/
 ├── application.properties
-├── static/
-│   ├── css/
-│   │   └── custom.css
-│   └── js/
-│       └── auth.js
-└── templates/
-    ├── admin/
-    │   └── users.html
-    ├── categories/
-    │   ├── category-form.html
-    │   └── category-list.html
+├── static
+    ├── css
+    │   └── custom.css
+    └── js
+    │   └── auth.js
+└── templates
+    ├── admin
+        └── users.html
+    ├── categories
+        ├── category-form.html
+        ├── category-group-form.html
+        └── category-list.html
+    ├── comments
+        ├── comment-edit-form.html
+        ├── comments-section.html
+        └── reply-form.html
     ├── error.html
-    ├── fragments/
-    │   └── messages.html
+    ├── fragments
+        └── messages.html
     ├── home.html
     ├── layout.html
     ├── login.html
-    ├── posts/
-    │   ├── post-detail.html
-    │   ├── post-form.html
-    │   └── post-list.html
-    └── user/
+    ├── notifications
+        └── list.html
+    ├── posts
+        ├── post-detail.html
+        ├── post-form.html
+        └── post-list.html
+    ├── search
+        └── search-results.html
+    ├── tags
+        ├── create.html
+        ├── details.html
+        └── list.html
+    └── user
+        ├── preferences.html
         ├── profile.html
         └── register-form.html
