@@ -5,7 +5,7 @@ import tomasz.test.models.post.Post;
 
 import java.util.List;
 
-// L4 interpreter expression
+// start L4 interpreter expression
 public interface Expression {
     List<Post> interpret(Context context);
 }

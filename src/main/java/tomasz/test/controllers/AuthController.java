@@ -1,5 +1,7 @@
 package tomasz.test.controllers;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -11,15 +13,15 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.security.JwtUtil;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
-
 import java.util.Map;
 
 @RestController
@@ -28,40 +30,40 @@ import java.util.Map;
 @Slf4j
 public class AuthController {
 
-  private final AuthenticationManager authenticationManager;
-  private final JwtUtil jwtUtil;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
 
-  @PostMapping("/login")
-  public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpServletResponse response) {
-    try {
-      Authentication authentication = authenticationManager.authenticate(
-          new UsernamePasswordAuthenticationToken(request.username(), request.password()));
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpServletResponse response) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.username(), request.password()));
 
-      SecurityContextHolder.getContext().setAuthentication(authentication);
-      UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-      String token = jwtUtil.generateToken(userDetails);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            String token = jwtUtil.generateToken(userDetails);
 
-      // Create cookie with encoded token
-      Cookie jwtCookie = new Cookie("jwt_token", URLEncoder.encode(token, StandardCharsets.UTF_8));
-      jwtCookie.setPath("/");
-      jwtCookie.setHttpOnly(true);
-      jwtCookie.setMaxAge(24 * 60 * 60); // 24 hours
-      response.addCookie(jwtCookie);
-      //usage L1 Singleton
-      DatabaseLogger.getInstance().info("jwt cookie created");
-      return ResponseEntity.ok()
-          .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-          .body(Map.of(
-              "token", token,
-              "username", userDetails.getUsername(),
-              "roles", userDetails.getAuthorities()));
-    } catch (BadCredentialsException e) {
-      log.error("Authentication failed for user: {}", request.username());
+            // Create cookie with encoded token
+            Cookie jwtCookie = new Cookie("jwt_token", URLEncoder.encode(token, StandardCharsets.UTF_8));
+            jwtCookie.setPath("/");
+            jwtCookie.setHttpOnly(true);
+            jwtCookie.setMaxAge(24 * 60 * 60); // 24 hours
+            response.addCookie(jwtCookie);
+            //usage L1 Singleton
+            DatabaseLogger.getInstance().info("jwt cookie created");
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .body(Map.of(
+                            "token", token,
+                            "username", userDetails.getUsername(),
+                            "roles", userDetails.getAuthorities()));
+        } catch (BadCredentialsException e) {
+            log.error("Authentication failed for user: {}", request.username());
 
-      return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-          .body(Map.of("error", "Invalid credentials"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid credentials"));
+        }
     }
-  }
 }
 
 record LoginRequest(String username, String password) {

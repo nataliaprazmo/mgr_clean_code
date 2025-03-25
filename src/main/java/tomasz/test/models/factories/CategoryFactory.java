@@ -1,6 +1,7 @@
 package tomasz.test.models.factories;
 
 import tomasz.test.models.Category;
+
 import java.util.ArrayList;
 
 //start L1 Factory 4
@@ -9,16 +10,16 @@ import java.util.ArrayList;
 //Używane w: DataInitializer, CategoryController
 public class CategoryFactory {
 
-  public static Category createCategory(String name) {
-    Category category = new Category();
-    category.setName(name);
-    category.setPosts(new ArrayList<>());
-    return category;
-  }
+    public static Category createCategory(String name) {
+        Category category = new Category();
+        category.setName(name);
+        category.setPosts(new ArrayList<>());
+        return category;
+    }
 
-  // Tworzymy metodę pomocniczą dla kategorii domyślnej
-  public static Category createDefaultCategory() {
-    return createCategory("Uncategorized");
-  }
+    // Tworzymy metodę pomocniczą dla kategorii domyślnej
+    public static Category createDefaultCategory() {
+        return createCategory("Uncategorized");
+    }
 }
 // Koniec, L1 Factory 4

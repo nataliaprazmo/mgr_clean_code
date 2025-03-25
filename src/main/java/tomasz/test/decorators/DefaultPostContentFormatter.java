@@ -4,9 +4,9 @@ package tomasz.test.decorators;
 //Konkretny Komponent - Dostarcza domyślną implementację
 //Reprezentuje podstawowy obiekt, który może być dekorowany
 public class DefaultPostContentFormatter implements PostContentFormatter {
-  @Override
-  public String format(String content) {
-    return content; // Zwraca zawartość bez żadnego formatowania
-  }
+    @Override
+    public String format(String content) {
+        return content; // Zwraca zawartość bez żadnego formatowania
+    }
 }
 // Koniec, L2 Decorator 2

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 @AllArgsConstructor
-public class UserRepositoryImple implements CustomUserRepository{
+public class UserRepositoryImple implements CustomUserRepository {
     private final UserRepository userRepository;
 
     @Override

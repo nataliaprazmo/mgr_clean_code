@@ -3,11 +3,11 @@ package tomasz.test.mediator;
 import lombok.RequiredArgsConstructor;
 import tomasz.test.models.Like;
 import tomasz.test.models.Notification;
-import tomasz.test.models.post.Post;
-import tomasz.test.models.user.User;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentReply;
 import tomasz.test.models.enums.NotificationEvent;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
 import tomasz.test.services.NotificationService;
 
 // start L4 mediator - concrete mediator

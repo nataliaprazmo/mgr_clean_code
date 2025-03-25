@@ -4,6 +4,7 @@ import lombok.Getter;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentReply;
 
+// start L5 visitor
 @Getter
 public class StatisticsVisitor implements CommentVisitor {
     private int commentCount = 0;

@@ -7,9 +7,11 @@ import tomasz.test.config.interfaces.JwtConfig;
 
 public class SpringJwtConfigAdapter implements JwtConfig {
     SpringJwtConfig springJwtConfig;
-    public SpringJwtConfigAdapter(SpringJwtConfig springJwtConfig){
+
+    public SpringJwtConfigAdapter(SpringJwtConfig springJwtConfig) {
         this.springJwtConfig = springJwtConfig;
     }
+
     @Override
     public String getSecret() {
         return springJwtConfig.getSecret();

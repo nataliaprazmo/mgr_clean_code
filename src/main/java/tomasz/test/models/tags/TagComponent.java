@@ -22,7 +22,9 @@ public abstract class TagComponent {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
+    //    private String name;
+//    for flyweight Tag management
+    protected String name;
 
     public abstract void add(TagComponent tagComponent);
 

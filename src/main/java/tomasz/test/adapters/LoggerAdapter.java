@@ -1,8 +1,8 @@
 package tomasz.test.adapters;
 
 import tomasz.test.loggers.DatabaseLogger;
-import tomasz.test.loggers.Logger;
 import tomasz.test.loggers.LogLevel;
+import tomasz.test.loggers.Logger;
 
 // start L2 adapter
 public class LoggerAdapter implements Logger {

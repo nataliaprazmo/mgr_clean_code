@@ -10,7 +10,7 @@ import tomasz.test.loggers.Logger;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-// L4 command invoker
+// start L4 command invoker
 @Component
 public class CommandInvoker {
     private final Deque<Command> commandHistory = new ArrayDeque<>();

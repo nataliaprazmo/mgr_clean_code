@@ -9,14 +9,11 @@ import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
-import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.repositories.TagRepository;
+import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.services.TagService;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -109,12 +106,21 @@ public class TagServiceImpl implements TagService {
             }
         }
 
+        // usage L3 flyweight
+        tagFlyweightFactory.removeTag(tag.getName());
+
         tagRepository.delete(tag);
     }
 
     @Override
     public List<TagComponent> getAllTags() {
         return tagRepository.findAll();
+    }
+
+    // usage L3 flyweight
+    @Override
+    public Map<String, Tag> getAllTagsNames() {
+        return tagFlyweightFactory.getAllTags();
     }
 
     @Override

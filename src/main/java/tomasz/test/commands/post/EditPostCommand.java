@@ -13,8 +13,8 @@ import tomasz.test.services.*;
 
 import java.util.Set;
 
-// L4 command
-public class EditPostCommand extends PostCommand implements CommandInvoker.ResultProvider<Post>{
+// start L4 command
+public class EditPostCommand extends PostCommand implements CommandInvoker.ResultProvider<Post> {
     private final TagUpdateService tagUpdateService;
     private final Long postId;
     private final Post updatedPostData;

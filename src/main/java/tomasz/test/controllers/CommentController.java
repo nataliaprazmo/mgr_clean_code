@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.*;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.facade.ContentManagementFacade;
 import tomasz.test.mediator.NotificationMediator;
-import tomasz.test.models.post.Post;
-import tomasz.test.models.user.User;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.comments.CommentEditDTO;
 import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.post.Post;
+import tomasz.test.models.user.User;
 import tomasz.test.services.CommentService;
 import tomasz.test.services.PostService;
 import tomasz.test.services.UserService;
@@ -79,10 +79,10 @@ public class CommentController {
 
     @PostMapping("/add")
     public String addComment(@PathVariable Long postId,
-            @ModelAttribute("comment") @Valid Comment comment,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                             @ModelAttribute("comment") @Valid Comment comment,
+                             BindingResult bindingResult,
+                             Authentication authentication,
+                             Model model) {
         if (bindingResult.hasErrors()) {
             return "posts/post-detail";
         }
@@ -114,11 +114,11 @@ public class CommentController {
 
     @PostMapping("/{commentId}/replies/add")
     public String addReply(@PathVariable Long postId,
-            @PathVariable Long commentId,
-            @ModelAttribute("reply") @Valid CommentReply reply,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                           @PathVariable Long commentId,
+                           @ModelAttribute("reply") @Valid CommentReply reply,
+                           BindingResult bindingResult,
+                           Authentication authentication,
+                           Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("commentId", commentId);
             return "comments/reply-form";
@@ -151,10 +151,10 @@ public class CommentController {
 
     @PostMapping("/{commentId}/edit")
     public String editComment(@PathVariable Long postId,
-            @PathVariable Long commentId,
-            @ModelAttribute("commentForm") @Valid CommentEditDTO commentForm,
-            BindingResult bindingResult,
-            Model model) {
+                              @PathVariable Long commentId,
+                              @ModelAttribute("commentForm") @Valid CommentEditDTO commentForm,
+                              BindingResult bindingResult,
+                              Model model) {
         if (bindingResult.hasErrors()) {
             return "comments/comment-edit-form";
         }
@@ -175,9 +175,9 @@ public class CommentController {
 
     @GetMapping("/{commentId}/replies/{replyId}/delete")
     public String deleteReply(@PathVariable Long postId,
-            @PathVariable Long commentId,
-            @PathVariable Long replyId,
-            Model model) {
+                              @PathVariable Long commentId,
+                              @PathVariable Long replyId,
+                              Model model) {
         try {
             CommentComponent replyToDelete = commentService.findById(replyId);
             commentService.removeChildFromComment(commentId, replyToDelete);
@@ -190,8 +190,8 @@ public class CommentController {
 
     @GetMapping("/{commentId}/delete")
     public String deleteComment(@PathVariable Long postId,
-            @PathVariable Long commentId,
-            Model model) {
+                                @PathVariable Long commentId,
+                                Model model) {
         try {
             commentService.deleteById(commentId);
             return "redirect:/posts/" + postId;

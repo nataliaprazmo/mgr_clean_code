@@ -6,5 +6,5 @@ import java.util.List;
 
 // usage L4 interpreter
 public interface SearchService {
-     List<Post> search(String query);
+    List<Post> search(String query);
 }

@@ -2,7 +2,10 @@ package tomasz.test.models;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import lombok.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import tomasz.test.models.enums.NotificationEvent;
 import tomasz.test.models.user.User;
 

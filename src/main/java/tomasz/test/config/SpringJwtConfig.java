@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 @Getter
 @Component
-public class SpringJwtConfig{
+public class SpringJwtConfig {
     @Value("${jwt.secret}")
     private String secret;
 

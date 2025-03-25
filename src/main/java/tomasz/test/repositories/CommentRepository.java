@@ -3,7 +3,6 @@ package tomasz.test.repositories;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 
 import java.util.List;

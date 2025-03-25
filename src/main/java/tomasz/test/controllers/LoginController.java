@@ -8,6 +8,7 @@ public class LoginController {
 
     /**
      * Serves the login page.
+     *
      * @return The login page view.
      */
     @GetMapping("/login")

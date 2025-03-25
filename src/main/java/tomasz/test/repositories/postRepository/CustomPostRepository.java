@@ -7,7 +7,10 @@ import java.util.Optional;
 
 public interface CustomPostRepository {
     List<Post> findByCategoryId(Long categoryId);
+
     List<Post> findAll();
+
     void save(Post post);
+
     Optional<Post> findById(Long postId);
 }

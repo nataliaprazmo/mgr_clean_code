@@ -20,45 +20,45 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
-  private final PostRepository postRepository;
-  //  usage L3 flyweight
-  private final TagService tagService;
+    private final PostRepository postRepository;
+    //  usage L3 flyweight
+    private final TagService tagService;
 
-  @Override
-  public List<Post> findAll() {
-    return postRepository.findAll();
-  }
+    @Override
+    public List<Post> findAll() {
+        return postRepository.findAll();
+    }
 
-  @Override
-  public Optional<Post> findById(Long id) {
-    return postRepository.findById(id);
-  }
+    @Override
+    public Optional<Post> findById(Long id) {
+        return postRepository.findById(id);
+    }
 
-  @Override
-  public Post save(Post post) {
-    return postRepository.save(post);
-  }
+    @Override
+    public Post save(Post post) {
+        return postRepository.save(post);
+    }
 
-  @Override
-  public void deleteById(Long id) {
-    postRepository.deleteById(id);
-  }
+    @Override
+    public void deleteById(Long id) {
+        postRepository.deleteById(id);
+    }
 
-  @Override
-  public List<Post> findByCategory(Long categoryId) {
-    return postRepository.findByCategoryId(categoryId);
-  }
+    @Override
+    public List<Post> findByCategory(Long categoryId) {
+        return postRepository.findByCategoryId(categoryId);
+    }
 
-  @Override
-  public List<Post> findRecentPosts(int limit) {
-    return postRepository.findAll(
-        PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
-  }
+    @Override
+    public List<Post> findRecentPosts(int limit) {
+        return postRepository.findAll(
+                PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
+    }
 
-  @Override
-  public long count() {
-    return postRepository.count();
-  }
+    @Override
+    public long count() {
+        return postRepository.count();
+    }
 
     //  usage L3 flyweight
     @Override

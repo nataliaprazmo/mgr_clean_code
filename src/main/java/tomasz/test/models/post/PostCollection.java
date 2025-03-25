@@ -1,6 +1,5 @@
 package tomasz.test.models.post;
 
-import tomasz.test.repositories.postRepository.PostRepository;
 import tomasz.test.utils.IterableCollection;
 
 import java.util.Iterator;

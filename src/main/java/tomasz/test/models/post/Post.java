@@ -7,10 +7,10 @@ import lombok.*;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.Category;
 import tomasz.test.models.Like;
-import tomasz.test.models.user.User;
 import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.tags.Tag;
+import tomasz.test.models.user.User;
 import tomasz.test.utils.Prototype;
 
 import java.time.LocalDateTime;
@@ -90,7 +90,7 @@ public class Post implements Prototype<Post> {
     }
 
     // usage L2 composite tags
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(name = "post_tags", joinColumns = @JoinColumn(name = "post_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     @Builder.Default
     private Set<Tag> tags = new HashSet<>();
