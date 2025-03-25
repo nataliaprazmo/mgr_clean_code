@@ -2,6 +2,7 @@ package tomasz.test.models.user;
 
 import java.util.Iterator;
 import java.util.List;
+
 // L4 start iterator
 public class UserIterator implements Iterator<User> {
     private final Iterator<User> internalIterator;

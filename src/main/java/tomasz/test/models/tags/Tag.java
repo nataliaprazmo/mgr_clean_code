@@ -1,7 +1,9 @@
 package tomasz.test.models.tags;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import tomasz.test.models.post.Post;
 
@@ -24,7 +26,7 @@ public class Tag extends TagComponent {
     @Builder.Default
     private Set<Post> posts = new HashSet<>();
 
-//    for L3 flyweight
+    //    for L3 flyweight
     public Tag(String name) {
         this.name = name;
         this.posts = new HashSet<>();

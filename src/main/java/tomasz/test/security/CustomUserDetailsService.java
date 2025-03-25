@@ -15,25 +15,25 @@ import tomasz.test.repositories.userRepository.CustomUserRepository;
 @Slf4j
 public class CustomUserDetailsService implements UserDetailsService {
 
-        private final CustomUserRepository userRepository;
+    private final CustomUserRepository userRepository;
 
-        @Override
-        public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-                User user = userRepository.findByUsername(username)
-                                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-                log.info("Loading user: {} with password hash: {}", username, user.getPassword());
-                log.info("User roles: {}", user.getRoles());
+        log.info("Loading user: {} with password hash: {}", username, user.getPassword());
+        log.info("User roles: {}", user.getRoles());
 
-                var authorities = user.getRoles().stream()
-                                .map(SimpleGrantedAuthority::new)
-                                .peek(authority -> log.info("Granted authority: {}", authority))
-                                .toList();
+        var authorities = user.getRoles().stream()
+                .map(SimpleGrantedAuthority::new)
+                .peek(authority -> log.info("Granted authority: {}", authority))
+                .toList();
 
-                return org.springframework.security.core.userdetails.User
-                                .withUsername(username)
-                                .password(user.getPassword())
-                                .authorities(authorities)
-                                .build();
-        }
+        return org.springframework.security.core.userdetails.User
+                .withUsername(username)
+                .password(user.getPassword())
+                .authorities(authorities)
+                .build();
+    }
 }

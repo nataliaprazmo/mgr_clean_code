@@ -1,4 +1,5 @@
 package tomasz.test.databases;
+
 import java.sql.*;
 
 //start L1 Singleton

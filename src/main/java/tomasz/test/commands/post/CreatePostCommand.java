@@ -20,7 +20,7 @@ import tomasz.test.services.UserService;
 
 import java.util.Set;
 
-// L4 command
+// start L4 command
 public class CreatePostCommand extends PostCommand implements CommandInvoker.ResultProvider<Post> {
     private final Post postData;
     private final Set<String> tagNames;

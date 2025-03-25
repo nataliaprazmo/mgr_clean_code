@@ -9,8 +9,8 @@ import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagFlyweightFactory;
 import tomasz.test.models.tags.TagGroup;
-import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.repositories.TagRepository;
+import tomasz.test.repositories.postRepository.CustomPostRepository;
 import tomasz.test.services.TagService;
 
 import java.util.*;

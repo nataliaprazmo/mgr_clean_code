@@ -29,7 +29,7 @@ public class PostCacheProxy implements CustomPostRepository {
 
     @Override
     public List<Post> findByCategoryId(Long categoryId) {
-        List<Post> postList =  cache.values().stream()
+        List<Post> postList = cache.values().stream()
                 .filter(p -> p.getCategory().getId().equals(categoryId))
                 .collect(Collectors.toList());
         if (postList.isEmpty()) {

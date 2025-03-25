@@ -154,10 +154,10 @@ public class PostController {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                             @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                             BindingResult bindingResult,
+                             Authentication authentication,
+                             Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -240,7 +240,7 @@ public class PostController {
     // usage L2 composite
     @PostMapping("/{postId}/tags")
     public String updatePostTags(@PathVariable Long postId,
-            @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
+                                 @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
         Set<Tag> existingTags = tagService.getTagsForPost(postId);
         for (Tag tag : existingTags) {
             tagService.removeTagFromPost(postId, tag.getId());
@@ -259,11 +259,11 @@ public class PostController {
     // usage L4 Memento 2
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-            @ModelAttribute("post") @Valid Post updatedPostData,
-            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model) {
+                           @ModelAttribute("post") @Valid Post updatedPostData,
+                           @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                           BindingResult bindingResult,
+                           Authentication authentication,
+                           Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 model.addAttribute("categories", categoryService.findAll());
@@ -383,9 +383,9 @@ public class PostController {
     // usage L1 prototype
     @GetMapping("/duplicate/{id}")
     public String duplicatePost(@PathVariable Long id,
-            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-            Model model,
-            Authentication authentication) {
+                                @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                                Model model,
+                                Authentication authentication) {
         try {
             // Post originalPost = postService.findById(id)
             // .orElseThrow(PostException::notFound);
@@ -454,8 +454,8 @@ public class PostController {
     // method to create a draft post
     @PostMapping("/create-draft")
     public String createDraftPost(@ModelAttribute("post") Post postData,
-            Authentication authentication,
-            Model model) {
+                                  Authentication authentication,
+                                  Model model) {
         try {
             User currentUser = userService.findByUsername(authentication.getName())
                     .orElseThrow(UserException::notFound);
@@ -638,9 +638,9 @@ public class PostController {
     // usage L4 Memento 4
     @PostMapping("/{id}/restore/{versionIndex}")
     public String restorePostVersion(@PathVariable Long id,
-            @PathVariable int versionIndex,
-            Authentication authentication,
-            Model model) {
+                                     @PathVariable int versionIndex,
+                                     Authentication authentication,
+                                     Model model) {
         try {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);

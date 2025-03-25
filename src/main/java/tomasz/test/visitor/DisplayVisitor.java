@@ -6,6 +6,7 @@ import tomasz.test.models.comments.CommentReply;
 
 import java.time.format.DateTimeFormatter;
 
+// start L5 visitor
 public class DisplayVisitor implements CommentVisitor {
     private final StringBuilder htmlBuilder = new StringBuilder();
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");

@@ -4,12 +4,12 @@ package tomasz.test.renderers;
 //Abstrakcja we wzorcu Bridge - definiuje wysokopoziomowy interfejs renderowania
 //Zawiera referencję do implementacji renderowania
 public abstract class ContentRenderer {
-  protected RenderingImplementation impl;
+    protected RenderingImplementation impl;
 
-  public ContentRenderer(RenderingImplementation impl) {
-    this.impl = impl;
-  }
+    public ContentRenderer(RenderingImplementation impl) {
+        this.impl = impl;
+    }
 
-  public abstract String render(String content);
+    public abstract String render(String content);
 }
 // Koniec, L2 Bridge 1

@@ -15,6 +15,7 @@ import tomasz.test.services.*;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+// start L4 command
 public class DuplicatePostCommand extends PostCommand implements CommandInvoker.ResultProvider<Post> {
     private final TagUpdateService tagUpdateService;
     private final Long postId;

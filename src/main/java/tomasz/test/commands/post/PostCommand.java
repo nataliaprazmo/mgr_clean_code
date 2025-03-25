@@ -12,7 +12,7 @@ import tomasz.test.services.PostService;
 import tomasz.test.services.TagService;
 import tomasz.test.services.UserService;
 
-// L4 command - base command for post
+// start L4 command - base command for post
 @RequiredArgsConstructor
 public abstract class PostCommand implements Command {
     protected final PostService postService;

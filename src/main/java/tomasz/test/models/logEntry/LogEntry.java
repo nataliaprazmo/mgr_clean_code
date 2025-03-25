@@ -13,7 +13,15 @@ public class LogEntry {
         this.message = message;
     }
 
-    public Timestamp getTimestamp() { return timestamp; }
-    public String getEventType() { return eventType; }
-    public String getMessage() { return message; }
+    public Timestamp getTimestamp() {
+        return timestamp;
+    }
+
+    public String getEventType() {
+        return eventType;
+    }
+
+    public String getMessage() {
+        return message;
+    }
 }

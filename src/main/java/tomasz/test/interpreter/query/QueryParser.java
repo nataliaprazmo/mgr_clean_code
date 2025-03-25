@@ -10,7 +10,7 @@ import tomasz.test.interpreter.expressions.terminal.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// L4 interpreter parser
+// start L4 interpreter parser
 @Component
 public class QueryParser {
     private static final Pattern TERM_PATTERN = Pattern.compile("(\\w+):(?:([\\w&\\s-]+)|'([^']*)'|\"([^\"]*)\")");

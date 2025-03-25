@@ -1,8 +1,9 @@
 package tomasz.test.services;
 
 import tomasz.test.models.user.User;
-import java.util.Optional;
+
 import java.util.List;
+import java.util.Optional;
 
 public interface UserService {
     User registerUser(User user);

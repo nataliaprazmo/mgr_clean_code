@@ -4,6 +4,7 @@ import tomasz.test.utils.IterableCollection;
 
 import java.util.Iterator;
 import java.util.List;
+
 // L4 start iterator
 public class UserCollection implements IterableCollection<User> {
     private final List<User> users;

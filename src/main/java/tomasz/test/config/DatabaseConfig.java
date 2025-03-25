@@ -1,8 +1,9 @@
 package tomasz.test.config;
 
 import org.springframework.context.annotation.Configuration;
-import javax.annotation.PreDestroy;
 import tomasz.test.loggers.DatabaseLogger;
+
+import javax.annotation.PreDestroy;
 
 @Configuration
 public class DatabaseConfig {

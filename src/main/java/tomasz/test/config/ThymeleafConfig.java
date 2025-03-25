@@ -7,8 +7,8 @@ import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
 @Configuration
 public class ThymeleafConfig {
 
-  @Bean
-  public SpringSecurityDialect springSecurityDialect() {
-    return new SpringSecurityDialect();
-  }
+    @Bean
+    public SpringSecurityDialect springSecurityDialect() {
+        return new SpringSecurityDialect();
+    }
 }

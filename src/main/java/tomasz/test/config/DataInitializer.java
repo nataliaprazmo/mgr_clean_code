@@ -7,10 +7,10 @@ import tomasz.test.adapters.LoggerAdapter;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
 import tomasz.test.models.Category;
-import tomasz.test.models.user.User;
 import tomasz.test.models.factories.AdminUserFactory;
 import tomasz.test.models.factories.CategoryFactory;
 import tomasz.test.models.factories.UserFactory;
+import tomasz.test.models.user.User;
 import tomasz.test.services.CategoryService;
 import tomasz.test.services.TagService;
 import tomasz.test.services.UserService;
@@ -18,11 +18,11 @@ import tomasz.test.services.UserService;
 @Component
 public class DataInitializer implements CommandLineRunner {
 
-  private final CategoryService categoryService;
-  private final UserService userService;
-  private final PasswordEncoder passwordEncoder;
-  // usage L2 adapter
-  Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
+    private final CategoryService categoryService;
+    private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
+    // usage L2 adapter
+    Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
     //  needed for L2 composite
     private final TagService tagService;
 
