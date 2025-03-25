@@ -6,6 +6,7 @@ import tomasz.test.models.tags.TagComponent;
 import tomasz.test.models.tags.TagGroup;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public interface TagService {
@@ -20,6 +21,8 @@ public interface TagService {
     void deleteTag(Long tagId);
 
     List<TagComponent> getAllTags();
+
+    Map<String, Tag> getAllTagsNames();
 
     List<TagComponent> searchTags(String query);
 
