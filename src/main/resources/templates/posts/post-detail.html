@@ -52,6 +52,12 @@
             <a th:href="@{/posts/duplicate/{id}(id=${post.id})}" class="btn btn-success">Duplicate Post</a>
             <a th:href="@{/posts/delete/{id}(id=${post.id})}" class="btn btn-danger">Delete</a>
         </div>
+        <!-- usage L4 Memento 5 -->
+        <div class="btn-group mt-2" th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ROLE_ADMIN'')')}">
+            <a th:href="@{'/posts/' + ${post.id} + '/history'}" class="btn btn-info">
+                <i class="fas fa-history"></i> View History
+            </a>
+        </div>
     </div>
 
     <!--    needed for L2 composite-->

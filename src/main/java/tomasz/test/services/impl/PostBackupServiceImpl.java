@@ -18,7 +18,7 @@ public class PostBackupServiceImpl implements PostBackupService {
 
     @Override
     public void createBackup(Post post) {
-//        usage L1 prototype
+        // usage L1 prototype
         Post backup = post.clone();
         backups.put(post.getId(), backup);
     }
@@ -34,7 +34,7 @@ public class PostBackupServiceImpl implements PostBackupService {
             Post backup = backups.get(postId);
             Post currentPost = postService.findById(postId).orElse(null);
             if (currentPost != null) {
-//                usage L1 builder
+                // usage L1 builder
                 Post restoredPost = currentPost.toBuilder()
                         .title(backup.getTitle())
                         .content(backup.getContent())

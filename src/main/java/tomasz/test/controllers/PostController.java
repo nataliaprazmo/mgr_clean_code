@@ -61,6 +61,8 @@ public class PostController {
     private final CommandInvoker commandInvoker;
     // usage L3 Facade 1
     private final ContentManagementFacade contentFacade;
+    // usage L4 Memento 1
+    private final PostHistoryService postHistoryService;
 
     @GetMapping
     public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
@@ -254,6 +256,7 @@ public class PostController {
     }
 
     // usage L1 builder
+    // usage L4 Memento 2
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
             @ModelAttribute("post") @Valid Post updatedPostData,
@@ -267,7 +270,6 @@ public class PostController {
                 model.addAttribute("availableTags", tagService.getAllTags());
                 return "posts/post-form";
             }
-
             // Post existingPost = postService.findById(id)
             // .orElseThrow(PostException::notFound);
             //
@@ -293,6 +295,13 @@ public class PostController {
             // postService.save(updatedPost);
             // // usage L3 flyweight
             // tagUpdateService.handleTagsUpdate(id, tagNames);
+
+            Post existingPost = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            // Zapisz stan posta przed zmianami
+            postHistoryService.saveState(existingPost, authentication.getName());
+
             // usage L4 command
             EditPostCommand command = new EditPostCommand(
                     postService,
@@ -605,4 +614,52 @@ public class PostController {
     // }
     // }
     // }
+
+    // usage L4 Memento 3
+    @GetMapping("/{id}/history")
+    public String viewPostHistory(@PathVariable Long id, Model model, Authentication authentication) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(post, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            model.addAttribute("post", post);
+            model.addAttribute("postHistory", postHistoryService.getHistory(id));
+            return "posts/post-history";
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
+
+    // usage L4 Memento 4
+    @PostMapping("/{id}/restore/{versionIndex}")
+    public String restorePostVersion(@PathVariable Long id,
+            @PathVariable int versionIndex,
+            Authentication authentication,
+            Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            if (!canEditPost(post, authentication)) {
+                throw PostException.unauthorized();
+            }
+
+            boolean restored = postHistoryService.restoreState(post, versionIndex);
+
+            if (restored) {
+                model.addAttribute("message", "Post restored to previous version successfully");
+            } else {
+                model.addAttribute("error", "Failed to restore post to requested version");
+            }
+            return "redirect:/posts/" + id;
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/posts";
+        }
+    }
 }

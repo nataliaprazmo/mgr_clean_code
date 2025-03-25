@@ -25,7 +25,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-//public class Post {
+// public class Post {
 public class Post implements Prototype<Post> {
 
     @Id
@@ -89,13 +89,9 @@ public class Post implements Prototype<Post> {
         }
     }
 
-    //    usage L2 composite tags
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinTable(
-            name = "post_tags",
-            joinColumns = @JoinColumn(name = "post_id"),
-            inverseJoinColumns = @JoinColumn(name = "tag_id")
-    )
+    // usage L2 composite tags
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinTable(name = "post_tags", joinColumns = @JoinColumn(name = "post_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     @Builder.Default
     private Set<Tag> tags = new HashSet<>();
 
@@ -118,7 +114,7 @@ public class Post implements Prototype<Post> {
         private User author;
         private LocalDateTime createdAt;
         private Set<Like> likes = new HashSet<>();
-        //        usage L2 composite tag
+        // usage L2 composite tag
         private Set<Tag> tags = new HashSet<>();
 
         public PostBuilder id(Long id) {
@@ -146,7 +142,7 @@ public class Post implements Prototype<Post> {
 
             Post post = new Post();
             if (id != null) {
-                post.setId(id);  // set the ID if it exists
+                post.setId(id); // set the ID if it exists
             }
             post.setTitle(title);
             post.setContent(content);
@@ -203,10 +199,10 @@ public class Post implements Prototype<Post> {
                 .tags(new HashSet<>(this.tags));
     }
 
-//    end L1 builder
+    // end L1 builder
 
-    //    usage L1 prototype
-    //    usage L1 builder
+    // usage L1 prototype
+    // usage L1 builder
     @Override
     public Post clone() {
         return Post.builder()

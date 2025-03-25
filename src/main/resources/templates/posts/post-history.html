@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}">
+    <title>Post History</title>
+</head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h1>Post History</h1>
+    
+    <div class="card mb-3">
+        <div class="card-header">
+            <h3 th:text="${post.title}">Current Post Title</h3>
+        </div>
+        <div class="card-body">
+            <p th:text="${post.content}">Current content</p>
+            <p><strong>Category:</strong> <span th:text="${post.category != null ? post.category.name : 'None'}">Category</span></p>
+            <p><strong>Tags:</strong> <span th:text="${post.tags != null and !post.tags.isEmpty() ? #strings.listJoin(#lists.map(post.tags, 'name'), ', ') : 'No tags'}">Tags</span></p>
+        </div>
+    </div>
+
+    <h2>Version History</h2>
+    
+    <div class="alert alert-info" th:if="${postHistory.isEmpty()}">
+        No history available for this post.
+    </div>
+    
+    <div class="list-group" th:if="${!postHistory.isEmpty()}">
+        <div class="list-group-item" th:each="version, stat : ${postHistory}">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1" th:text="${'Version ' + (postHistory.size() - stat.index)}">Version</h5>
+                <small th:text="${#temporals.format(version.savedAt, 'yyyy-MM-dd HH:mm:ss')}">Date</small>
+            </div>
+            <p><strong>Title:</strong> <span th:text="${version.title}">Title</span></p>
+            <p><strong>Content:</strong> <span th:text="${#strings.abbreviate(version.content, 200)}">Content</span></p>
+            <p><strong>Category:</strong> <span th:text="${version.category != null ? version.category.name : 'None'}">Category</span></p>
+            <p><strong>Tags:</strong> <span th:text="${version.tagNames.isEmpty() ? 'No tags' : #strings.listJoin(version.tagNames, ', ')}">Tags</span></p>
+            <p><strong>Saved by:</strong> <span th:text="${version.savedBy}">User</span></p>
+            
+            <!-- Fix for the complex URL expression -->
+            <form th:with="versionIdx=${postHistory.size() - stat.index - 1}" 
+                  th:action="@{/posts/{postId}/restore/{versionIndex}(postId=${post.id}, versionIndex=${versionIdx})}" 
+                  method="post">
+                <button type="submit" class="btn btn-warning">Restore This Version</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a th:href="@{'/posts/' + ${post.id}}" class="btn btn-secondary">Back to Post</a>
+    </div>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>
