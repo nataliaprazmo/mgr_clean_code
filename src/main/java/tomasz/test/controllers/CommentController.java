@@ -16,7 +16,10 @@ import tomasz.test.models.comments.CommentEditDTO;
 import tomasz.test.models.comments.CommentReply;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
+import tomasz.test.observers.PostObserver;
+import tomasz.test.observers.PostSubject;
 import tomasz.test.services.CommentService;
+import tomasz.test.services.NotificationService;
 import tomasz.test.services.PostService;
 import tomasz.test.services.UserService;
 import tomasz.test.visitor.DisplayVisitor;
@@ -26,6 +29,8 @@ import tomasz.test.visitor.StatisticsVisitor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import javax.management.Notification;
 
 @Controller
 @RequiredArgsConstructor
@@ -38,6 +43,7 @@ public class CommentController {
     private final NotificationMediator notificationMediator;
     // usage L3 Facade 3
     private final ContentManagementFacade contentFacade;
+    private final NotificationService notificationService;
 
     @ModelAttribute("post")
     public Post getPost(@PathVariable Long postId) {
@@ -98,6 +104,10 @@ public class CommentController {
 
             // usage L4 mediator
             notificationMediator.notifyCommentAdded(post, savedComment, currentUser);
+            PostSubject subject = new PostSubject(post, notificationService);
+            PostObserver observer = new PostObserver(currentUser, notificationService);
+            subject.subscribe(observer);
+            subject.notifyObservers(savedComment);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
