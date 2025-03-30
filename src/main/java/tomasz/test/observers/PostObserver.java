@@ -7,6 +7,7 @@ import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
 import tomasz.test.services.NotificationService;
 
+// L6 start observer
 public class PostObserver {
     private final User observer;
     private final NotificationService notificationService;

@@ -2,6 +2,7 @@ package tomasz.test.loggers;
 
 import tomasz.test.databases.LogsDatabaseConnection;
 import tomasz.test.models.logEntry.LogEntry;
+import tomasz.test.observers.LogObserver;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -9,7 +10,7 @@ import java.util.Date;
 import java.util.Set;
 
 //start L1 Singleton
-public class DatabaseLogger {
+public class DatabaseLogger implements LogObserver{
     private static volatile DatabaseLogger instance;
     private final LogsDatabaseConnection dbConnection;
 
@@ -101,5 +102,10 @@ public class DatabaseLogger {
 
     public void close() {
         dbConnection.closeConnection();
+    }
+
+    @Override
+    public void update(String message) {
+        log(LogLevel.INFO, message);
     }
 }

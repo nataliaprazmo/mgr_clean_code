@@ -7,6 +7,7 @@ import tomasz.test.models.comments.Comment;
 import tomasz.test.models.post.Post;
 import tomasz.test.services.NotificationService;
 
+// L6 start observer
 public class PostSubject {
     final private Post post;
     private List<PostObserver> observers = new ArrayList<>();

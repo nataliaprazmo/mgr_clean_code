@@ -104,6 +104,7 @@ public class CommentController {
 
             // usage L4 mediator
             notificationMediator.notifyCommentAdded(post, savedComment, currentUser);
+            // usage L6 observer
             PostSubject subject = new PostSubject(post, notificationService);
             PostObserver observer = new PostObserver(currentUser, notificationService);
             subject.subscribe(observer);
