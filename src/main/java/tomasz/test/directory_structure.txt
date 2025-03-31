@@ -79,13 +79,14 @@ src/main/java/tomasz/test/
 ├── mediator
     ├── NotificationMediator.java
     └── NotificationMediatorImpl.java
+├── memento
+    └── PostMemento.java
 ├── models
     ├── Category.java
     ├── Like.java
     ├── Notification.java
     ├── categoriesGroup
     │   ├── CategoryComponent.java
-    │   ├── CategoryFlyweightFactory.java
     │   └── CategoryGroup.java
     ├── comments
     │   ├── Comment.java
@@ -106,7 +107,8 @@ src/main/java/tomasz/test/
     ├── post
     │   ├── Post.java
     │   ├── PostCollection.java
-    │   └── PostIterator.java
+    │   ├── PostIterator.java
+    │   └── PostStatus.java
     ├── tags
     │   ├── Tag.java
     │   ├── TagComponent.java
@@ -117,6 +119,11 @@ src/main/java/tomasz/test/
     │   ├── User.java
     │   ├── UserCollection.java
     │   └── UserIterator.java
+├── observers
+    ├── LogObserver.java
+    ├── LogSubject.java
+    ├── PostObserver.java
+    └── PostSubject.java
 ├── renderers
     ├── ContentRenderer.java
     ├── PostRenderer.java
@@ -153,6 +160,7 @@ src/main/java/tomasz/test/
     ├── LikeService.java
     ├── NotificationService.java
     ├── PostBackupService.java
+    ├── PostHistoryService.java
     ├── PostService.java
     ├── RecommendationService.java
     ├── SearchService.java
@@ -166,12 +174,18 @@ src/main/java/tomasz/test/
     │   ├── LikeServiceImpl.java
     │   ├── NotificationServiceImpl.java
     │   ├── PostBackupServiceImpl.java
+    │   ├── PostHistoryServiceImpl.java
     │   ├── PostServiceImpl.java
     │   ├── RecommendationServiceImpl.java
     │   ├── SearchServiceImpl.java
     │   ├── TagServiceImpl.java
     │   ├── TagUpdateServiceImpl.java
     │   └── UserServiceImpl.java
+├── state
+    ├── ArchivedPostState.java
+    ├── DraftPostState.java
+    ├── PostState.java
+    └── PublishedPostState.java
 ├── utils
     ├── IterableCollection.java
     └── Prototype.java
@@ -214,6 +228,7 @@ src/main/resources/
     ├── posts
         ├── post-detail.html
         ├── post-form.html
+        ├── post-history.html
         └── post-list.html
     ├── search
         └── search-results.html
@@ -222,6 +237,7 @@ src/main/resources/
         ├── details.html
         └── list.html
     └── user
+        ├── posts.html
         ├── preferences.html
         ├── profile.html
         └── register-form.html

@@ -67,23 +67,23 @@ public class PostController implements LogSubject {
     private final ContentManagementFacade contentFacade;
     // usage L4 Memento 1
     private final PostHistoryService postHistoryService;
-    
+
     // List of observers for the LogSubject implementation
     private final List<LogObserver> observers = new ArrayList<>();
-    
+
     // Constructor replacing @RequiredArgsConstructor
-    public PostController(PostService postService, 
-                      CategoryService categoryService,
-                      UserService userService,
-                      LikeService likeService,
-                      TagUpdateService tagUpdateService,
-                      CommentService commentService,
-                      NotificationMediator notificationMediator,
-                      PostBackupService postBackupService,
-                      TagService tagService,
-                      CommandInvoker commandInvoker,
-                      ContentManagementFacade contentFacade,
-                      PostHistoryService postHistoryService) {
+    public PostController(PostService postService,
+            CategoryService categoryService,
+            UserService userService,
+            LikeService likeService,
+            TagUpdateService tagUpdateService,
+            CommentService commentService,
+            NotificationMediator notificationMediator,
+            PostBackupService postBackupService,
+            TagService tagService,
+            CommandInvoker commandInvoker,
+            ContentManagementFacade contentFacade,
+            PostHistoryService postHistoryService) {
         this.postService = postService;
         this.categoryService = categoryService;
         this.userService = userService;
@@ -96,7 +96,7 @@ public class PostController implements LogSubject {
         this.commandInvoker = commandInvoker;
         this.contentFacade = contentFacade;
         this.postHistoryService = postHistoryService;
-        
+
         // Initialize observers
         this.observers.add(DatabaseLogger.getInstance());
     }
@@ -196,10 +196,10 @@ public class PostController implements LogSubject {
             model.addAttribute("availableTags", tagService.getAllTags());
             // usage L1 Singleton
             DatabaseLogger.getInstance().info("showing post: " + post);
-            
+
             // usage L6 observer
             notifyObservers("User viewed post: " + post.getTitle() + " (ID: " + id + ")");
-            
+
             return "posts/post-detail";
         } catch (CustomException e) {
             // usage L6 observer
@@ -223,11 +223,11 @@ public class PostController implements LogSubject {
     // usage L1 builder
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
-                             @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-                             @RequestParam(value = "publish", required = false) String publish,
-                             BindingResult bindingResult,
-                             Authentication authentication,
-                             Model model) {
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+            @RequestParam(value = "publish", required = false) String publish,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 // usage L6 observer
@@ -281,7 +281,7 @@ public class PostController implements LogSubject {
                     tagNames);
 
             commandInvoker.execute(command);
-            
+
             // usage L6 observer
             notifyObservers("Post created by user " + authentication.getName() + ": " + postData.getTitle());
 
@@ -319,7 +319,7 @@ public class PostController implements LogSubject {
     // usage L2 composite
     @PostMapping("/{postId}/tags")
     public String updatePostTags(@PathVariable Long postId,
-                                 @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
+            @RequestParam(value = "tagIds", required = false) List<Long> tagIds) {
         Set<Tag> existingTags = tagService.getTagsForPost(postId);
         for (Tag tag : existingTags) {
             tagService.removeTagFromPost(postId, tag.getId());
@@ -338,15 +338,16 @@ public class PostController implements LogSubject {
     // usage L4 Memento 2
     @PostMapping("/edit/{id}")
     public String editPost(@PathVariable Long id,
-                           @ModelAttribute("post") @Valid Post updatedPostData,
-                           @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-                           BindingResult bindingResult,
-                           Authentication authentication,
-                           Model model) {
+            @ModelAttribute("post") @Valid Post updatedPostData,
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model) {
         try {
             if (bindingResult.hasErrors()) {
                 // usage L6 observer
-                notifyObservers("Edit post form validation failed for user: " + authentication.getName() + ", post ID: " + id);
+                notifyObservers(
+                        "Edit post form validation failed for user: " + authentication.getName() + ", post ID: " + id);
                 model.addAttribute("categories", categoryService.findAll());
                 model.addAttribute("availableTags", tagService.getAllTags());
                 return "posts/post-form";
@@ -397,14 +398,15 @@ public class PostController implements LogSubject {
                     tagNames);
 
             commandInvoker.execute(command);
-            
+
             // usage L6 observer
             notifyObservers("Post edited by user " + authentication.getName() + ", post ID: " + id);
 
             return "redirect:/posts";
         } catch (CustomException e) {
             // usage L6 observer
-            notifyObservers("Error editing post by user " + authentication.getName() + ", post ID: " + id + ": " + e.getMessage());
+            notifyObservers("Error editing post by user " + authentication.getName() + ", post ID: " + id + ": "
+                    + e.getMessage());
             model.addAttribute("error", e.getMessage());
             model.addAttribute("categories", categoryService.findAll());
             return "posts/post-form";
@@ -479,9 +481,9 @@ public class PostController implements LogSubject {
     // usage L1 prototype
     @GetMapping("/duplicate/{id}")
     public String duplicatePost(@PathVariable Long id,
-                                @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
-                                Model model,
-                                Authentication authentication) {
+            @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+            Model model,
+            Authentication authentication) {
         try {
             // Post originalPost = postService.findById(id)
             // .orElseThrow(PostException::notFound);
@@ -549,30 +551,30 @@ public class PostController implements LogSubject {
     // usage L1 builder
     // method to create a draft post
     // moved to create post command
-//    @PostMapping("/create-draft")
-//    public String createDraftPost(@ModelAttribute("post") Post postData,
-//                                  Authentication authentication,
-//                                  Model model) {
-//        try {
-//            User currentUser = userService.findByUsername(authentication.getName())
-//                    .orElseThrow(UserException::notFound);
-//
-//            // buildDraft method for draft posts
-//            Post draftPost = Post.customBuilder()
-//                    .title(postData.getTitle())
-//                    .content(postData.getContent())
-//                    .category(postData.getCategory())
-//                    .author(currentUser)
-//                    .buildDraft();
-//
-//            postService.save(draftPost);
-//            return "redirect:/posts";
-//        } catch (CustomException e) {
-//            model.addAttribute("error", e.getMessage());
-//            model.addAttribute("categories", categoryService.findAll());
-//            return "posts/post-form";
-//        }
-//    }
+    // @PostMapping("/create-draft")
+    // public String createDraftPost(@ModelAttribute("post") Post postData,
+    // Authentication authentication,
+    // Model model) {
+    // try {
+    // User currentUser = userService.findByUsername(authentication.getName())
+    // .orElseThrow(UserException::notFound);
+    //
+    // // buildDraft method for draft posts
+    // Post draftPost = Post.customBuilder()
+    // .title(postData.getTitle())
+    // .content(postData.getContent())
+    // .category(postData.getCategory())
+    // .author(currentUser)
+    // .buildDraft();
+    //
+    // postService.save(draftPost);
+    // return "redirect:/posts";
+    // } catch (CustomException e) {
+    // model.addAttribute("error", e.getMessage());
+    // model.addAttribute("categories", categoryService.findAll());
+    // return "posts/post-form";
+    // }
+    // }
 
     @DeleteMapping("/{id}")
     @ResponseBody
@@ -595,7 +597,8 @@ public class PostController implements LogSubject {
             return ResponseEntity.ok().build();
         } catch (CustomException e) {
             // usage L6 observer
-            notifyObservers("Error deleting post ID: " + id + " by user " + authentication.getName() + ": " + e.getMessage());
+            notifyObservers(
+                    "Error deleting post ID: " + id + " by user " + authentication.getName() + ": " + e.getMessage());
             return ResponseEntity.status(e.getStatus())
                     .body(Map.of("error", e.getMessage()));
         }
@@ -630,10 +633,10 @@ public class PostController implements LogSubject {
             likeService.toggleLike(like);
             // usage L4 mediator
             notificationMediator.notifyPostLiked(post, like, user);
-            
+
             // Add logging via observer pattern
-            notifyObservers("User " + user.getUsername() + " " + 
-                           (isLike ? "liked" : "disliked") + " post: " + post.getTitle());
+            notifyObservers("User " + user.getUsername() + " " +
+                    (isLike ? "liked" : "disliked") + " post: " + post.getTitle());
 
             return ResponseEntity.ok().body(Map.of(
                     "likes", post.getLikesCount(),
@@ -746,7 +749,7 @@ public class PostController implements LogSubject {
 
             model.addAttribute("post", post);
             model.addAttribute("postHistory", postHistoryService.getHistory(id));
-            
+
             // usage L6 observer
             notifyObservers("Post history viewed for post ID: " + id + " by user: " + authentication.getName());
             return "posts/post-history";
@@ -761,9 +764,9 @@ public class PostController implements LogSubject {
     // usage L4 Memento 4
     @PostMapping("/{id}/restore/{versionIndex}")
     public String restorePostVersion(@PathVariable Long id,
-                                     @PathVariable int versionIndex,
-                                     Authentication authentication,
-                                     Model model) {
+            @PathVariable int versionIndex,
+            Authentication authentication,
+            Model model) {
         try {
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
@@ -776,7 +779,8 @@ public class PostController implements LogSubject {
 
             if (restored) {
                 // usage L6 observer
-                notifyObservers("Post restored to version " + versionIndex + " for post ID: " + id + " by user: " + authentication.getName());
+                notifyObservers("Post restored to version " + versionIndex + " for post ID: " + id + " by user: "
+                        + authentication.getName());
                 model.addAttribute("message", "Post restored to previous version successfully");
             } else {
                 // usage L6 observer
@@ -855,7 +859,8 @@ public class PostController implements LogSubject {
 
     // needed for L5 state
     @GetMapping("/user/posts")
-    public String getUsersPosts(@RequestParam(required = false) String statusName, Authentication authentication, Model model) {
+    public String getUsersPosts(@RequestParam(required = false) String statusName, Authentication authentication,
+            Model model) {
         User user = userService.findByUsername(authentication.getName())
                 .orElseThrow(UserException::notFound);
         List<Post> posts;

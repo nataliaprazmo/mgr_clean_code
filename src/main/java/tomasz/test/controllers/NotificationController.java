@@ -8,10 +8,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.models.Notification;
+import tomasz.test.models.enums.NotificationEvent;
 import tomasz.test.models.user.User;
 import tomasz.test.services.NotificationService;
 import tomasz.test.services.UserService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -57,6 +59,19 @@ public class NotificationController {
         }
 
         notificationService.updateRead(notification);
+
+        // usage L5 Strategy 2
+        // Powiadomienie potwierdzające przeczytanie
+        Notification confirmNotification = Notification.builder()
+                .recipient(user)
+                .message("Powiadomienie zostało oznaczone jako przeczytane")
+                .type(NotificationEvent.COMMENT_ADDED)
+                .createdAt(LocalDateTime.now())
+                .read(true)
+                .build();
+
+        // Używamy strategii IN_APP
+        notificationService.sendNotification(user, confirmNotification, "IN_APP");
 
         return "redirect:/notifications";
     }
