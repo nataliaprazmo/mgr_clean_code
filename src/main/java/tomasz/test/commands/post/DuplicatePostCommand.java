@@ -9,8 +9,10 @@ import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.post.Post;
+import tomasz.test.models.post.PostStatus;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.services.*;
+import tomasz.test.state.DraftPostState;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -64,6 +66,13 @@ public class DuplicatePostCommand extends PostCommand implements CommandInvoker.
         duplicatedPost = originalPost.clone();
         duplicatedPost.setTitle("Copy of " + duplicatedPost.getTitle());
         duplicatedPost.setContent(attributedContent);
+        // usage L5 state
+        duplicatedPost.setState(new DraftPostState());
+        duplicatedPost.setStatus(PostStatus.DRAFT);
+
+        if (!duplicatedPost.getTitle().startsWith("(Draft)")) {
+            duplicatedPost.setTitle("(Draft) " + duplicatedPost.getTitle());
+        }
 
         postService.save(duplicatedPost);
 

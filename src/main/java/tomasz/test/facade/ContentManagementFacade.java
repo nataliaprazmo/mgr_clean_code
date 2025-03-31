@@ -42,6 +42,8 @@ public class ContentManagementFacade {
         return postService.findAll();
     }
 
+    public List<Post> getAllUserPosts(User user) { return postService.findAllByAuthor(user); }
+
     public Optional<Post> getPostById(Long id) {
         return postService.findById(id);
     }

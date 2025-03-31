@@ -29,11 +29,12 @@
         <a class="btn btn-primary mb-3" th:href="@{/posts/create}">Create New Post</a>
     </div>
 
-    <table class="table table-striped">
+    <table class="table table-striped" th:fragment="post-table(showStatus)">
         <thead>
         <tr>
             <th>Title</th>
             <th>Created At</th>
+            <th th:if="${showStatus}">Status</th>
             <th>👍 Likes</th>
             <th>👎 Dislikes</th>
             <th>Actions</th>
@@ -44,6 +45,15 @@
         <tr th:each="post : ${posts}">
             <td th:text="${post.title}">Post title</td>
             <td th:text="${post.createdAt}">2025-01-01</td>
+            <td th:if="${showStatus}">
+                <span class="badge"
+                      th:classappend="${
+                          post.status == T(tomasz.test.models.post.PostStatus).PUBLISHED ? 'bg-success' :
+                          post.status == T(tomasz.test.models.post.PostStatus).DRAFT ? 'bg-secondary' :
+                          'bg-warning'
+                      }"
+                      th:text="${post.status}">STATUS</span>
+            </td>
             <td th:text="${post.likesCount}">0</td>
             <td th:text="${post.dislikesCount}">0</td>
             <td>

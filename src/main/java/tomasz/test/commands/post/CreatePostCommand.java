@@ -9,6 +9,7 @@ import tomasz.test.decorators.EmojiDecorator;
 import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.models.post.Post;
+import tomasz.test.models.post.PostStatus;
 import tomasz.test.models.user.User;
 import tomasz.test.renderers.ContentRenderer;
 import tomasz.test.renderers.PostRenderer;
@@ -24,10 +25,12 @@ import java.util.Set;
 public class CreatePostCommand extends PostCommand implements CommandInvoker.ResultProvider<Post> {
     private final Post postData;
     private final Set<String> tagNames;
+    private final boolean publish;
     @Getter
     private Post createdPost;
 
-    public CreatePostCommand(PostService postService,
+    public CreatePostCommand(boolean publish,
+                             PostService postService,
                              UserService userService,
                              TagService tagService,
                              CategoryService categoryService,
@@ -38,6 +41,7 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
         super(postService, userService, tagService, categoryService, authentication, model);
         this.postData = postData;
         this.tagNames = tagNames;
+        this.publish = publish;
     }
 
     @Override
@@ -53,12 +57,19 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
         ContentRenderer sanitizer = new PostRenderer(new SanitizedHtmlRenderer());
         String sanitizedContent = sanitizer.render(formattedContent);
 
+        // usage L5 state
         createdPost = Post.customBuilder()
                 .title(formattedTitle)
                 .content(sanitizedContent)
                 .category(postData.getCategory())
                 .author(currentUser)
+                .status(PostStatus.DRAFT)
                 .build();
+
+        // save and publish
+        if(publish) {
+            createdPost = createdPost.publish(currentUser);
+        }
 
         postService.save(createdPost);
 

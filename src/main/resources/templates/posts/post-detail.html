@@ -5,6 +5,50 @@
 <body>
 <nav th:replace="~{layout :: nav}"></nav>
 <main class="container mt-4">
+    <div class="text-end mt-3" sec:authorize="isAuthenticated()"
+         th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ADMIN'')')}">
+        <!-- Status Badge -->
+        <div class="mb-2">
+            <h2 class="d-inline-block mb-0">
+            <span class="badge"
+                  th:classappend="${
+                  postStatus == 'PUBLISHED' ? 'bg-success' :
+                  postStatus == 'DRAFT' ? 'bg-secondary' :
+                  'bg-warning'
+              }"
+                  th:text="${postStatus}">STATUS
+            </span>
+            </h2>
+        </div>
+
+        <!-- Post State Management Buttons -->
+        <div class="btn-group">
+            <!-- Publish Button (shown when post is DRAFT) -->
+            <form th:if="${postStatus == 'DRAFT'}" th:action="@{/posts/{id}/publish(id=${post.id})}" method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-success btn-sm">Publish</button>
+            </form>
+
+            <!-- Draft Button (shown when post is PUBLISHED) -->
+            <form th:if="${postStatus == 'PUBLISHED'}" th:action="@{/posts/{id}/draft(id=${post.id})}" method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-secondary btn-sm">Move to Draft</button>
+            </form>
+
+            <!-- Archive Button (shown when post is not ARCHIVED) -->
+            <form th:if="${postStatus != 'ARCHIVED'}" th:action="@{/posts/{id}/archive(id=${post.id})}" method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-warning btn-sm">Archive</button>
+            </form>
+
+            <!-- Unarchive Button (shown when post is ARCHIVED) -->
+            <form th:if="${postStatus == 'ARCHIVED'}" th:action="@{/posts/{id}/publish(id=${post.id})}" method="post"
+                  class="d-inline">
+                <button type="submit" class="btn btn-info btn-sm">Unarchive</button>
+            </form>
+        </div>
+    </div>
+
     <h2 th:text="${post.title}">Post Title</h2>
     <p class="text-muted">
         Created at: <span th:text="${post.createdAt}">2025-01-01</span> &nbsp;|&nbsp;
@@ -53,7 +97,8 @@
             <a th:href="@{/posts/delete/{id}(id=${post.id})}" class="btn btn-danger">Delete</a>
         </div>
         <!-- usage L4 Memento 5 -->
-        <div class="btn-group mt-2" th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ROLE_ADMIN'')')}">
+        <div class="btn-group mt-2"
+             th:if="${#authentication.principal.username == post.author.username || #authorization.expression('hasRole(''ROLE_ADMIN'')')}">
             <a th:href="@{'/posts/' + ${post.id} + '/history'}" class="btn btn-info">
                 <i class="fas fa-history"></i> View History
             </a>
