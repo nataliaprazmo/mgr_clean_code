@@ -7,10 +7,10 @@ import lombok.*;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.Category;
 import tomasz.test.models.Like;
-import tomasz.test.models.comments.Comment;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.user.User;
+import tomasz.test.state.*;
 import tomasz.test.utils.Prototype;
 
 import java.time.LocalDateTime;
@@ -74,21 +74,6 @@ public class Post implements Prototype<Post> {
     @Builder.Default
     private List<CommentComponent> comments = new ArrayList<>();
 
-    public void addComment(CommentComponent comment) {
-        if (comment instanceof Comment) {
-            comments.add(comment);
-            ((Comment) comment).setPost(this);
-        } else {
-            throw new IllegalArgumentException("Only Comment type components can be added directly to a Post");
-        }
-    }
-
-    public void removeComment(CommentComponent comment) {
-        if (comments.remove(comment) && comment instanceof Comment) {
-            ((Comment) comment).setPost(null);
-        }
-    }
-
     // usage L2 composite tags
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(name = "post_tags", joinColumns = @JoinColumn(name = "post_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
@@ -105,6 +90,50 @@ public class Post implements Prototype<Post> {
         tag.getPosts().remove(this);
     }
 
+    // usage L5 state
+    @Enumerated(EnumType.STRING)
+    private PostStatus status;
+
+    @Transient // This field won't be persisted
+    private PostState state;
+
+    @PostLoad // This method will be called after loading from DB
+    private void initState() {
+        this.state = createStateFromStatus();
+    }
+
+    private PostState createStateFromStatus() {
+        if (status == null) {
+            return new DraftPostState();
+        }
+        return switch (status) {
+            case PUBLISHED -> new PublishedPostState();
+            case ARCHIVED -> new ArchivedPostState();
+            default -> new DraftPostState();
+        };
+    }
+
+    public Post publish(User user) {
+        Post result = state.publish(this, user);
+        this.state = new PublishedPostState();
+        this.status = PostStatus.PUBLISHED;
+        return result;
+    }
+
+    public Post archive(User user) {
+        Post result = state.archive(this, user);
+        this.state = new ArchivedPostState();
+        this.status = PostStatus.ARCHIVED;
+        return result;
+    }
+
+    public Post draft(User user) {
+        Post result = state.draft(this, user);
+        this.state = new DraftPostState();
+        this.status = PostStatus.DRAFT;
+        return result;
+    }
+
     // start L1 builder
     public static class PostBuilder {
         private Long id;
@@ -116,9 +145,16 @@ public class Post implements Prototype<Post> {
         private Set<Like> likes = new HashSet<>();
         // usage L2 composite tag
         private Set<Tag> tags = new HashSet<>();
+        // usage L5 state
+        private PostStatus status;
 
         public PostBuilder id(Long id) {
             this.id = id;
+            return this;
+        }
+
+        public PostBuilder status(PostStatus status) {
+            this.status = status;
             return this;
         }
 
@@ -155,10 +191,21 @@ public class Post implements Prototype<Post> {
                 post.setCreatedAt(createdAt);
             }
 
+            if (status != null) {
+                post.setStatus(status);
+                post.setState(post.createStateFromStatus());
+            } else {
+                post.setState(new DraftPostState());
+                post.setStatus(PostStatus.DRAFT);
+            }
+
             return post;
         }
 
         public Post buildDraft() {
+            if (status == null) {
+                status = PostStatus.DRAFT;
+            }
             if (title != null && !title.contains("(Draft)")) {
                 title = "(Draft) " + title;
             }
@@ -212,6 +259,7 @@ public class Post implements Prototype<Post> {
                 .author(this.author)
                 .createdAt(LocalDateTime.now())
                 .tags(new HashSet<>(this.tags))
+                .status(this.status)
                 .build();
     }
 

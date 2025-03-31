@@ -2,6 +2,8 @@ package tomasz.test.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -26,6 +28,7 @@ import tomasz.test.mediator.NotificationMediator;
 import tomasz.test.models.Like;
 import tomasz.test.models.comments.CommentComponent;
 import tomasz.test.models.post.Post;
+import tomasz.test.models.post.PostStatus;
 import tomasz.test.models.tags.Tag;
 import tomasz.test.models.user.User;
 import tomasz.test.observers.LogObserver;
@@ -172,6 +175,8 @@ public class PostController implements LogSubject {
                     .build();
 
             model.addAttribute("post", displayPost);
+            model.addAttribute("postStatus", post.getStatus().toString());
+
             // L2 composite comments fetch
             List<CommentComponent> comments = post.getComments();
             if (!comments.isEmpty()) {
@@ -219,6 +224,7 @@ public class PostController implements LogSubject {
     @PostMapping("/create")
     public String createPost(@ModelAttribute("post") @Valid Post postData,
                              @RequestParam(value = "tagNames", required = false) Set<String> tagNames,
+                             @RequestParam(value = "publish", required = false) String publish,
                              BindingResult bindingResult,
                              Authentication authentication,
                              Model model) {
@@ -262,7 +268,9 @@ public class PostController implements LogSubject {
             // Hibernate.initialize(post.getTags());
             // }
             // usage L4 command
+            boolean shouldPublish = "true".equals(publish);
             CreatePostCommand command = new CreatePostCommand(
+                    shouldPublish,
                     postService,
                     userService,
                     tagService,
@@ -540,30 +548,31 @@ public class PostController implements LogSubject {
 
     // usage L1 builder
     // method to create a draft post
-    @PostMapping("/create-draft")
-    public String createDraftPost(@ModelAttribute("post") Post postData,
-                                  Authentication authentication,
-                                  Model model) {
-        try {
-            User currentUser = userService.findByUsername(authentication.getName())
-                    .orElseThrow(UserException::notFound);
-
-            // buildDraft method for draft posts
-            Post draftPost = Post.customBuilder()
-                    .title(postData.getTitle())
-                    .content(postData.getContent())
-                    .category(postData.getCategory())
-                    .author(currentUser)
-                    .buildDraft();
-
-            postService.save(draftPost);
-            return "redirect:/posts";
-        } catch (CustomException e) {
-            model.addAttribute("error", e.getMessage());
-            model.addAttribute("categories", categoryService.findAll());
-            return "posts/post-form";
-        }
-    }
+    // moved to create post command
+//    @PostMapping("/create-draft")
+//    public String createDraftPost(@ModelAttribute("post") Post postData,
+//                                  Authentication authentication,
+//                                  Model model) {
+//        try {
+//            User currentUser = userService.findByUsername(authentication.getName())
+//                    .orElseThrow(UserException::notFound);
+//
+//            // buildDraft method for draft posts
+//            Post draftPost = Post.customBuilder()
+//                    .title(postData.getTitle())
+//                    .content(postData.getContent())
+//                    .category(postData.getCategory())
+//                    .author(currentUser)
+//                    .buildDraft();
+//
+//            postService.save(draftPost);
+//            return "redirect:/posts";
+//        } catch (CustomException e) {
+//            model.addAttribute("error", e.getMessage());
+//            model.addAttribute("categories", categoryService.findAll());
+//            return "posts/post-form";
+//        }
+//    }
 
     @DeleteMapping("/{id}")
     @ResponseBody
@@ -781,5 +790,99 @@ public class PostController implements LogSubject {
             model.addAttribute("error", e.getMessage());
             return "redirect:/posts";
         }
+    }
+
+    // usage L5 state
+    // publish
+    @PostMapping("/{id}/publish")
+    public String publishPost(@PathVariable Long id, Authentication authentication, Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            post = post.publish(user);
+            postService.save(post);
+
+            return "redirect:/posts/" + id;
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/user/posts";
+        }
+    }
+
+    // archieve
+    @PostMapping("/{id}/archive")
+    public String archivePost(@PathVariable Long id, Authentication authentication, Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            post = post.archive(user);
+            postService.save(post);
+
+            return "redirect:/posts/" + id;
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/user/posts";
+        }
+    }
+
+    // draft / unpublish
+    @PostMapping("/{id}/draft")
+    public String draftPost(@PathVariable Long id, Authentication authentication, Model model) {
+        try {
+            Post post = postService.findById(id)
+                    .orElseThrow(PostException::notFound);
+
+            User user = userService.findByUsername(authentication.getName())
+                    .orElseThrow(UserException::notFound);
+
+            post = post.draft(user);
+            postService.save(post);
+
+            return "redirect:/posts/" + id;
+        } catch (CustomException e) {
+            model.addAttribute("error", e.getMessage());
+            return "redirect:/user/posts";
+        }
+    }
+
+    // needed for L5 state
+    @GetMapping("/user/posts")
+    public String getUsersPosts(@RequestParam(required = false) String statusName, Authentication authentication, Model model) {
+        User user = userService.findByUsername(authentication.getName())
+                .orElseThrow(UserException::notFound);
+        List<Post> posts;
+        if (statusName != null) {
+            try {
+                posts = postService.findByUserAndStatus(user, PostStatus.valueOf(statusName.toUpperCase()));
+                model.addAttribute("selectedStatus", statusName);
+            } catch (IllegalArgumentException e) {
+                posts = contentFacade.getAllUserPosts(user);
+                model.addAttribute("statusError", "Invalid status filter");
+            }
+        } else {
+            // usage L3 Facade 2
+            posts = contentFacade.getAllUserPosts(user);
+        }
+
+        // usage L2 Bridge 1
+        PostRenderer renderer = new PostRenderer(new SanitizedHtmlRenderer());
+        posts.forEach(post -> {
+            String preview = renderer.renderExcerpt(post.getContent(), 100);
+            post.setContent(preview);
+        });
+
+        model.addAttribute("posts", posts);
+        model.addAttribute("statuses", PostStatus.getStatuses());
+
+        log.info("list posts");
+        return "user/posts";
     }
 }

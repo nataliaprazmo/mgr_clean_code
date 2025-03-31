@@ -10,6 +10,7 @@ import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.post.Post;
 import tomasz.test.services.*;
+import tomasz.test.state.DraftPostState;
 
 import java.util.Set;
 
@@ -53,11 +54,18 @@ public class EditPostCommand extends PostCommand implements CommandInvoker.Resul
         String formattedTitle = emojiFormatter.format(updatedPostData.getTitle());
         String formattedContent = emojiFormatter.format(updatedPostData.getContent());
 
+        // usage L5 state
         updatedPost = originalPost.toBuilder()
                 .title(formattedTitle)
                 .content(formattedContent)
                 .category(updatedPostData.getCategory())
+                .status(originalPost.getStatus())
                 .build();
+
+        if (updatedPost.getState() instanceof DraftPostState &&
+                !updatedPost.getTitle().startsWith("(Draft)")) {
+            updatedPost.setTitle("(Draft) " + updatedPost.getTitle());
+        }
 
         postService.save(updatedPost);
         //    usage L3 flyweight

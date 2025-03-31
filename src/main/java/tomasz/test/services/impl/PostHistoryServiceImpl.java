@@ -41,6 +41,7 @@ public class PostHistoryServiceImpl implements PostHistoryService {
                 post.getContent(),
                 post.getCategory(),
                 tagNames,
+                post.getStatus(),
                 username);
 
         // Dodaj do historii
@@ -62,6 +63,7 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         post.setTitle(memento.getTitle());
         post.setContent(memento.getContent());
         post.setCategory(memento.getCategory());
+        post.setStatus(memento.getStatus());
 
         // Zapisz zmiany
         postService.save(post);

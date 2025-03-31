@@ -161,10 +161,12 @@
             </div>
         </div>
 
-        <button type="submit" class="btn btn-success">Save</button>
+        <button type="button" onClick="saveAndPublish()" class="btn btn-success">
+            Save and publish
+        </button>
         <!--        needed for L1 prototype -->
-        <button type="button" th:if="${post.id == null}"
-                onclick="submitAsDraft()" class="btn btn-secondary">Save as Draft
+        <button type="submit" th:if="${post.id == null}" class="btn btn-secondary">
+            Save as Draft
         </button>
         <a th:href="@{/posts}" class="btn btn-secondary">Cancel</a>
     </form>
@@ -172,8 +174,14 @@
 <div th:replace="~{layout :: scripts}"></div>
 <!--needed for L1 prototype-->
 <script>
-    function submitAsDraft() {
-        document.getElementById('postForm').action = "/posts/create-draft";
+    function saveAndPublish() {
+        const publishInput = document.createElement('input');
+        publishInput.type = 'hidden';
+        publishInput.name = 'publish';
+        publishInput.value = 'true';
+
+        // Add the hidden input to the form
+        document.getElementById('postForm').appendChild(publishInput);
         document.getElementById('postForm').submit();
     }
 

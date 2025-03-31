@@ -1,6 +1,8 @@
 package tomasz.test.services;
 
 import tomasz.test.models.post.Post;
+import tomasz.test.models.post.PostStatus;
+import tomasz.test.models.user.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +18,10 @@ public interface PostService {
     void deleteById(Long id);
 
     List<Post> findByCategory(Long categoryId);
+
+    List<Post> findByUserAndStatus(User user, PostStatus status);
+
+    List<Post> findAllByAuthor(User author);
 
     List<Post> findRecentPosts(int limit);
 

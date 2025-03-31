@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+<main class="container mt-4">
+    <h2>My Posts</h2>
+
+    <!-- Status Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <form th:action="@{/posts/user/posts}" method="get" class="form-inline">
+                <div class="input-group">
+                    <select name="statusName" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option th:each="status : ${statuses}"
+                                th:value="${status}"
+                                th:text="${status}"
+                                th:selected="${status == selectedStatus}">
+                        </option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div sec:authorize="isAuthenticated()">
+        <a class="btn btn-primary mb-3" th:href="@{/posts/create}">Create New Post</a>
+    </div>
+
+    <table th:replace="~{posts/post-list :: post-table(true)}"></table>
+</main>
+<div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>
