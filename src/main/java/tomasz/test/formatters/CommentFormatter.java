@@ -33,8 +33,8 @@ public class CommentFormatter extends ContentFormatter {
 
   @Override
   protected String postProcess(String content) {
-    // Dodaj sygnaturę czasową na końcu
-    return content + "\n<em>Sformatowano dla lepszej czytelności</em>";
+    // Nie dodajemy żadnej sygnatury, zwracamy sam sformatowany tekst
+    return content;
   }
 }
 // Koniec, L5 Template 2
