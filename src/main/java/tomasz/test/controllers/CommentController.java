@@ -27,6 +27,7 @@ import tomasz.test.services.UserService;
 import tomasz.test.visitor.DisplayVisitor;
 import tomasz.test.visitor.EditVisitor;
 import tomasz.test.visitor.StatisticsVisitor;
+import tomasz.test.services.CommentFormatterService;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public class CommentController {
     // usage L3 Facade 3
     private final ContentManagementFacade contentFacade;
     private final NotificationService notificationService;
+    private final CommentFormatterService commentFormatter; // Changed from CommentFormatter
 
     @ModelAttribute("post")
     public Post getPost(@PathVariable Long postId) {
@@ -93,6 +95,11 @@ public class CommentController {
         if (bindingResult.hasErrors()) {
             return "posts/post-detail";
         }
+
+        // usage L5 Template 1
+        // Formatowanie treści komentarza przed zapisaniem
+        String formattedContent = commentFormatter.formatContent(comment.getContent());
+        comment.setContent(formattedContent);
 
         try {
             User currentUser = userService.findByUsername(authentication.getName())

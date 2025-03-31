@@ -12,6 +12,7 @@ import tomasz.test.models.enums.NotificationEvent;
 import tomasz.test.models.user.User;
 import tomasz.test.services.NotificationService;
 import tomasz.test.services.UserService;
+import tomasz.test.services.CommentFormatterService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.List;
 public class NotificationController {
     private final NotificationService notificationService;
     private final UserService userService;
+    private final CommentFormatterService commentFormatter; // Changed from CommentFormatter
 
     @ModelAttribute
     public void addNotificationsCount(Authentication authentication, Model model) {
@@ -60,11 +62,15 @@ public class NotificationController {
 
         notificationService.updateRead(notification);
 
+        // usage L5 Template 3
+        // Użycie formatera do formatowania treści powiadomienia zwrotnego
+        String baseMessage = "Powiadomienie zostało oznaczone jako przeczytane";
+        String formattedMessage = commentFormatter.formatContent(baseMessage);
+
         // usage L5 Strategy 2
-        // Powiadomienie potwierdzające przeczytanie
         Notification confirmNotification = Notification.builder()
                 .recipient(user)
-                .message("Powiadomienie zostało oznaczone jako przeczytane")
+                .message(formattedMessage) // Użyj sformatowanej wiadomości
                 .type(NotificationEvent.COMMENT_ADDED)
                 .createdAt(LocalDateTime.now())
                 .read(true)

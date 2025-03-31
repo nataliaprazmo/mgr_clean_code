@@ -11,6 +11,7 @@ import tomasz.test.models.tags.Tag;
 import tomasz.test.models.tags.TagComponent;
 import tomasz.test.services.PostService;
 import tomasz.test.services.TagService;
+import tomasz.test.services.TagFormatterService;
 
 import java.util.HashMap;
 import java.util.List;
@@ -24,6 +25,7 @@ public class TagController {
 
     private final PostService postService;
     private final TagService tagService;
+    private final TagFormatterService tagFormatter; // Changed from TagFormatter
 
     @GetMapping
     public String listAllTags(Model model) {
@@ -60,10 +62,14 @@ public class TagController {
     @PostMapping("/create")
     @PreAuthorize("hasRole('ADMIN')")
     public String createTag(@RequestParam String name, @RequestParam(required = false) String description) {
+        // usage L5 Template 2
+        // Formatowanie nazwy tagu przed zapisaniem
+        String formattedName = tagFormatter.formatContent(name);
+
         if (description != null && !description.isEmpty()) {
-            tagService.createTagGroup(name, description);
+            tagService.createTagGroup(formattedName, description);
         } else {
-            tagService.createTag(name);
+            tagService.createTag(formattedName);
         }
         return "redirect:/tags";
     }
@@ -110,7 +116,7 @@ public class TagController {
         return ResponseEntity.ok(tags);
     }
 
-    //    usage L3 flyweight
+    // usage L3 flyweight
     @PostMapping("/post/{postId}/update")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public String updatePostTags(
@@ -129,7 +135,7 @@ public class TagController {
         return "redirect:/posts/" + postId;
     }
 
-    //    usage L3 flyweight
+    // usage L3 flyweight
     @PostMapping("/batch")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseBody
@@ -138,7 +144,7 @@ public class TagController {
         return ResponseEntity.ok(tags);
     }
 
-    //    usage L3 flyweight
+    // usage L3 flyweight
     @GetMapping("/pool-stats")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseBody

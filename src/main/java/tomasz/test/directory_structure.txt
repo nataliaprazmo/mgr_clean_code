@@ -186,6 +186,10 @@ src/main/java/tomasz/test/
     ├── DraftPostState.java
     ├── PostState.java
     └── PublishedPostState.java
+├── strategies
+    ├── EmailNotificationStrategy.java
+    ├── InAppNotificationStrategy.java
+    └── NotificationStrategy.java
 ├── utils
     ├── IterableCollection.java
     └── Prototype.java
