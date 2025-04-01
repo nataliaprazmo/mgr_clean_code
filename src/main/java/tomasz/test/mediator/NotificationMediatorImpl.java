@@ -23,8 +23,7 @@ public class NotificationMediatorImpl implements NotificationMediator {
                 post.getAuthor(),
                 NotificationEvent.COMMENT_ADDED,
                 String.format("%s commented on your post: %s", commenter.getUsername(), post.getTitle()),
-                post.getId()
-        );
+                post.getId());
     }
 
     @Override
@@ -38,8 +37,7 @@ public class NotificationMediatorImpl implements NotificationMediator {
                         liker.getUsername(),
                         like.isLike() ? "liked" : "disliked",
                         post.getTitle()),
-                post.getId()
-        );
+                post.getId());
     }
 
     @Override
@@ -50,8 +48,7 @@ public class NotificationMediatorImpl implements NotificationMediator {
                 parentComment.getAuthor(),
                 NotificationEvent.COMMENT_REPLIED,
                 String.format("%s replied to your comment: %s", replier.getUsername(), parentComment.getContent()),
-                post.getId()
-        );
+                post.getId());
     }
 
     private void validateNotification(User recipient, User actor) {
@@ -72,7 +69,6 @@ public class NotificationMediatorImpl implements NotificationMediator {
     }
 
     private void createAndSendNotification(User recipient, NotificationEvent type, String message, Long referenceId) {
-
         Notification notification = Notification.builder()
                 .recipient(recipient)
                 .type(type)
@@ -82,5 +78,22 @@ public class NotificationMediatorImpl implements NotificationMediator {
                 .build();
 
         notificationService.save(notification);
+
+        // usage L5 Strategy 1
+        // Wybierz strategię bazując na typie powiadomienia
+        String strategyType = determineStrategy(type);
+        notificationService.sendNotification(recipient, notification, strategyType);
+    }
+
+    private String determineStrategy(NotificationEvent type) {
+        switch (type) {
+            case COMMENT_ADDED:
+            case COMMENT_REPLIED:
+                return "EMAIL"; // Powiadomienia o komentarzach są ważne - używamy email
+            case POST_LIKED:
+                return "IN_APP"; // Powiadomienia o polubieniach wyświetlamy w aplikacji
+            default:
+                return "IN_APP";
+        }
     }
 }

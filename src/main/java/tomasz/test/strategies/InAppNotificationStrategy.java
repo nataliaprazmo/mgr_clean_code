@@ -1,0 +1,26 @@
+package tomasz.test.strategies;
+
+import org.springframework.stereotype.Component;
+import tomasz.test.models.Notification;
+import tomasz.test.models.user.User;
+
+//start L5 Strategy 3
+/**
+ * Implementacja strategii wyświetlającej powiadomienia w aplikacji
+ */
+@Component
+public class InAppNotificationStrategy implements NotificationStrategy {
+
+  @Override
+  public void sendNotification(User recipient, Notification notification) {
+    // Implementacja wyświetlania w aplikacji
+    System.out.println("Wyświetlanie powiadomienia w aplikacji dla użytkownika: " + recipient.getUsername());
+    System.out.println("Treść: " + notification.getMessage());
+  }
+
+  @Override
+  public String getStrategyName() {
+    return "IN_APP";
+  }
+}
+// Koniec, L5 Strategy 3

@@ -33,9 +33,11 @@ public class Notification {
     @NotBlank(message = "Message cannot be blank.")
     private String message;
 
+    @Builder.Default // Add this annotation to preserve default initialization
     private boolean read = false;
 
-    private LocalDateTime createdAt;
+    @Builder.Default // Add this for any other fields with initializers
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @PrePersist
     public void prePersist() {
@@ -45,7 +47,8 @@ public class Notification {
     private Long referenceId; // ID of the post/comment this notification refers to
 
     @Builder
-    public Notification(Long id, User recipient, NotificationEvent type, String message, boolean read, LocalDateTime createdAt, Long referenceId) {
+    public Notification(Long id, User recipient, NotificationEvent type, String message, boolean read,
+            LocalDateTime createdAt, Long referenceId) {
         this.id = id;
         this.recipient = recipient;
         this.type = type;
