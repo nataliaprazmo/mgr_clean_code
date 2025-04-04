@@ -5,12 +5,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.exceptions.TagException;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.tags.Tag;
-import tomasz.test.models.tags.TagComponent;
-import tomasz.test.models.tags.TagFlyweightFactory;
-import tomasz.test.models.tags.TagGroup;
-import tomasz.test.repositories.TagRepository;
-import tomasz.test.repositories.postRepository.CustomPostRepository;
+import tomasz.test.models.tag.Tag;
+import tomasz.test.models.tag.TagComponent;
+import tomasz.test.factory.TagFlyweightFactory;
+import tomasz.test.models.tag.TagGroup;
+import tomasz.test.repositories.post.CustomPostRepository;
+import tomasz.test.repositories.tag.TagRepository;
 import tomasz.test.services.TagService;
 
 import java.util.*;

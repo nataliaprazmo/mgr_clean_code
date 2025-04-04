@@ -1,6 +1,6 @@
 package tomasz.test.services;
 
-import tomasz.test.models.categoriesGroup.CategoryComponent;
+import tomasz.test.models.category.CategoryComponent;
 
 import java.util.List;
 import java.util.Optional;

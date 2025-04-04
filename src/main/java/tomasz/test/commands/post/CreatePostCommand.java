@@ -9,7 +9,7 @@ import tomasz.test.decorators.EmojiDecorator;
 import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.post.PostStatus;
+import tomasz.test.models.enums.PostStatus;
 import tomasz.test.models.user.User;
 import tomasz.test.renderers.ContentRenderer;
 import tomasz.test.renderers.PostRenderer;

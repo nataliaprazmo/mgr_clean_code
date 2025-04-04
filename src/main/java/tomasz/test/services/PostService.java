@@ -1,7 +1,7 @@
 package tomasz.test.services;
 
 import tomasz.test.models.post.Post;
-import tomasz.test.models.post.PostStatus;
+import tomasz.test.models.enums.PostStatus;
 import tomasz.test.models.user.User;
 
 import java.util.List;

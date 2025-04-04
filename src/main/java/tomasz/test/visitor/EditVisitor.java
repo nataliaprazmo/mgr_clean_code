@@ -1,10 +1,10 @@
 package tomasz.test.visitor;
 
 import lombok.RequiredArgsConstructor;
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentComponent;
-import tomasz.test.models.comments.CommentEditDTO;
-import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentComponent;
+import tomasz.test.models.comment.CommentEditDTO;
+import tomasz.test.models.comment.CommentReply;
 
 import java.time.LocalDateTime;
 

@@ -1,7 +1,7 @@
 package tomasz.test.visitor;
 
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentReply;
 
 // start L5 visitor
 public interface CommentVisitor {

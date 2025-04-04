@@ -4,7 +4,6 @@ public interface Logger {
 
     void log(LogLevel level, String message);
 
-
     void info(String message);
 
     void info(String format, Object... args);

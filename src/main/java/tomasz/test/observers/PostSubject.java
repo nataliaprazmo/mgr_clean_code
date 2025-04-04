@@ -3,7 +3,7 @@ package tomasz.test.observers;
 import java.util.ArrayList;
 import java.util.List;
 
-import tomasz.test.models.comments.Comment;
+import tomasz.test.models.comment.Comment;
 import tomasz.test.models.post.Post;
 import tomasz.test.services.NotificationService;
 

@@ -1,8 +1,8 @@
 package tomasz.test.visitor;
 
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentComponent;
-import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentComponent;
+import tomasz.test.models.comment.CommentReply;
 
 import java.time.format.DateTimeFormatter;
 

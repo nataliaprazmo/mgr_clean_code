@@ -9,10 +9,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tomasz.test.exceptions.CategoryException;
-import tomasz.test.models.Category;
-import tomasz.test.models.categoriesGroup.CategoryComponent;
-import tomasz.test.models.categoriesGroup.CategoryGroup;
-import tomasz.test.models.factories.CategoryFactory;
+import tomasz.test.models.category.Category;
+import tomasz.test.models.category.CategoryComponent;
+import tomasz.test.models.category.CategoryGroup;
+import tomasz.test.factory.CategoryFactory;
 import tomasz.test.services.CategoryService;
 
 import java.util.List;
@@ -96,19 +96,10 @@ public class CategoryController {
         }
     }
 
-    //    usage L1 prototype
+    // usage L1 prototype
     @GetMapping("/duplicate/{id}")
     public String duplicateCategory(@PathVariable Long id, Model model) {
-//        try {
-//            Category originalCategory = categoryService.findById(id)
-//                    .orElseThrow(CategoryException::notFound);
-//
-//            Category duplicatedCategory = originalCategory.clone();
-//            duplicatedCategory.setName("Copy of " + duplicatedCategory.getName());
-//
-//            categoryService.save(duplicatedCategory);
-
-//        usage L2 composite duplicate for category group
+        // usage L2 composite duplicate for category group
         try {
             CategoryComponent originalComponent = categoryService.findById(id)
                     .orElseThrow(CategoryException::notFound);
@@ -216,7 +207,7 @@ public class CategoryController {
         }
     }
 
-    //    usage L2 composite - delete category group
+    // usage L2 composite - delete category group
     @GetMapping("/group/delete/{id}")
     public String deleteCategoryGroup(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {

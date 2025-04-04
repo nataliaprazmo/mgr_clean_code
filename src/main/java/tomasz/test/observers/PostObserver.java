@@ -1,7 +1,7 @@
 package tomasz.test.observers;
 
 import tomasz.test.models.Notification;
-import tomasz.test.models.comments.Comment;
+import tomasz.test.models.comment.Comment;
 import tomasz.test.models.enums.NotificationEvent;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;

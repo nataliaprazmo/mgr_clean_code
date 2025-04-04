@@ -1,8 +1,8 @@
 package tomasz.test.mediator;
 
 import tomasz.test.models.Like;
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentReply;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
 

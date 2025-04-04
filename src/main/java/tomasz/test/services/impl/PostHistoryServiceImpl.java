@@ -4,10 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.memento.PostMemento;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.tags.Tag;
+import tomasz.test.models.tag.Tag;
 import tomasz.test.services.PostHistoryService;
 import tomasz.test.services.PostService;
-import tomasz.test.services.TagService;
 import tomasz.test.services.TagUpdateService;
 
 import java.util.*;
@@ -18,7 +17,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PostHistoryServiceImpl implements PostHistoryService {
     private final PostService postService;
-    private final TagService tagService;
     private final TagUpdateService tagUpdateService;
 
     // Mapa przechowująca historię wersji postów (w praktyce powinno być zapisywane

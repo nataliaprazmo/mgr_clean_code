@@ -2,10 +2,10 @@ package tomasz.test.facade;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentComponent;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.tags.Tag;
+import tomasz.test.models.tag.Tag;
 import tomasz.test.models.user.User;
 import tomasz.test.services.CategoryService;
 import tomasz.test.services.CommentService;

@@ -4,15 +4,14 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import tomasz.test.adapters.LoggerAdapter;
+import tomasz.test.factory.AdminUserFactory;
+import tomasz.test.factory.CategoryFactory;
+import tomasz.test.factory.UserFactory;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
-import tomasz.test.models.Category;
-import tomasz.test.models.factories.AdminUserFactory;
-import tomasz.test.models.factories.CategoryFactory;
-import tomasz.test.models.factories.UserFactory;
+import tomasz.test.models.category.Category;
 import tomasz.test.models.user.User;
 import tomasz.test.services.CategoryService;
-import tomasz.test.services.TagService;
 import tomasz.test.services.UserService;
 
 @Component
@@ -23,14 +22,11 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     // usage L2 adapter
     Logger log = new LoggerAdapter(DatabaseLogger.getInstance());
-    //  needed for L2 composite
-    private final TagService tagService;
 
-    public DataInitializer(CategoryService categoryService, UserService userService, PasswordEncoder passwordEncoder, TagService tagService) {
+    public DataInitializer(CategoryService categoryService, UserService userService, PasswordEncoder passwordEncoder) {
         this.categoryService = categoryService;
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
-        this.tagService = tagService;
     }
 
     @Override

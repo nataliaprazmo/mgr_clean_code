@@ -26,17 +26,17 @@
                 <td th:text="${category.name}">Category Name</td>
                 <td th:text="${#lists.size(category.posts)}">0</td>
                 <td>
-                    <div th:if="${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}">
+                    <div th:if="${category instanceof T(tomasz.test.models.category.CategoryGroup)}">
                         <ul>
                             <li th:each="child : ${category.children}" th:text="${child.name}">Subcategory</li>
                         </ul>
                     </div>
-                    <span th:unless="${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}">-</span>
+                    <span th:unless="${category instanceof T(tomasz.test.models.category.CategoryGroup)}">-</span>
                 </td>
                 <td>
                     <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-warning">Edit</a>
                     <!-- Edit Group Button (for Groups) -->
-                    <a th:if="${category instanceof T(tomasz.test.models.categoriesGroup.CategoryGroup)}"
+                    <a th:if="${category instanceof T(tomasz.test.models.category.CategoryGroup)}"
                        th:href="@{/categories/group/edit/{id}(id=${category.id})}"
                        class="btn btn-sm btn-info me-2">Edit Group</a>
                     <a th:href="@{/categories/duplicate/{id}(id=${category.id})}" class="btn btn-sm btn-secondary">Duplicate</a>

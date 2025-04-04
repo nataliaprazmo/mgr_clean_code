@@ -9,8 +9,8 @@ import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.post.PostStatus;
-import tomasz.test.models.tags.Tag;
+import tomasz.test.models.enums.PostStatus;
+import tomasz.test.models.tag.Tag;
 import tomasz.test.services.*;
 import tomasz.test.state.DraftPostState;
 

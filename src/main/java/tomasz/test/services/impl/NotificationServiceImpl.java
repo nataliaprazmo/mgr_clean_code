@@ -1,12 +1,11 @@
 package tomasz.test.services.impl;
 
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tomasz.test.models.Notification;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.NotificationRepository;
+import tomasz.test.repositories.notification.NotificationRepository;
 import tomasz.test.services.NotificationService;
 import tomasz.test.strategies.EmailNotificationStrategy;
 import tomasz.test.strategies.InAppNotificationStrategy;
@@ -30,8 +29,8 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Autowired
     public NotificationServiceImpl(NotificationRepository notificationRepository,
-            EmailNotificationStrategy emailStrategy,
-            InAppNotificationStrategy inAppStrategy) {
+                                   EmailNotificationStrategy emailStrategy,
+                                   InAppNotificationStrategy inAppStrategy) {
         this.notificationRepository = notificationRepository;
 
         // Rejestracja dostępnych strategii

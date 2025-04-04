@@ -3,8 +3,8 @@ package tomasz.test.mediator;
 import lombok.RequiredArgsConstructor;
 import tomasz.test.models.Like;
 import tomasz.test.models.Notification;
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentReply;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentReply;
 import tomasz.test.models.enums.NotificationEvent;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
@@ -58,10 +58,6 @@ public class NotificationMediatorImpl implements NotificationMediator {
         if (isSelfAction(recipient, actor)) {
             throw new IllegalStateException("Self-notifications are not allowed");
         }
-    }
-
-    private String truncate(String text, int length) {
-        return text.length() > length ? text.substring(0, length) + "..." : text;
     }
 
     private boolean isSelfAction(User recipient, User actor) {
