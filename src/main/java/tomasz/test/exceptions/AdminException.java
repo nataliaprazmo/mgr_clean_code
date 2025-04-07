@@ -18,4 +18,8 @@ public class AdminException extends CustomException {
     public static AdminException invalidOperation() {
         return new AdminException("Invalid administrative operation", HttpStatus.BAD_REQUEST);
     }
+
+    public static AdminException cannotCreateAdmin() {
+        return new AdminException("Failed to create admin user", HttpStatus.FORBIDDEN);
+    }
 }

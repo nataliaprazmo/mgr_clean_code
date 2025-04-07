@@ -12,30 +12,53 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class EditVisitor implements CommentVisitor {
     private final CommentEditDTO editDTO;
+    private static final String EDIT_MARKER_REPLY = " ✏ (edited reply)";
+    private static final String EDIT_MARKER_COMMENT = " ✏ (edited comment)";
 
     @Override
     public void visit(Comment comment) {
-        editCommentContent(comment);
+        editCommentContent(comment, EDIT_MARKER_COMMENT);
     }
 
     @Override
     public void visit(CommentReply reply) {
-        editCommentContent(reply);
+        editCommentContent(reply, EDIT_MARKER_REPLY);
     }
 
-    private void editCommentContent(CommentComponent commentBase) {
+    // wydzielenie różnych funkcjonalności do funkcji
+    private void editCommentContent(CommentComponent commentBase, String editMarker) {
+        validateEditContent();
+        String cleanedContent = removeExistingEditMarker(editDTO.getContent());
+        updateCommentWithEditedContent(commentBase, cleanedContent, editMarker);
+    }
+
+    // T9 jedna rola funkcji
+    private void validateEditContent() {
+        if (editDTO == null) {
+            throw new IllegalStateException("Edit data cannot be null");
+        }
+
         if (editDTO.getContent() == null || editDTO.getContent().isBlank()) {
             return;
         }
+    }
 
-        String content = editDTO.getContent();
-        String editMarker = commentBase instanceof CommentReply ?
-                " ✏ (edited reply)" : " ✏ (edited comment)";
+    // T9 jedna rola funkcji
+    private String removeExistingEditMarker(String content) {
+        String result = content;
+        result = result.replace(EDIT_MARKER_REPLY, "");
+        result = result.replace(EDIT_MARKER_COMMENT, "");
+        return result;
+    }
 
-        content = content.replace(editMarker, "");
+    // T9 jedna rola funkcji
+    private void updateCommentWithEditedContent(CommentComponent comment, String content, String editMarker) {
+        if (content == null || content.isBlank()) {
+            return;
+        }
 
-        commentBase.setContent(content + editMarker);
-        commentBase.setEditedAt(LocalDateTime.now());
-        commentBase.setEdited(true);
+        comment.setContent(content + editMarker);
+        comment.setEditedAt(LocalDateTime.now());
+        comment.setEdited(true);
     }
 }

@@ -15,7 +15,16 @@ public class AuthorExpression extends BaseExpression {
 
     @Override
     protected boolean matchesPost(Post post) {
-        return post.getAuthor() != null &&
-                post.getAuthor().getUsername().toLowerCase().contains(searchValue.toLowerCase());
+        return hasAuthor(post) && authorNameMatches(post);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean hasAuthor(Post post) {
+        return post.getAuthor() != null;
+    }
+
+    // T9 jedna rola funkcji
+    private boolean authorNameMatches(Post post) {
+        return post.getAuthor().getUsername().toLowerCase().contains(searchValue.toLowerCase());
     }
 }

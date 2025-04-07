@@ -3,32 +3,39 @@ package tomasz.test.formatters;
 import org.springframework.stereotype.Component;
 
 //start L5 Template 3
+
 /**
  * Formatter do formatowania nazw tagów
  */
 @Component
 public class TagFormatter extends ContentFormatter {
 
-  @Override
-  protected String processContent(String content) {
-    // Usuń białe znaki z początku i końca
-    content = content.trim();
+    @Override
+    protected String processContent(String content) {
+        return normalizeTagSpaces(content);
+    }
 
-    // Zamień spacje na myślniki
-    content = content.replaceAll("\\s+", "-");
+    // T9 jedna rola funkcji
+    private String normalizeTagSpaces(String content) {
+        // Usuń białe znaki z początku i końca
+        String trimmedContent = content.trim();
 
-    return content;
-  }
+        // Zamień spacje na myślniki
+        return trimmedContent.replaceAll("\\s+", "-");
+    }
 
-  @Override
-  protected String applyFormatting(String content) {
-    // Zamień wszystko na małe litery
-    content = content.toLowerCase();
+    @Override
+    protected String applyFormatting(String content) {
+        return sanitizeTagContent(content);
+    }
 
-    // Usuń znaki specjalne
-    content = content.replaceAll("[^a-z0-9\\-]", "");
+    // T9 jedna rola funkcji
+    private String sanitizeTagContent(String content) {
+        // Zamień wszystko na małe litery
+        String lowercaseContent = content.toLowerCase();
 
-    return content;
-  }
+        // Usuń znaki specjalne
+        return lowercaseContent.replaceAll("[^a-z0-9\\-]", "");
+    }
 }
 // Koniec, L5 Template 3

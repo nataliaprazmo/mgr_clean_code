@@ -7,6 +7,8 @@ import java.util.Map;
 //Konkretny Dekorator - Konwertuje skróty emoji na rzeczywiste emoji
 //Ten dekorator zamienia skróty emoji na encje HTML emoji
 public class EmojiDecorator extends BasePostContentDecorator {
+    // T9 wyeliminowanie magicznej liczby - rozmiar początkowy mapy emoji
+    private static final int INITIAL_EMOJI_MAP_CAPACITY = 10;
     private final Map<String, String> emojiMap;
 
     public EmojiDecorator(PostContentFormatter formatter) {
@@ -29,7 +31,7 @@ public class EmojiDecorator extends BasePostContentDecorator {
     }
 
     private Map<String, String> initializeEmojiMap() {
-        Map<String, String> map = new HashMap<>();
+        Map<String, String> map = new HashMap<>(INITIAL_EMOJI_MAP_CAPACITY);
         // Popularne skróty emoji i ich reprezentacje HTML
         map.put(":smile:", "😊");
         map.put(":laughing:", "😆");

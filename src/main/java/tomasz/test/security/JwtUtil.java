@@ -17,43 +17,32 @@ import java.util.Map;
 @Component
 @Slf4j
 public class JwtUtil {
+    private final JwtConfig jwtConfig;
 
-    JwtConfig jwtConfig;
-
-    JwtUtil(JwtConfig jwtConfig) {
+    public JwtUtil(JwtConfig jwtConfig) {
         this.jwtConfig = jwtConfig;
     }
 
-    private Key getSigningKey() {
-        byte[] keyBytes = Base64.getDecoder().decode(jwtConfig.getSecret());
-        return new SecretKeySpec(keyBytes, SignatureAlgorithm.HS256.getJcaName());
-    }
-
     public String generateToken(UserDetails userDetails) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("roles", userDetails.getAuthorities());
+        Map<String, Object> claims = createClaimsMap(userDetails);
         return createToken(claims, userDetails.getUsername());
     }
 
-    private String createToken(Map<String, Object> claims, String subject) {
-        return Jwts.builder()
-                .setClaims(claims)
-                .setSubject(subject)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + jwtConfig.getExpiration()))
-                .signWith(getSigningKey())
-                .compact();
+    // T9 jedna rola funkcji
+    private Map<String, Object> createClaimsMap(UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("roles", userDetails.getAuthorities());
+        return claims;
     }
 
+    // T9 jedna rola funkcji
     public boolean validateToken(String token) {
-        try {
-            if (token == null)
-                return false;
+        if (token == null) {
+            return false;
+        }
 
-            Jwts.parserBuilder()
-                    .setSigningKey(getSigningKey())
-                    .build()
-                    .parseClaimsJws(token.trim());
+        try {
+            parseToken(token);
             return true;
         } catch (Exception e) {
             log.error("Invalid JWT token: {}", e.getMessage());
@@ -61,17 +50,71 @@ public class JwtUtil {
         }
     }
 
+    // T9 jedna rola funkcji
+    private void parseToken(String token) {
+        Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token.trim());
+    }
+
+    // T9 jedna rola funkcji
     public String extractUsername(String token) {
         try {
-            return Jwts.parserBuilder()
-                    .setSigningKey(getSigningKey())
-                    .build()
-                    .parseClaimsJws(token.trim())
-                    .getBody()
-                    .getSubject();
+            return extractUsernameFromToken(token);
         } catch (Exception e) {
             log.error("Error extracting username from token", e);
             return null;
         }
+    }
+
+    // T9 jedna rola funkcji
+    private String extractUsernameFromToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token.trim())
+                .getBody()
+                .getSubject();
+    }
+
+    // T9 jedna rola funkcji
+    private String createToken(Map<String, Object> claims, String subject) {
+        Date now = getCurrentDate();
+        Date expiration = calculateExpirationDate(now);
+
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(subject)
+                .setIssuedAt(now)
+                .setExpiration(expiration)
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    // T9 jedna rola funkcji
+    private Date getCurrentDate() {
+        return new Date(System.currentTimeMillis());
+    }
+
+    // T9 jedna rola funkcji
+    private Date calculateExpirationDate(Date issuedAt) {
+        return new Date(issuedAt.getTime() + jwtConfig.getExpiration());
+    }
+
+    // T9 jedna rola funkcji
+    private Key getSigningKey() {
+        byte[] keyBytes = decodeSecret();
+        return createSigningKey(keyBytes);
+    }
+
+    // T9 jedna rola funkcji
+    private byte[] decodeSecret() {
+        return Base64.getDecoder().decode(jwtConfig.getSecret());
+    }
+
+    // T9 jedna rola funkcji
+    private Key createSigningKey(byte[] keyBytes) {
+        return new SecretKeySpec(keyBytes, SignatureAlgorithm.HS256.getJcaName());
     }
 }

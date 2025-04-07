@@ -9,17 +9,24 @@ import java.util.ArrayList;
 //Implementacja wzorca Simple Factory - centralizacja tworzenia obiektów jednego typu
 //Używane w: DataInitializer, CategoryController
 public class CategoryFactory {
+    // Stała dla nazwy domyślnej kategorii zamiast magicznego ciągu
+    private static final String DEFAULT_CATEGORY_NAME = "Uncategorized";
 
+    // wydzielenie różnych funkcjonalności do funkcji
     public static Category createCategory(String name) {
         Category category = new Category();
-        category.setName(name);
-        category.setPosts(new ArrayList<>());
+        initializeCategory(category, name);
         return category;
     }
 
-    // Tworzymy metodę pomocniczą dla kategorii domyślnej
+    // T9 jedna rola funkcji
+    private static void initializeCategory(Category category, String name) {
+        category.setName(name);
+        category.setPosts(new ArrayList<>());
+    }
+
     public static Category createDefaultCategory() {
-        return createCategory("Uncategorized");
+        return createCategory(DEFAULT_CATEGORY_NAME);
     }
 }
 // Koniec, L1 Factory 4

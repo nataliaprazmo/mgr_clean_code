@@ -12,29 +12,57 @@ import java.util.List;
 public abstract class BaseExpression implements Expression {
     protected final String searchValue;
 
+    // T9 skrócenie metody
+    // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public List<Post> interpret(Context context) {
-        // Check if we're filtering a single post
-        if (context.getCurrentPost() != null) {
-            Post post = context.getCurrentPost();
-            boolean matches = matchesPost(post);
-            return matches ? List.of(post) : List.of();
+        if (isEvaluatingSinglePost(context)) {
+            return interpretSinglePost(context);
         }
 
-        // Try to retrieve from cache
         String cacheKey = getCacheKey();
         if (context.hasCache(cacheKey)) {
-            return context.getFromCache(cacheKey);
+            return retrieveFromCache(context, cacheKey);
         }
 
-        // Filter all posts
+        return filterAndCachePosts(context, cacheKey);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean isEvaluatingSinglePost(Context context) {
+        return context.getCurrentPost() != null;
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> interpretSinglePost(Context context) {
+        Post post = context.getCurrentPost();
+        return matchesPost(post) ? List.of(post) : List.of();
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> retrieveFromCache(Context context, String cacheKey) {
+        return context.getFromCache(cacheKey);
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> filterAndCachePosts(Context context, String cacheKey) {
         List<Post> allPosts = context.getPostRepository().findAll();
-        List<Post> result = allPosts.stream()
+        List<Post> result = filterMatchingPosts(allPosts);
+
+        cacheResults(context, cacheKey, result);
+        return result;
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> filterMatchingPosts(List<Post> posts) {
+        return posts.stream()
                 .filter(this::matchesPost)
                 .toList();
+    }
 
+    // T9 jedna rola funkcji
+    private void cacheResults(Context context, String cacheKey, List<Post> result) {
         context.addToCache(cacheKey, result);
-        return result;
     }
 
     protected abstract String getCacheKey();

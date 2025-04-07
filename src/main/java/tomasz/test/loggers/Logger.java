@@ -20,6 +20,5 @@ public interface Logger {
 
     void exception(String message);
 
-
     void close();
 }

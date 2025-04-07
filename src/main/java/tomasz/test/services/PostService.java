@@ -13,6 +13,8 @@ public interface PostService {
 
     Optional<Post> findById(Long id);
 
+    boolean existsById(Long id);
+
     Post save(Post post);
 
     void deleteById(Long id);

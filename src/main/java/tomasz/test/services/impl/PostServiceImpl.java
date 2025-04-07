@@ -37,6 +37,9 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    public boolean existsById(Long id) { return postRepository.existsById(id); };
+
+    @Override
     public Post save(Post post) {
         return postRepository.save(post);
     }
