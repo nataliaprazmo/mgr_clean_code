@@ -1,5 +1,6 @@
 package tomasz.test.loggers;
 
+import org.springframework.stereotype.Component;
 import tomasz.test.databases.LogsDatabaseConnection;
 import tomasz.test.models.logEntry.LogEntry;
 import tomasz.test.observers.LogObserver;
@@ -10,6 +11,7 @@ import java.util.Date;
 import java.util.Set;
 
 //start L1 Singleton
+@Component
 public class DatabaseLogger implements LogObserver {
     private static volatile DatabaseLogger instance;
     private final LogsDatabaseConnection dbConnection;
