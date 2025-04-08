@@ -9,6 +9,7 @@ import tomasz.test.loggers.Logger;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.concurrent.atomic.AtomicReference;
 
 // start L4 command invoker
 @Component
@@ -18,13 +19,12 @@ public class CommandInvoker {
     private final Logger logger = new LoggerAdapter(DatabaseLogger.getInstance());
     private final int maxHistorySize = 100;
 
-    public <T> T execute(Command command) throws CustomException {
+    public <T> int execute(Command command, AtomicReference<T> resultHolder) {
         try {
             command.execute();
             commandHistory.push(command);
-            undoneCommands.clear(); // Clear redo stack when new command is executed
+            undoneCommands.clear();
 
-            // Maintain history size
             if (commandHistory.size() > maxHistorySize) {
                 commandHistory.removeLast();
             }
@@ -32,47 +32,57 @@ public class CommandInvoker {
             logger.log(LogLevel.INFO, "Executed command: " + command.getClass().getSimpleName());
 
             if (command instanceof ResultProvider) {
-                return ((ResultProvider<T>) command).getResult();
+                T result = ((ResultProvider<T>) command).getResult();
+                if (resultHolder != null) {
+                    resultHolder.set(result);
+                }
             }
-            return null;
+
+            return 0; // sukces
+
         } catch (CustomException e) {
             logger.log(LogLevel.ERROR, "Command failed: " + command.getClass().getSimpleName()
                     + " - " + e.getMessage());
-            throw e;
+            return -1; // błąd
         }
     }
 
-    public void undo() throws CustomException {
+    public int undo() {
         if (!commandHistory.isEmpty()) {
             Command command = commandHistory.pop();
             try {
                 command.undo();
                 undoneCommands.push(command);
                 logger.log(LogLevel.INFO, "Undone command: " + command.getClass().getSimpleName());
+                return 0; // sukces
             } catch (CustomException e) {
-                commandHistory.push(command); // Put it back if undo fails
+                commandHistory.push(command);
                 logger.log(LogLevel.ERROR, "Undo failed: " + command.getClass().getSimpleName()
                         + " - " + e.getMessage());
-                throw e;
+                return -1; // błąd
             }
         }
+        return -1; // brak komendy do cofnięcia
     }
 
-    public void redo() throws CustomException {
+    public int redo() {
         if (!undoneCommands.isEmpty()) {
             Command command = undoneCommands.pop();
             try {
                 command.execute();
                 commandHistory.push(command);
                 logger.log(LogLevel.INFO, "Redone command: " + command.getClass().getSimpleName());
+                return 0; // sukces
             } catch (CustomException e) {
-                undoneCommands.push(command); // Put it back if redo fails
+                undoneCommands.push(command);
                 logger.log(LogLevel.ERROR, "Redo failed: " + command.getClass().getSimpleName()
                         + " - " + e.getMessage());
-                throw e;
+                return -1; // błąd
             }
         }
+        return -1; // brak komendy do powtórzenia
     }
+
 
     public void clearHistory() {
         commandHistory.clear();
