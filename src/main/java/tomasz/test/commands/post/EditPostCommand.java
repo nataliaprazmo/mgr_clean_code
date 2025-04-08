@@ -40,15 +40,28 @@ public class EditPostCommand extends PostCommand implements CommandInvoker.Resul
         this.tagNames = tagNames;
     }
 
+    // T9 skrócenie metody
+    // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public void execute() throws CustomException {
+        fetchOriginalPost();
+        createUpdatedPost();
+        saveUpdatedPost();
+        updatePostTags();
+    }
+
+    // T9 jedna rola funkcji
+    private void fetchOriginalPost() throws CustomException {
         originalPost = postService.findById(postId)
                 .orElseThrow(PostException::notFound);
 
         if (!canEditPost(originalPost)) {
             throw PostException.unauthorized();
         }
+    }
 
+    // T9 jedna rola funkcji
+    private void createUpdatedPost() {
         // usage L2 Decorator 3
         PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
         String formattedTitle = emojiFormatter.format(updatedPostData.getTitle());
@@ -62,12 +75,24 @@ public class EditPostCommand extends PostCommand implements CommandInvoker.Resul
                 .status(originalPost.getStatus())
                 .build();
 
+        formatDraftTitle();
+    }
+
+    // T9 jedna rola funkcji
+    private void formatDraftTitle() {
         if (updatedPost.getState() instanceof DraftPostState &&
                 !updatedPost.getTitle().startsWith("(Draft)")) {
             updatedPost.setTitle("(Draft) " + updatedPost.getTitle());
         }
+    }
 
+    // T9 jedna rola funkcji
+    private void saveUpdatedPost() {
         postService.save(updatedPost);
+    }
+
+    // T9 jedna rola funkcji
+    private void updatePostTags() {
         //    usage L3 flyweight
         tagUpdateService.handleTagsUpdate(postId, tagNames);
     }

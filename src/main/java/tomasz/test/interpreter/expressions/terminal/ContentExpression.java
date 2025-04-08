@@ -15,6 +15,11 @@ public class ContentExpression extends BaseExpression {
 
     @Override
     protected boolean matchesPost(Post post) {
+        return contentContainsKeyword(post);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean contentContainsKeyword(Post post) {
         return post.getContent().toLowerCase().contains(searchValue.toLowerCase());
     }
 }

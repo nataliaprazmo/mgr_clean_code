@@ -4,7 +4,6 @@ public interface Logger {
 
     void log(LogLevel level, String message);
 
-
     void info(String message);
 
     void info(String format, Object... args);
@@ -20,7 +19,6 @@ public interface Logger {
     void debug(String message);
 
     void exception(String message);
-
 
     void close();
 }

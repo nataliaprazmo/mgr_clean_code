@@ -7,10 +7,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.post.PostStatus;
-import tomasz.test.models.tags.Tag;
+import tomasz.test.models.enums.PostStatus;
+import tomasz.test.models.tag.Tag;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.postRepository.PostRepository;
+import tomasz.test.repositories.post.PostRepository;
 import tomasz.test.services.PostService;
 import tomasz.test.services.TagService;
 
@@ -37,6 +37,9 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    public boolean existsById(Long id) { return postRepository.existsById(id); };
+
+    @Override
     public Post save(Post post) {
         return postRepository.save(post);
     }
@@ -52,10 +55,14 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public List<Post> findByUserAndStatus(User user, PostStatus status){ return postRepository.findByAuthorAndStatus(user, status); }
+    public List<Post> findByUserAndStatus(User user, PostStatus status) {
+        return postRepository.findByAuthorAndStatus(user, status);
+    }
 
     @Override
-    public List<Post> findAllByAuthor(User author) { return postRepository.findAllByAuthor(author); }
+    public List<Post> findAllByAuthor(User author) {
+        return postRepository.findAllByAuthor(author);
+    }
 
     @Override
     public List<Post> findRecentPosts(int limit) {

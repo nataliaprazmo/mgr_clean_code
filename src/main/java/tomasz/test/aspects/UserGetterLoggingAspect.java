@@ -16,7 +16,6 @@ public class UserGetterLoggingAspect {
 
     private final DatabaseLogger logger;
 
-    @Autowired
     public UserGetterLoggingAspect() {
         this.logger = DatabaseLogger.getInstance();
     }

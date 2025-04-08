@@ -1,7 +1,7 @@
 package tomasz.test.services;
 
-import tomasz.test.models.comments.Comment;
-import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.models.comment.Comment;
+import tomasz.test.models.comment.CommentComponent;
 import tomasz.test.visitor.CommentVisitor;
 
 import java.util.List;

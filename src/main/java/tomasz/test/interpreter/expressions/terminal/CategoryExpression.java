@@ -15,7 +15,16 @@ public class CategoryExpression extends BaseExpression {
 
     @Override
     protected boolean matchesPost(Post post) {
-        return post.getCategory() != null &&
-                post.getCategory().getName().toLowerCase().contains(searchValue.toLowerCase());
+        return hasCategory(post) && categoryNameMatches(post);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean hasCategory(Post post) {
+        return post.getCategory() != null;
+    }
+
+    // T9 jedna rola funkcji
+    private boolean categoryNameMatches(Post post) {
+        return post.getCategory().getName().toLowerCase().contains(searchValue.toLowerCase());
     }
 }

@@ -4,14 +4,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tomasz.test.adapters.SpringJwtConfigAdapter;
 import tomasz.test.config.interfaces.JwtConfig;
-import tomasz.test.repositories.postRepository.CustomPostRepository;
-import tomasz.test.repositories.postRepository.PostCacheProxy;
-import tomasz.test.repositories.postRepository.PostRepository;
-import tomasz.test.repositories.postRepository.PostRepositoryImple;
-import tomasz.test.repositories.userRepository.CustomUserRepository;
-import tomasz.test.repositories.userRepository.UserCacheProxy;
-import tomasz.test.repositories.userRepository.UserRepository;
-import tomasz.test.repositories.userRepository.UserRepositoryImple;
+import tomasz.test.repositories.post.CustomPostRepository;
+import tomasz.test.repositories.post.PostCacheProxy;
+import tomasz.test.repositories.post.PostRepository;
+import tomasz.test.repositories.post.PostRepositoryImple;
+import tomasz.test.repositories.user.CustomUserRepository;
+import tomasz.test.repositories.user.UserCacheProxy;
+import tomasz.test.repositories.user.UserRepository;
+import tomasz.test.repositories.user.UserRepositoryImple;
 
 @Configuration
 public class ApplicationConfig {

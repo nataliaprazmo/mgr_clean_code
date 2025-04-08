@@ -15,6 +15,11 @@ public class TitleExpression extends BaseExpression {
 
     @Override
     protected boolean matchesPost(Post post) {
+        return titleContainsKeyword(post);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean titleContainsKeyword(Post post) {
         return post.getTitle().toLowerCase().contains(searchValue.toLowerCase());
     }
 }

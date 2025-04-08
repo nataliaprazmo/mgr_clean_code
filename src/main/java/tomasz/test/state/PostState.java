@@ -9,8 +9,4 @@ public interface PostState {
     Post archive(Post post, User user);
 
     Post draft(Post post, User user);
-
-    String getStateName();
-
-    Class<? extends PostState> getStateClass();
 }

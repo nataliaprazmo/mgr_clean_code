@@ -33,7 +33,6 @@ public class CustomUserDetails implements UserDetails {
         return user.getUsername();
     }
 
-    // Poniższe metody możesz dostosować, jeśli potrzebujesz bardziej złożonej logiki
     @Override
     public boolean isAccountNonExpired() {
         return true;

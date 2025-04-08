@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.userRepository.UserRepository;
+import tomasz.test.repositories.user.UserRepository;
 import tomasz.test.services.UserService;
 
 import java.util.HashSet;

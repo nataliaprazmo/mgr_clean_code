@@ -1,13 +1,14 @@
 package tomasz.test.memento;
 
 import lombok.Getter;
-import tomasz.test.models.Category;
-import tomasz.test.models.post.PostStatus;
+import tomasz.test.models.category.Category;
+import tomasz.test.models.enums.PostStatus;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+// start L4 memento
 /**
  * Memento - przechowuje stan obiektu Post
  */

@@ -6,10 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tomasz.test.models.Like;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.LikeRepository;
+import tomasz.test.repositories.like.LikeRepository;
 import tomasz.test.services.LikeService;
-import tomasz.test.services.PostService;
-import tomasz.test.services.UserService;
 
 import java.util.Optional;
 
@@ -17,40 +15,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class LikeServiceImpl implements LikeService {
     private final LikeRepository likeRepository;
-    private final PostService postService;
-    private final UserService userService;
 
-//  L1 builer changes
-//  @Override
-//  @Transactional
-//  public Like toggleLike(Long postId, Long userId, boolean isLike) {
-//    Post post = postService.findById(postId)
-//        .orElseThrow(() -> new RuntimeException("Post not found"));
-//
-//    // Change this to use authentication.getName() from the controller
-//    User user = userService.findById(userId)
-//        .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//    Optional<Like> existingLike = findByPostAndUser(postId, userId);
-//
-//    if (existingLike.isPresent()) {
-//      Like like = existingLike.get();
-//      if (like.isLike() == isLike) {
-//        likeRepository.delete(like);
-//        return null;
-//      }
-//      like.setLike(isLike);
-//      return likeRepository.save(like);
-//    }
-//
-//    Like newLike = Like.builder()
-//        .post(post)
-//        .user(user)
-//        .isLike(isLike)
-//        .build();
-//    return likeRepository.save(newLike);
-//  }
-
+    //  L1 builer changes
     @Override
     @Transactional
     public Like toggleLike(Like like) {

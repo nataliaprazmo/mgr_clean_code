@@ -9,7 +9,7 @@ import tomasz.test.decorators.EmojiDecorator;
 import tomasz.test.decorators.PostContentFormatter;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.post.PostStatus;
+import tomasz.test.models.enums.PostStatus;
 import tomasz.test.models.user.User;
 import tomasz.test.renderers.ContentRenderer;
 import tomasz.test.renderers.PostRenderer;
@@ -25,11 +25,13 @@ import java.util.Set;
 public class CreatePostCommand extends PostCommand implements CommandInvoker.ResultProvider<Post> {
     private final Post postData;
     private final Set<String> tagNames;
-    private final boolean publish;
+    // T9 znacząca nazwa
+    // private final boolean publish;
+    private final boolean shouldPublish;
     @Getter
     private Post createdPost;
 
-    public CreatePostCommand(boolean publish,
+    public CreatePostCommand(boolean shouldPublish,
                              PostService postService,
                              UserService userService,
                              TagService tagService,
@@ -41,13 +43,22 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
         super(postService, userService, tagService, categoryService, authentication, model);
         this.postData = postData;
         this.tagNames = tagNames;
-        this.publish = publish;
+        this.shouldPublish = shouldPublish;
     }
 
+    // T9 skrócenie metody
+    // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public void execute() throws CustomException {
         User currentUser = getCurrentUser();
 
+        createdPost = createFormattedPost(currentUser);
+        saveAndPublishPost(currentUser);
+        addTagsToPost();
+    }
+
+    // T9 jedna rola funkcji
+    private Post createFormattedPost(User currentUser) {
         // usage L2 Decorator 2
         PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
         String formattedTitle = emojiFormatter.format(postData.getTitle());
@@ -58,21 +69,25 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
         String sanitizedContent = sanitizer.render(formattedContent);
 
         // usage L5 state
-        createdPost = Post.customBuilder()
+        return Post.customBuilder()
                 .title(formattedTitle)
                 .content(sanitizedContent)
                 .category(postData.getCategory())
                 .author(currentUser)
                 .status(PostStatus.DRAFT)
                 .build();
+    }
 
-        // save and publish
-        if(publish) {
+    private void saveAndPublishPost(User currentUser) {
+        if(shouldPublish) {
             createdPost = createdPost.publish(currentUser);
         }
 
         postService.save(createdPost);
+    }
 
+    // T9 jedna rola funkcji
+    private void addTagsToPost() {
         //    usage L3 flyweight
         if (tagNames != null && !tagNames.isEmpty()) {
             postService.addTagsToPost(createdPost.getId(), tagNames);

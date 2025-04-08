@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import tomasz.test.interpreter.expressions.Expression;
 import tomasz.test.models.post.Post;
-import tomasz.test.repositories.postRepository.PostRepository;
+import tomasz.test.repositories.post.PostRepository;
 
 import java.util.HashMap;
 import java.util.List;
@@ -14,7 +14,9 @@ import java.util.Map;
 public class Context {
     @Getter
     private final PostRepository postRepository;
-    private final Map<String, List<Post>> cache = new HashMap<>();
+    // T9 wyeliminowanie magicznej liczby
+    private static final int INITIAL_CACHE_CAPACITY = 16;
+    private final Map<String, List<Post>> cache = new HashMap<>(INITIAL_CACHE_CAPACITY);
     @Getter
     @Setter
     private Post currentPost;
@@ -35,10 +37,26 @@ public class Context {
         return cache.containsKey(key);
     }
 
-    //    check if expression mathes single post
+    // check if expression mathes single post
+    // wydzielenie różnych funkcjonalności do funkcji
     public boolean evaluateForPost(Expression expression, Post post) {
+        setCurrentPostForEvaluation(post);
+        List<Post> result = executeExpression(expression);
+        return containsPost(result, post);
+    }
+
+    // T9 jedna rola funkcji
+    private void setCurrentPostForEvaluation(Post post) {
         this.currentPost = post;
-        List<Post> result = expression.interpret(this);
-        return result.contains(post);
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> executeExpression(Expression expression) {
+        return expression.interpret(this);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean containsPost(List<Post> posts, Post post) {
+        return posts.contains(post);
     }
 }

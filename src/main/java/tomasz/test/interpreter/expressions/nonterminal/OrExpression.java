@@ -16,22 +16,43 @@ public class OrExpression implements Expression {
     private final Expression left;
     private final Expression right;
 
+    // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public List<Post> interpret(Context context) {
-        if (context.getCurrentPost() != null) {
-            List<Post> leftResult = left.interpret(context);
-            if (!leftResult.isEmpty()) {
-                return leftResult;
-            }
-            return right.interpret(context);
+        if (isEvaluatingSinglePost(context)) {
+            return interpretForSinglePost(context);
+        }
+        return interpretForAllPosts(context);
+    }
+
+    // T9 jedna rola funkcji
+    private boolean isEvaluatingSinglePost(Context context) {
+        return context.getCurrentPost() != null;
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> interpretForSinglePost(Context context) {
+        List<Post> leftResult = left.interpret(context);
+
+        if (!leftResult.isEmpty()) {
+            return leftResult;
         }
 
+        return right.interpret(context);
+    }
+
+    // T9 jedna rola funkcji
+    private List<Post> interpretForAllPosts(Context context) {
         List<Post> leftResult = left.interpret(context);
         List<Post> rightResult = right.interpret(context);
 
-        Set<Post> result = new HashSet<>(leftResult);
-        result.addAll(rightResult);
+        return mergePosts(leftResult, rightResult);
+    }
 
+    // T9 jedna rola funkcji
+    private List<Post> mergePosts(List<Post> leftPosts, List<Post> rightPosts) {
+        Set<Post> result = new HashSet<>(leftPosts);
+        result.addAll(rightPosts);
         return new ArrayList<>(result);
     }
 }

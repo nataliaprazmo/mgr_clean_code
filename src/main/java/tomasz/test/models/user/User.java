@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.BatchSize;
 import tomasz.test.models.Notification;
-import tomasz.test.models.comments.CommentComponent;
+import tomasz.test.models.comment.CommentComponent;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,16 +47,6 @@ public class User {
     @BatchSize(size = 10)
     @Builder.Default
     private List<Notification> notifications = new ArrayList<>();
-
-    public void addNotification(Notification notification) {
-        notifications.add(notification);
-        notification.setRecipient(this);
-    }
-
-    public void removeNotification(Notification notification) {
-        notifications.remove(notification);
-        notification.setRecipient(null);
-    }
 
     // needed for L2 composite
     @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -3,7 +3,7 @@ package tomasz.test.services.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.exceptions.CustomException;
-import tomasz.test.models.tags.Tag;
+import tomasz.test.models.tag.Tag;
 import tomasz.test.services.PostService;
 import tomasz.test.services.TagService;
 import tomasz.test.services.TagUpdateService;
