@@ -46,6 +46,40 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
         this.shouldPublish = shouldPublish;
     }
 
+//    public void execute() throws CustomException {
+//        User currentUser = getCurrentUser();
+//
+//        // usage L2 Decorator 2
+//        PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
+//        String formattedTitle = emojiFormatter.format(postData.getTitle());
+//        String formattedContent = emojiFormatter.format(postData.getContent());
+//
+//        // usage L2 Bridge 3
+//        ContentRenderer sanitizer = new PostRenderer(new SanitizedHtmlRenderer());
+//        String sanitizedContent = sanitizer.render(formattedContent);
+//
+//        // usage L5 state
+//        createdPost = Post.customBuilder()
+//                .title(formattedTitle)
+//                .content(sanitizedContent)
+//                .category(postData.getCategory())
+//                .author(currentUser)
+//                .status(PostStatus.DRAFT)
+//                .build();
+//
+//        // save and publish
+//        if(publish) {
+//            createdPost = createdPost.publish(currentUser);
+//        }
+//
+//        postService.save(createdPost);
+//
+//        //    usage L3 flyweight
+//        if (tagNames != null && !tagNames.isEmpty()) {
+//            postService.addTagsToPost(createdPost.getId(), tagNames);
+//        }
+//    }
+
     // T9 skrócenie metody
     // wydzielenie różnych funkcjonalności do funkcji
     @Override
@@ -53,7 +87,7 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
         User currentUser = getCurrentUser();
 
         createdPost = createFormattedPost(currentUser);
-        saveAndPublishPost(currentUser);
+        savePost(currentUser);
         addTagsToPost();
     }
 
@@ -78,7 +112,7 @@ public class CreatePostCommand extends PostCommand implements CommandInvoker.Res
                 .build();
     }
 
-    private void saveAndPublishPost(User currentUser) {
+    private void savePost(User currentUser) {
         if(shouldPublish) {
             createdPost = createdPost.publish(currentUser);
         }

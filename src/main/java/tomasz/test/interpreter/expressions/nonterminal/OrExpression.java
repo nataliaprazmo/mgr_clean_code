@@ -16,6 +16,24 @@ public class OrExpression implements Expression {
     private final Expression left;
     private final Expression right;
 
+//    public List<Post> interpret(Context context) {
+//        if (context.getCurrentPost() != null) {
+//            List<Post> leftResult = left.interpret(context);
+//            if (!leftResult.isEmpty()) {
+//                return leftResult;
+//            }
+//            return right.interpret(context);
+//        }
+//
+//        List<Post> leftResult = left.interpret(context);
+//        List<Post> rightResult = right.interpret(context);
+//
+//        Set<Post> result = new HashSet<>(leftResult);
+//        result.addAll(rightResult);
+//
+//        return new ArrayList<>(result);
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public List<Post> interpret(Context context) {

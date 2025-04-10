@@ -12,6 +12,20 @@ import java.util.List;
 public class NotExpression implements Expression {
     private final Expression expression;
 
+//    public List<Post> interpret(Context context) {
+//        if (context.getCurrentPost() != null) {
+//            List<Post> result = expression.interpret(context);
+//            return result.isEmpty() ? List.of(context.getCurrentPost()) : List.of();
+//        }
+//
+//        List<Post> excludePosts = expression.interpret(context);
+//        List<Post> allPosts = context.getPostRepository().findAll();
+//
+//        return allPosts.stream()
+//                .filter(post -> !excludePosts.contains(post))
+//                .toList();
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public List<Post> interpret(Context context) {

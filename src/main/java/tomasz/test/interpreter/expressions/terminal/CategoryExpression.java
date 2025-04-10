@@ -13,6 +13,11 @@ public class CategoryExpression extends BaseExpression {
         return "category:" + searchValue;
     }
 
+//    protected boolean matchesPost(Post post) {
+//        return post.getCategory() != null &&
+//                post.getCategory().getName().toLowerCase().contains(searchValue.toLowerCase());
+//    }
+
     @Override
     protected boolean matchesPost(Post post) {
         return hasCategory(post) && categoryNameMatches(post);

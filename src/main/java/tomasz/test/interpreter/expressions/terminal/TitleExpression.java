@@ -13,6 +13,10 @@ public class TitleExpression extends BaseExpression {
         return "title:" + searchValue;
     }
 
+//    protected boolean matchesPost(Post post) {
+//        return post.getTitle().toLowerCase().contains(searchValue.toLowerCase());
+//    }
+
     @Override
     protected boolean matchesPost(Post post) {
         return titleContainsKeyword(post);

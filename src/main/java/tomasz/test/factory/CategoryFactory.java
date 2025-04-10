@@ -15,6 +15,8 @@ public class CategoryFactory {
     // wydzielenie różnych funkcjonalności do funkcji
     public static Category createCategory(String name) {
         Category category = new Category();
+//        category.setName(name);
+//        category.setPosts(new ArrayList<>());
         initializeCategory(category, name);
         return category;
     }

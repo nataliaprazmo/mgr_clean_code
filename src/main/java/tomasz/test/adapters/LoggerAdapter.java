@@ -17,6 +17,24 @@ public class LoggerAdapter implements Logger {
     }
 
     @Override
+//    public void log(LogLevel level, String message) {
+//        switch (level) {
+//            case INFO:
+//                dbLogger.info(message);
+//                break;
+//            case WARNING:
+//                dbLogger.warning(message);
+//                break;
+//            case ERROR:
+//                dbLogger.error(message);
+//                break;
+//            case DEBUG:
+//                dbLogger.debug(message);
+//                break;
+//            default:
+//                dbLogger.info(message); // Default to INFO if level is not recognized
+//        }
+//    }
     public void log(LogLevel level, String message) {
         try {
             logByLevel(level, message);

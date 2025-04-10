@@ -13,6 +13,10 @@ public class ContentExpression extends BaseExpression {
         return "content:" + searchValue;
     }
 
+//    protected boolean matchesPost(Post post) {
+//        return post.getContent().toLowerCase().contains(searchValue.toLowerCase());
+//    }
+
     @Override
     protected boolean matchesPost(Post post) {
         return contentContainsKeyword(post);

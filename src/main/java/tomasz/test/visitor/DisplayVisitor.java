@@ -34,6 +34,19 @@ public class DisplayVisitor implements CommentVisitor {
         return htmlBuilder.toString();
     }
 
+//    private void buildCommentHtml(CommentComponent comment, String cssClass, String icon, String action) {
+//        String editedIcon = comment.isEdited() ? "✏️" + icon : icon;
+//        String editInfo = getEditInfo(comment);
+//
+//        htmlBuilder.append("<div class='").append(cssClass).append(" mb-2'>")
+//                .append(editedIcon)
+//                .append("<strong>").append(comment.getAuthor().getUsername()).append("</strong>")
+//                .append(" ").append(action).append(" on ")
+//                .append("<span class='text-muted'>").append(comment.getCreatedAt().format(DATE_FORMAT)).append("</span>")
+//                .append("<span class='text-muted'>").append(editInfo).append("</span>")
+//                .append("</div>");
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     private void buildCommentHtml(CommentComponent comment, String cssClass, String icon, String action) {
         // Wyrzucamy wyjątek, jeśli komentarz jest null

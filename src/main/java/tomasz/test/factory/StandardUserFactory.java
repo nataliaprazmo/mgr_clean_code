@@ -11,6 +11,17 @@ import java.util.HashSet;
 public class StandardUserFactory implements UserFactory {
     private static final String USER_ROLE = "ROLE_USER";
 
+//    public User createUser(String username, String email, String password) {
+//        User user = User.builder()
+//                .username(username)
+//                .email(email)
+//                .password(password)
+//                .roles(new HashSet<>())
+//                .build();
+//        user.getRoles().add("ROLE_USER");
+//        return user;
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public User createUser(String username, String email, String password) {

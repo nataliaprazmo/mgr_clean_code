@@ -25,6 +25,22 @@ public class EditVisitor implements CommentVisitor {
         editCommentContent(reply, EDIT_MARKER_REPLY);
     }
 
+//    private void editCommentContent(CommentComponent commentBase) {
+//        if (editDTO.getContent() == null || editDTO.getContent().isBlank()) {
+//            return;
+//        }
+//
+//        String content = editDTO.getContent();
+//        String editMarker = commentBase instanceof CommentReply ?
+//                " ✏ (edited reply)" : " ✏ (edited comment)";
+//
+//        content = content.replace(editMarker, "");
+//
+//        commentBase.setContent(content + editMarker);
+//        commentBase.setEditedAt(LocalDateTime.now());
+//        commentBase.setEdited(true);
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     private void editCommentContent(CommentComponent commentBase, String editMarker) {
         validateEditContent();

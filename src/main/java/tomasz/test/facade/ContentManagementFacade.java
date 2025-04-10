@@ -66,6 +66,26 @@ public class ContentManagementFacade {
                 .collect(Collectors.toList());
     }
 
+//    public Comment addCommentToPost(Long postId, String content, User user) {
+//        Post post = postService.findById(postId)
+//                .orElseThrow(() -> new RuntimeException("Post not found"));
+//
+//        // Create a new comment with default constructor and set properties
+//        Comment comment = new Comment();
+//        comment.setContent(content);
+//        comment.setAuthor(user);
+//
+//        // Save the comment using the CommentService and cast the result
+//        CommentComponent savedComment = commentService.save(postId, comment);
+//
+//        // Make sure we're actually getting a Comment, not a different implementation
+//        if (!(savedComment instanceof Comment)) {
+//            throw new RuntimeException("Expected Comment type but got " + savedComment.getClass().getName());
+//        }
+//
+//        return (Comment) savedComment;
+//    }
+
     // Comment operations
     // wydzielenie różnych funkcjonalności do funkcji
     public Comment addCommentToPost(Long postId, String content, User user) {

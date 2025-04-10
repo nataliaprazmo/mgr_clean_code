@@ -68,8 +68,7 @@ public class NonUnicodeCredentialsAspect {
         }
         
 //        for (char c : text.toCharArray()) {
-//            // T9 wyeliminowanie magicznej liczby
-//            if (c > ASCII_RANGE) {
+//            if (c > 127) { // ASCII range is 0-127
 //                return true;
 //            }
 //        }

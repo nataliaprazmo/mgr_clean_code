@@ -20,6 +20,26 @@ public class PostObserver {
         this.notificationService = notificationService;
     }
 
+//    void update(Post post, Comment comment){
+//        if (post.getAuthor() == observer) {
+//            return;
+//        }
+//
+//        if (comment.getAuthor() == observer) {
+//            return;
+//        }
+//
+//        Notification notification = Notification.builder()
+//                .recipient(observer)
+//                .type(NotificationEvent.COMMENT_ADDED)
+//                .message(String.format("%s commented on post interesting you", comment.getAuthor().getUsername()))
+//                .read(false)
+//                .referenceId(post.getId())
+//                .build();
+//
+//        notificationService.save(notification);
+//    };
+
     // wydzielenie różnych funkcjonalności do funkcji
     void update(Post post, Comment comment) {
         if (shouldSkipNotification(post, comment)) {

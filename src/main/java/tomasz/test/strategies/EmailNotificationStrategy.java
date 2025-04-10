@@ -12,6 +12,13 @@ import tomasz.test.models.user.User;
 @Component
 public class EmailNotificationStrategy implements NotificationStrategy {
 
+//    public void sendNotification(User recipient, Notification notification) {
+//        // Implementacja wysyłania emaila
+//        System.out.println("Wysyłanie powiadomienia email do: " + recipient.getEmail());
+//        System.out.println("Temat: Nowe powiadomienie");
+//        System.out.println("Treść: " + notification.getMessage());
+//    }
+
     @Override
     public void sendNotification(User recipient, Notification notification) {
         // Należy obsłużyć przypadek braku adresu email

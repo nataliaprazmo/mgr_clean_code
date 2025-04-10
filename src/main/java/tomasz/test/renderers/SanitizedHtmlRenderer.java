@@ -25,9 +25,27 @@ public class SanitizedHtmlRenderer implements RenderingImplementation {
         return wrapContentInDiv(sanitized);
     }
 
+//    private String basicHtmlSanitize(String content) {
+//        if (content == null) {
+//            return "";
+//        }
+//
+//        // Usuń najpopularniejsze tagi, które mogą służyć do ataków XSS
+//        String sanitized = content.replaceAll("<script\\b[^<]*(?:(?!</script>)<[^<]*)*</script>", "") // Usuń skrypty
+//                .replaceAll("<iframe\\b.*?</iframe>", "") // Usuń iframe
+//                .replaceAll("<object\\b.*?</object>", "") // Usuń object
+//                .replaceAll("<embed\\b.*?</embed>", "") // Usuń embed
+//                .replaceAll("javascript:", "") // Usuń javascript: URLs
+//                .replaceAll("onerror=", "") // Usuń obsługę błędów
+//                .replaceAll("onclick=", "") // Usuń obsługę kliknięć
+//                .replaceAll("onload=", "") // Usuń obsługę ładowania
+//                .replaceAll("on\\w+=", ""); // Usuń inne zdarzenia on*
+//
+//        return sanitized;
+//    }
+
     // T9 znacząca nazwa
     private String sanitizeHtml(String content) {
-        // Było: basicHtmlSanitize
         if (content == null) {
             return EMPTY_STRING;
         }
