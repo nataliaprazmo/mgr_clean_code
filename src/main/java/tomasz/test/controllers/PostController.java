@@ -28,9 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Controller responsible for core post operations like listing, creating, editing posts
- */
+
 @Controller
 @RequestMapping("/posts")
 public class PostController extends BaseController {
@@ -74,14 +72,15 @@ public class PostController extends BaseController {
         if (categoryId != null) {
             posts = postService.findByCategory(categoryId);
             model.addAttribute("selectedCategory", categoryId);
+            // usage L6 Observer
             notifyObservers("Listing posts for category ID: " + categoryId);
         } else {
             // usage L3 Facade
             posts = contentFacade.getAllPosts();
+            // usage L6 Observer
             notifyObservers("Listing all posts");
         }
 
-        // Apply formatting to posts using the dedicated service
         postRenderService.formatPostsForPreview(posts, 100);
 
         model.addAttribute("posts", posts);
@@ -98,7 +97,6 @@ public class PostController extends BaseController {
             Post post = contentFacade.getPostById(id)
                     .orElseThrow(PostException::notFound);
 
-            // Format the post content using the dedicated service
             String renderedContent = postRenderService.formatPostContent(post);
 
             Post displayPost = post.toBuilder()
@@ -108,11 +106,11 @@ public class PostController extends BaseController {
             model.addAttribute("post", displayPost);
             model.addAttribute("postStatus", post.getStatus().toString());
             
-            // Load comments and tags
             model.addAttribute("comments", post.getComments());
             model.addAttribute("tags", tagService.getTagsForPost(id));
             model.addAttribute("availableTags", tagService.getAllTags());
             
+            // usage L6 Observer
             notifyObservers("User viewed post: " + post.getTitle() + " (ID: " + id + ")");
 
             return "posts/post-detail";
@@ -141,6 +139,7 @@ public class PostController extends BaseController {
             Model model) {
         try {
             if (bindingResult.hasErrors()) {
+                // usage L6 Observer
                 notifyObservers("Create post form validation failed for user: " + authentication.getName());
                 model.addAttribute("categories", categoryService.findAll());
                 model.addAttribute("availableTags", tagService.getAllTags());
@@ -161,6 +160,7 @@ public class PostController extends BaseController {
                     tagNames);
 
             commandInvoker.execute(command);
+            // usage L6 Observer
             notifyObservers("Post created by user " + authentication.getName() + ": " + postData.getTitle());
 
             return "redirect:/posts";
@@ -220,6 +220,7 @@ public class PostController extends BaseController {
             Model model) {
         try {
             if (bindingResult.hasErrors()) {
+                // usage L6 Observer
                 notifyObservers("Edit post form validation failed for user: " + authentication.getName() + 
                         ", post ID: " + id);
                 model.addAttribute("categories", categoryService.findAll());
@@ -227,7 +228,6 @@ public class PostController extends BaseController {
                 return "posts/post-form";
             }
             
-            // Save post state before changes (memento pattern)
             Post existingPost = postService.findById(id)
                     .orElseThrow(PostException::notFound);
             
@@ -245,6 +245,7 @@ public class PostController extends BaseController {
                     tagNames);
 
             commandInvoker.execute(command);
+            // usage L6 Observer
             notifyObservers("Post edited by user " + authentication.getName() + ", post ID: " + id);
 
             return "redirect:/posts";
@@ -268,6 +269,7 @@ public class PostController extends BaseController {
             }
 
             postBackupService.createBackup(post);
+            // usage L6 Observer
             notifyObservers("Post backup created for post ID: " + id + " by user: " + authentication.getName());
             model.addAttribute("message", "Post backup created successfully");
             return "redirect:/posts/" + id;
@@ -292,9 +294,11 @@ public class PostController extends BaseController {
             boolean restored = postBackupService.restoreBackup(id, postService);
 
             if (restored) {
+                // usage L6 Observer
                 notifyObservers("Post restored from backup, post ID: " + id + " by user: " + authentication.getName());
                 model.addAttribute("message", "Post restored from backup successfully");
             } else {
+                // usage L6 Observer
                 notifyObservers("No backup available for post ID: " + id);
                 model.addAttribute("error", "No backup available for this post");
             }
@@ -346,9 +350,11 @@ public class PostController extends BaseController {
             }
 
             postService.deleteById(id);
+            // usage L6 Observer
             notifyObservers("Post deleted by user " + authentication.getName() + ", post ID: " + id);
             return ResponseEntity.ok().build();
         } catch (CustomException e) {
+            // usage L6 Observer
             notifyObservers("Error deleting post ID: " + id + " by user " + authentication.getName() + 
                     ": " + e.getMessage());
             return ResponseEntity.status(e.getStatus())
@@ -370,6 +376,7 @@ public class PostController extends BaseController {
             }
 
             postService.deleteById(id);
+            // usage L6 Observer
             notifyObservers("Post deleted via GET request by user " + authentication.getName() + ", post ID: " + id);
             return "redirect:/posts";
         } catch (CustomException e) {
@@ -377,7 +384,6 @@ public class PostController extends BaseController {
         }
     }
 
-    // Command pattern operations - undo/redo
     @PostMapping("/undo")
     public String undoLastCommand(Model model) {
         try {
@@ -385,6 +391,7 @@ public class PostController extends BaseController {
             notifyObservers("Command undo operation performed successfully");
             model.addAttribute("message", "Last action undone successfully");
         } catch (CustomException e) {
+            // usage L6 Observer
             notifyObservers("Command undo operation failed: " + e.getMessage());
             model.addAttribute("error", "Failed to undo: " + e.getMessage());
         }
@@ -395,16 +402,17 @@ public class PostController extends BaseController {
     public String redoLastCommand(Model model) {
         try {
             commandInvoker.redo();
+            // usage L6 Observer
             notifyObservers("Command redo operation performed successfully");
             model.addAttribute("message", "Action redone successfully");
         } catch (CustomException e) {
+            // usage L6 Observer
             notifyObservers("Command redo operation failed: " + e.getMessage());
             model.addAttribute("error", "Failed to redo: " + e.getMessage());
         }
         return "redirect:/posts";
     }
 
-    // User's posts listing
     @GetMapping("/user/posts")
     public String getUsersPosts(
             @RequestParam(required = false) String statusName, 
@@ -427,7 +435,6 @@ public class PostController extends BaseController {
             posts = contentFacade.getAllUserPosts(user);
         }
 
-        // Apply formatting to posts
         postRenderService.formatPostsForPreview(posts, 100);
 
         model.addAttribute("posts", posts);
