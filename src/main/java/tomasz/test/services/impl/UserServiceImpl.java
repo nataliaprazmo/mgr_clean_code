@@ -10,6 +10,8 @@ import tomasz.test.repositories.user.UserRepository;
 import tomasz.test.services.UserService;
 import tomasz.test.services.UserRoleService;
 import tomasz.test.services.PasswordService;
+import tomasz.test.services.UserValidator;
+import tomasz.test.services.UserInitializer;
 
 import java.util.HashSet;
 import java.util.List;
@@ -26,16 +28,34 @@ public class UserServiceImpl implements UserService {
     private final PasswordService passwordService;
     private final UserRoleService userRoleService;
 
+    // t7 zasady2: Lista walidatorów - pozwala na dodawanie nowych walidacji bez
+    // modyfikacji tej klasy
+    private final List<UserValidator> validators;
+
+    // t7 zasady2: Inicjalizator użytkowników - pozwala na dostosowanie
+    // inicjalizacji bez modyfikacji tej klasy
+    private final UserInitializer userInitializer;
+    // end t7 zasady2
+
     @Override
     public User registerUser(User user) {
-        if (userRepository.existsByUsername(user.getUsername())) {
-            throw UserException.usernameExists();
-        }
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw UserException.emailExists();
+        // t7 zasady2: Walidacja użytkownika poprzez wszystkie zarejestrowane walidatory
+        for (UserValidator validator : validators) {
+            try {
+                validator.validate(user);
+            } catch (Exception e) {
+                if (e instanceof RuntimeException) {
+                    throw (RuntimeException) e;
+                } else {
+                    throw new RuntimeException("Validation error", e);
+                }
+            }
         }
 
+        // Dodanie domyślnej roli
         user.getRoles().add("ROLE_USER");
+        // end t7 zasady2
+
         return saveUser(user);
     }
 
@@ -44,13 +64,9 @@ public class UserServiceImpl implements UserService {
         // Delegacja odpowiedzialności za hasła do dedykowanego serwisu
         user = passwordService.encodePasswordIfNeeded(user);
 
-        if (user.getRoles() == null) {
-            user.setRoles(new HashSet<>());
-        }
-
-        if (user.getRoles().isEmpty()) {
-            user.getRoles().add("ROLE_USER");
-        }
+        // t7 zasady2: Inicjalizacja użytkownika poprzez abstrakcję
+        user = userInitializer.initialize(user);
+        // end t7 zasady2
 
         User savedUser = userRepository.save(user);
         log.info("Saved user {} with roles: {} and password hash: {}",

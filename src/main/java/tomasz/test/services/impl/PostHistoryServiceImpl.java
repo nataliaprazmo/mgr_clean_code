@@ -4,43 +4,31 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.memento.PostMemento;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.tag.Tag;
+import tomasz.test.services.MementoCreator;
 import tomasz.test.services.MementoManager;
 import tomasz.test.services.PostHistoryService;
-import tomasz.test.services.PostService;
-import tomasz.test.services.TagUpdateService;
+import tomasz.test.services.StateRestorer;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 // start L4 Memento 2
 @Service
 @RequiredArgsConstructor
 public class PostHistoryServiceImpl implements PostHistoryService {
-    private final PostService postService;
-    private final TagUpdateService tagUpdateService;
+
+    // t7 zasady2: Zależność od abstrakcji zamiast od konkretnych implementacji
     private final MementoManager mementoManager;
+    private final MementoCreator mementoCreator;
+    private final StateRestorer stateRestorer;
+    // end t7 zasady2
 
     // t7 zasady1: Klasa odpowiedzialna tylko za operacje na historii postów,
     // deleguje zarządzanie memento
     @Override
     public void saveState(Post post, String username) {
-        Long postId = post.getId();
-
-        // Pobierz nazwy tagów dla posta
-        Set<String> tagNames = post.getTags().stream()
-                .map(Tag::getName)
-                .collect(Collectors.toSet());
-
-        // Utwórz obiekt memento
-        PostMemento memento = new PostMemento(
-                postId,
-                post.getTitle(),
-                post.getContent(),
-                post.getCategory(),
-                tagNames,
-                post.getStatus(),
-                username);
+        // t7 zasady2: Delegacja tworzenia memento do abstrakcji
+        PostMemento memento = mementoCreator.createMemento(post, username);
+        // end t7 zasady2
 
         // Delegacja odpowiedzialności do MementoManager
         mementoManager.addMemento(memento);
@@ -55,17 +43,9 @@ public class PostHistoryServiceImpl implements PostHistoryService {
             return false;
         }
 
-        // Przywróć stan posta
-        post.setTitle(memento.getTitle());
-        post.setContent(memento.getContent());
-        post.setCategory(memento.getCategory());
-        post.setStatus(memento.getStatus());
-
-        // Zapisz zmiany
-        postService.save(post);
-
-        // Aktualizuj tagi
-        tagUpdateService.handleTagsUpdate(postId, memento.getTagNames());
+        // t7 zasady2: Delegacja przywracania stanu do abstrakcji
+        stateRestorer.restoreState(post, memento);
+        // end t7 zasady2
 
         return true;
     }

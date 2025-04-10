@@ -9,7 +9,9 @@ import tomasz.test.models.user.User;
 import tomasz.test.repositories.like.LikeRepository;
 import tomasz.test.services.LikeService;
 import tomasz.test.services.LikeValidationService;
+import tomasz.test.services.ReactionProcessor;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -18,29 +20,26 @@ public class LikeServiceImpl implements LikeService {
     private final LikeRepository likeRepository;
     private final LikeValidationService likeValidationService;
 
+    // t7 zasady2: Lista procesorów reakcji - pozwala na rozszerzanie bez
+    // modyfikacji tej klasy
+    private final List<ReactionProcessor> reactionProcessors;
+    // end t7 zasady2
+
     @Override
     @Transactional
     public Like toggleLike(Like like) {
-        Post post = like.getPost();
-        User user = like.getUser();
+        // t7 zasady2: Wykorzystanie abstrakcji do przetwarzania różnych typów reakcji
         boolean isLike = like.isLike();
 
-        likeValidationService.validateLike(like);
+        // Znajdź odpowiedni procesor dla danego typu reakcji
+        ReactionProcessor processor = reactionProcessors.stream()
+                .filter(p -> p.canProcess(isLike))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No processor found for reaction type: " + isLike));
 
-        Optional<Like> existingLike = likeValidationService.findExistingLike(post.getId(), user.getId());
-
-        if (existingLike.isPresent()) {
-            Like existingLikeObj = existingLike.get();
-            if (existingLikeObj.isLike() == isLike) {
-                likeRepository.delete(existingLikeObj);
-                return null;
-            } else {
-                existingLikeObj.setLike(isLike);
-                return likeRepository.save(existingLikeObj);
-            }
-        }
-
-        return likeRepository.save(like);
+        // Deleguj przetwarzanie reakcji do wybranego procesora
+        return processor.processReaction(like);
+        // end t7 zasady2
     }
 
     @Override
