@@ -2,18 +2,20 @@ package tomasz.test.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.models.user.User;
 import tomasz.test.repositories.user.UserRepository;
 import tomasz.test.services.UserService;
+import tomasz.test.services.UserRoleService;
+import tomasz.test.services.PasswordService;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
+// t7 zasady1: Klasa UserServiceImpl ma teraz jedną odpowiedzialność - zarządzanie podstawowymi danymi użytkownika
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -21,7 +23,8 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordService passwordService;
+    private final UserRoleService userRoleService;
 
     @Override
     public User registerUser(User user) {
@@ -38,13 +41,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User saveUser(User user) {
-        // Don't encode if password is already encoded
-        if (!user.getPassword().startsWith("$2a$")) {
-            String rawPassword = user.getPassword();
-            String encodedPassword = passwordEncoder.encode(rawPassword);
-            log.info("Raw password: {}, Encoded: {}", rawPassword, encodedPassword);
-            user.setPassword(encodedPassword);
-        }
+        // Delegacja odpowiedzialności za hasła do dedykowanego serwisu
+        user = passwordService.encodePasswordIfNeeded(user);
 
         if (user.getRoles() == null) {
             user.setRoles(new HashSet<>());
@@ -82,22 +80,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean toggleRole(Long userId, String role) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(UserException::notFound);
-
-        boolean hasRole = user.getRoles().contains(role);
-        if (hasRole) {
-            // Prevent removing last admin
-            if (role.equals("ROLE_ADMIN") && isLastAdmin(user)) {
-                throw UserException.lastAdmin();
-            }
-            user.getRoles().remove(role);
-        } else {
-            user.getRoles().add(role);
-        }
-
-        userRepository.save(user);
-        return !hasRole; // returns true if role was added, false if removed
+        // Delegacja odpowiedzialności za zarządzanie rolami do dedykowanego serwisu
+        return userRoleService.toggleRole(userId, role);
     }
 
     @Override
@@ -105,7 +89,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(UserException::notFound);
 
-        if (user.getRoles().contains("ROLE_ADMIN") && isLastAdmin(user)) {
+        if (user.getRoles().contains("ROLE_ADMIN") && userRoleService.isLastAdmin(user)) {
             throw UserException.lastAdmin();
         }
 
@@ -116,10 +100,5 @@ public class UserServiceImpl implements UserService {
     public long count() {
         return userRepository.count();
     }
-
-    private boolean isLastAdmin(User user) {
-        return userRepository.findAll().stream()
-                .filter(u -> !u.getId().equals(user.getId()))
-                .noneMatch(u -> u.getRoles().contains("ROLE_ADMIN"));
-    }
 }
+// end t7 zasady1

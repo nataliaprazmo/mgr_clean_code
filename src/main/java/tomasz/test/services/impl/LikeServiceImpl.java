@@ -8,6 +8,7 @@ import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
 import tomasz.test.repositories.like.LikeRepository;
 import tomasz.test.services.LikeService;
+import tomasz.test.services.LikeValidationService;
 
 import java.util.Optional;
 
@@ -15,8 +16,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class LikeServiceImpl implements LikeService {
     private final LikeRepository likeRepository;
+    private final LikeValidationService likeValidationService;
 
-    //  L1 builer changes
     @Override
     @Transactional
     public Like toggleLike(Like like) {
@@ -24,11 +25,9 @@ public class LikeServiceImpl implements LikeService {
         User user = like.getUser();
         boolean isLike = like.isLike();
 
-        if (post == null || user == null) {
-            throw new RuntimeException("Post and User must be provided");
-        }
+        likeValidationService.validateLike(like);
 
-        Optional<Like> existingLike = findByPostAndUser(post.getId(), user.getId());
+        Optional<Like> existingLike = likeValidationService.findExistingLike(post.getId(), user.getId());
 
         if (existingLike.isPresent()) {
             Like existingLikeObj = existingLike.get();
@@ -46,7 +45,7 @@ public class LikeServiceImpl implements LikeService {
 
     @Override
     public Optional<Like> findByPostAndUser(Long postId, Long userId) {
-        return likeRepository.findByPostIdAndUserId(postId, userId);
+        return likeValidationService.findExistingLike(postId, userId);
     }
 
     @Override

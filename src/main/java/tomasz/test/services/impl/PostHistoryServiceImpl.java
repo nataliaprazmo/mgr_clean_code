@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tomasz.test.memento.PostMemento;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.tag.Tag;
+import tomasz.test.services.MementoManager;
 import tomasz.test.services.PostHistoryService;
 import tomasz.test.services.PostService;
 import tomasz.test.services.TagUpdateService;
@@ -18,11 +19,10 @@ import java.util.stream.Collectors;
 public class PostHistoryServiceImpl implements PostHistoryService {
     private final PostService postService;
     private final TagUpdateService tagUpdateService;
+    private final MementoManager mementoManager;
 
-    // Mapa przechowująca historię wersji postów (w praktyce powinno być zapisywane
-    // w bazie danych)
-    private final Map<Long, List<PostMemento>> postHistory = new HashMap<>();
-
+    // t7 zasady1: Klasa odpowiedzialna tylko za operacje na historii postów,
+    // deleguje zarządzanie memento
     @Override
     public void saveState(Post post, String username) {
         Long postId = post.getId();
@@ -42,20 +42,18 @@ public class PostHistoryServiceImpl implements PostHistoryService {
                 post.getStatus(),
                 username);
 
-        // Dodaj do historii
-        postHistory.computeIfAbsent(postId, k -> new ArrayList<>()).add(memento);
+        // Delegacja odpowiedzialności do MementoManager
+        mementoManager.addMemento(memento);
     }
 
     @Override
     public boolean restoreState(Post post, int versionIndex) {
         Long postId = post.getId();
-        List<PostMemento> history = postHistory.get(postId);
+        PostMemento memento = mementoManager.getMemento(postId, versionIndex);
 
-        if (history == null || versionIndex < 0 || versionIndex >= history.size()) {
+        if (memento == null) {
             return false;
         }
-
-        PostMemento memento = history.get(versionIndex);
 
         // Przywróć stan posta
         post.setTitle(memento.getTitle());
@@ -74,23 +72,18 @@ public class PostHistoryServiceImpl implements PostHistoryService {
 
     @Override
     public List<PostMemento> getHistory(Long postId) {
-        return postHistory.getOrDefault(postId, List.of());
+        return mementoManager.getMementos(postId);
     }
 
     @Override
     public PostMemento getVersion(Long postId, int versionIndex) {
-        List<PostMemento> history = postHistory.get(postId);
-
-        if (history == null || versionIndex < 0 || versionIndex >= history.size()) {
-            return null;
-        }
-
-        return history.get(versionIndex);
+        return mementoManager.getMemento(postId, versionIndex);
     }
 
     @Override
     public void clearHistory(Long postId) {
-        postHistory.remove(postId);
+        mementoManager.clearMementos(postId);
     }
+    // end t7 zasady1
 }
 // Koniec, L4 Memento 2
