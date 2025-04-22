@@ -1,32 +1,13 @@
 package tomasz.test.loggers;
 
-import tomasz.test.models.logEntry.LogEntry;
-import java.sql.SQLException;
-import java.util.Set;
-
-//t8 zasady2 - Abstrakcja wysokiego poziomu dla systemów logowania (DIP)
+//t8 zasady3 - Zaktualizowany interfejs łączący segregowane interfejsy
 /**
  * Interfejs wysokiego poziomu dla systemów logowania
- * Implementacja zasady odwracania zależności (DIP)
+ * Implementacja zasady segregacji interfejsów (ISP) i odwracania zależności
+ * (DIP)
  */
-public interface LoggingSystem {
-  // usage t8 zasady2 - Podstawowe operacje logowania wyabstrahowane od szczegółów
-  // implementacyjnych
-  void log(LogLevel level, String message);
-
-  void info(String message);
-
-  void warning(String message);
-
-  void error(String message);
-
-  void debug(String message);
-
-  void exception(String message, Exception exception);
-
-  Set<LogEntry> getLogsAsSet() throws SQLException;
-
-  void close();
-  // end t8 zasady2
+public interface LoggingSystem extends LogWriter, LogReader, LogLifecycle {
+  // Interfejs ten łączy funkcjonalności segregowanych interfejsów
+  // Klienci mogą zależeć tylko od interfejsów, których potrzebują
 }
-// end t8 zasady2
+// end t8 zasady3

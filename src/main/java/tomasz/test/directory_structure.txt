@@ -21,6 +21,7 @@ src/main/java/tomasz/test/
     ├── AspectConfig.java
     ├── DataInitializer.java
     ├── DatabaseConfig.java
+    ├── DependencyInversionConfig.java
     ├── MediatorConfig.java
     ├── SearchConfig.java
     ├── SpringJwtConfig.java
@@ -92,9 +93,12 @@ src/main/java/tomasz/test/
     └── query
     │   └── QueryParser.java
 ├── loggers
+    ├── AbstractLoggingSystem.java
     ├── DatabaseLogger.java
+    ├── DatabaseLoggerSystem.java
     ├── LogLevel.java
-    └── Logger.java
+    ├── Logger.java
+    └── LoggingSystem.java
 ├── mediator
     ├── NotificationMediator.java
     └── NotificationMediatorImpl.java
@@ -133,6 +137,10 @@ src/main/java/tomasz/test/
     │   ├── User.java
     │   ├── UserCollection.java
     │   └── UserIterator.java
+├── notification
+    ├── EmailNotificationProvider.java
+    ├── InAppNotificationProvider.java
+    └── NotificationProvider.java
 ├── observers
     ├── LogObserver.java
     ├── LogSubject.java
@@ -172,6 +180,7 @@ src/main/java/tomasz/test/
     ├── JwtUtil.java
     └── SecurityConfig.java
 ├── services
+    ├── AbstractNotificationService.java
     ├── CategoryService.java
     ├── CommentFormatterService.java
     ├── CommentService.java
@@ -194,6 +203,8 @@ src/main/java/tomasz/test/
     │   ├── CompressedPostHistoryServiceImpl.java
     │   ├── ContentFilterServiceImpl.java
     │   ├── DetailedPostHistoryServiceImpl.java
+    │   ├── EnhancedNotificationServiceImpl.java
+    │   ├── EnhancedPostBackupServiceImpl.java
     │   ├── LikeServiceImpl.java
     │   ├── NotificationServiceImpl.java
     │   ├── ParameterizedContentFilterServiceImpl.java
@@ -211,6 +222,10 @@ src/main/java/tomasz/test/
     ├── DraftPostState.java
     ├── PostState.java
     └── PublishedPostState.java
+├── storage
+    ├── AbstractStorageService.java
+    ├── InMemoryStorageService.java
+    └── StorageService.java
 ├── strategies
     ├── EmailNotificationStrategy.java
     ├── InAppNotificationStrategy.java
