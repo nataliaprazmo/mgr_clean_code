@@ -99,6 +99,7 @@ src/main/java/tomasz/test/
     ├── NotificationMediator.java
     └── NotificationMediatorImpl.java
 ├── memento
+    ├── DetailedPostMemento.java
     └── PostMemento.java
 ├── models
     ├── Like.java
@@ -187,16 +188,21 @@ src/main/java/tomasz/test/
     ├── TagUpdateService.java
     ├── UserService.java
     └── impl
+    │   ├── AdminUserServiceImpl.java
     │   ├── CategoryServiceImpl.java
     │   ├── CommentServiceImpl.java
+    │   ├── CompressedPostHistoryServiceImpl.java
     │   ├── ContentFilterServiceImpl.java
+    │   ├── DetailedPostHistoryServiceImpl.java
     │   ├── LikeServiceImpl.java
     │   ├── NotificationServiceImpl.java
+    │   ├── ParameterizedContentFilterServiceImpl.java
     │   ├── PostBackupServiceImpl.java
     │   ├── PostHistoryServiceImpl.java
     │   ├── PostServiceImpl.java
     │   ├── RecommendationServiceImpl.java
     │   ├── SearchServiceImpl.java
+    │   ├── StandardUserServiceImpl.java
     │   ├── TagServiceImpl.java
     │   ├── TagUpdateServiceImpl.java
     │   └── UserServiceImpl.java
