@@ -12,16 +12,16 @@ import tomasz.test.services.TagUpdateService;
 import java.util.*;
 import java.util.stream.Collectors;
 
-// start L4 Memento 2
+//t8 zasady1 - Base post history service with LSP support
 @Service
 @RequiredArgsConstructor
 public class PostHistoryServiceImpl implements PostHistoryService {
-    private final PostService postService;
-    private final TagUpdateService tagUpdateService;
+    protected final PostService postService;
+    protected final TagUpdateService tagUpdateService;
 
     // Mapa przechowująca historię wersji postów (w praktyce powinno być zapisywane
     // w bazie danych)
-    private final Map<Long, List<PostMemento>> postHistory = new HashMap<>();
+    protected final Map<Long, List<PostMemento>> postHistory = new HashMap<>();
 
     @Override
     public void saveState(Post post, String username) {
@@ -32,30 +32,50 @@ public class PostHistoryServiceImpl implements PostHistoryService {
                 .map(Tag::getName)
                 .collect(Collectors.toSet());
 
-        // Utwórz obiekt memento
-        PostMemento memento = new PostMemento(
-                postId,
+        // usage t8 zasady
+        // Create memento using template method
+        PostMemento memento = createMemento(post, tagNames, username);
+        // end t8 zasady
+
+        // Dodaj do historii
+        // usage t8 zasady
+        saveMemento(postId, memento);
+        // end t8 zasady
+    }
+
+    // usage t8 zasady
+    // Template methods for customization in subclasses
+    protected PostMemento createMemento(Post post, Set<String> tagNames, String username) {
+        return new PostMemento(
+                post.getId(),
                 post.getTitle(),
                 post.getContent(),
                 post.getCategory(),
                 tagNames,
                 post.getStatus(),
                 username);
+    }
 
-        // Dodaj do historii
+    protected void saveMemento(Long postId, PostMemento memento) {
         postHistory.computeIfAbsent(postId, k -> new ArrayList<>()).add(memento);
     }
+    // end t8 zasady
 
     @Override
     public boolean restoreState(Post post, int versionIndex) {
         Long postId = post.getId();
-        List<PostMemento> history = postHistory.get(postId);
+        List<PostMemento> history = getHistoryForPost(postId);
 
         if (history == null || versionIndex < 0 || versionIndex >= history.size()) {
             return false;
         }
 
-        PostMemento memento = history.get(versionIndex);
+        // usage t8 zasady
+        PostMemento memento = loadMemento(history, versionIndex);
+        if (memento == null) {
+            return false;
+        }
+        // end t8 zasady
 
         // Przywróć stan posta
         post.setTitle(memento.getTitle());
@@ -71,6 +91,16 @@ public class PostHistoryServiceImpl implements PostHistoryService {
 
         return true;
     }
+
+    // usage t8 zasady
+    protected List<PostMemento> getHistoryForPost(Long postId) {
+        return postHistory.get(postId);
+    }
+
+    protected PostMemento loadMemento(List<PostMemento> history, int versionIndex) {
+        return history.get(versionIndex);
+    }
+    // end t8 zasady
 
     @Override
     public List<PostMemento> getHistory(Long postId) {
@@ -93,4 +123,3 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         postHistory.remove(postId);
     }
 }
-// Koniec, L4 Memento 2

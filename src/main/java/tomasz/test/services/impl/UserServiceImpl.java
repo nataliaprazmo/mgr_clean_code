@@ -14,14 +14,23 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
+//t8 zasady1 - Convert to abstract base class to support LSP implementations
 @Service
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class UserServiceImpl implements UserService {
+public abstract class UserServiceImpl implements UserService {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    protected final UserRepository userRepository;
+    protected final PasswordEncoder passwordEncoder;
+
+    // usage t8 zasady
+    // Template method that can be overridden by subclasses
+    protected void prepareUserBeforeRegistration(User user) {
+        // Default implementation - just add the base role
+        user.getRoles().add("ROLE_USER");
+    }
+    // end t8 zasady
 
     @Override
     public User registerUser(User user) {
@@ -32,7 +41,9 @@ public class UserServiceImpl implements UserService {
             throw UserException.emailExists();
         }
 
-        user.getRoles().add("ROLE_USER");
+        // usage t8 zasady
+        prepareUserBeforeRegistration(user);
+        // end t8 zasady
         return saveUser(user);
     }
 
@@ -54,11 +65,31 @@ public class UserServiceImpl implements UserService {
             user.getRoles().add("ROLE_USER");
         }
 
+        // usage t8 zasady
+        beforeUserSave(user);
+        // end t8 zasady
+
         User savedUser = userRepository.save(user);
         log.info("Saved user {} with roles: {} and password hash: {}",
                 savedUser.getUsername(), savedUser.getRoles(), savedUser.getPassword());
+
+        // usage t8 zasady
+        afterUserSave(savedUser);
+        // end t8 zasady
+
         return savedUser;
     }
+
+    // usage t8 zasady
+    // Hook methods for subclasses to extend functionality
+    protected void beforeUserSave(User user) {
+        // Default implementation does nothing
+    }
+
+    protected void afterUserSave(User user) {
+        // Default implementation does nothing
+    }
+    // end t8 zasady
 
     @Override
     public Optional<User> findByUsername(String username) {
