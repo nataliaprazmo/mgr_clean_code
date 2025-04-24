@@ -46,6 +46,8 @@ public class PostObserver {
             return;
         }
 
+        boolean isRead = false;
+//        Notification notification = createCommentNotification(observer, comment, post.getId(), isRead);
         Notification notification = createCommentNotification(observer, comment, post.getId());
         notificationService.save(notification);
     }
@@ -66,6 +68,8 @@ public class PostObserver {
     }
 
     // T9 jedna rola funkcji
+    // T9 max 3 argumenty
+//    private Notification createCommentNotification(User recipient, Comment comment, Long postId, boolean isRead) {
     private Notification createCommentNotification(User recipient, Comment comment, Long postId) {
         String message = formatNotificationMessage(comment.getAuthor().getUsername());
 
@@ -73,6 +77,7 @@ public class PostObserver {
                 .recipient(recipient)
                 .type(NotificationEvent.COMMENT_ADDED)
                 .message(message)
+//                .read(isRead)
                 .read(false)
                 .referenceId(postId)
                 .build();

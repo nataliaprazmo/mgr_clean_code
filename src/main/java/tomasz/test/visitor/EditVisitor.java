@@ -45,6 +45,7 @@ public class EditVisitor implements CommentVisitor {
     private void editCommentContent(CommentComponent commentBase, String editMarker) {
         validateEditContent();
         String cleanedContent = removeExistingEditMarker(editDTO.getContent());
+//        updateCommentWithEditedContent(commentBase, cleanedContent, editMarker, LocalDateTime.now());
         updateCommentWithEditedContent(commentBase, cleanedContent, editMarker);
     }
 
@@ -68,12 +69,15 @@ public class EditVisitor implements CommentVisitor {
     }
 
     // T9 jedna rola funkcji
+    // T9 max 3 argumenty
+//    private void updateCommentWithEditedContent(CommentComponent comment, String content, String editMarker, LocalDateTime editTime) {
     private void updateCommentWithEditedContent(CommentComponent comment, String content, String editMarker) {
         if (content == null || content.isBlank()) {
             return;
         }
 
         comment.setContent(content + editMarker);
+//        comment.setEditedAt(editTime);
         comment.setEditedAt(LocalDateTime.now());
         comment.setEdited(true);
     }
