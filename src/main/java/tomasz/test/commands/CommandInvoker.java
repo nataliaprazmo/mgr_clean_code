@@ -21,8 +21,31 @@ public class CommandInvoker {
     private final Deque<Command> undoneCommands = new ArrayDeque<>();
     private final Logger logger = new LoggerAdapter(DatabaseLogger.getInstance());
     // T9 wyeliminowanie magicznej liczby
-    // private final int maxHistorySize = 100;
     private static final int MAX_HISTORY_SIZE = 100;
+
+//    public <T> T execute(Command command) throws CustomException {
+//        try {
+//            command.execute();
+//            commandHistory.push(command);
+//            undoneCommands.clear(); // Clear redo stack when new command is executed
+//
+//            // Maintain history size
+//            if (commandHistory.size() > 100) { // maxHistorySize
+//                commandHistory.removeLast();
+//            }
+//
+//            logger.log(LogLevel.INFO, "Executed command: " + command.getClass().getSimpleName());
+//
+//            if (command instanceof ResultProvider) {
+//                return ((ResultProvider<T>) command).getResult();
+//            }
+//            return null;
+//        } catch (CustomException e) {
+//            logger.log(LogLevel.ERROR, "Command failed: " + command.getClass().getSimpleName()
+//                    + " - " + e.getMessage());
+//            throw e;
+//        }
+//    }
 
     // public <T> int execute(Command command, AtomicReference<T> resultHolder) {
     // Poziom L2 - główne metody publiczne

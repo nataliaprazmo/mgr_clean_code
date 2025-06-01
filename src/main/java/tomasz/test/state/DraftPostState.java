@@ -9,11 +9,28 @@ public class DraftPostState implements PostState {
     private static final String DRAFT_PREFIX = "(Draft) ";
     private static final String ADMIN_ROLE = "ROLE_ADMIN";
 
+//    public Post publish(Post post, User user) {
+//        // Validate if user has permission to publish
+//        if (post.getAuthor().equals(user) || user.getRoles().contains("ROLE_ADMIN")) {
+//            // Remove "(Draft)" prefix
+//            post.setTitle(post.getTitle().replace("(Draft) ", ""));
+//            return post;
+//        }
+//        throw PostException.unauthorized();
+//    }
+
     @Override
     public Post publish(Post post, User user) {
         validateAuthorization(post, user);
         return removeDraftPrefix(post);
     }
+
+//    public Post archive(Post post, User user) {
+//        if (post.getAuthor().equals(user) || user.getRoles().contains("ROLE_ADMIN")) {
+//            return post;
+//        }
+//        throw PostException.unauthorized();
+//    }
 
     @Override
     public Post archive(Post post, User user) {

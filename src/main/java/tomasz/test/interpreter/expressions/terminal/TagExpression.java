@@ -14,6 +14,11 @@ public class TagExpression extends BaseExpression {
         return "tag:" + searchValue;
     }
 
+//    protected boolean matchesPost(Post post) {
+//        return post.getTags().stream()
+//                .anyMatch(tag -> tag.getName().toLowerCase().contains(searchValue.toLowerCase()));
+//    }
+
     @Override
     protected boolean matchesPost(Post post) {
         return postHasMatchingTag(post);

@@ -16,6 +16,21 @@ public class TagFlyweightFactory {
 
     private final Map<String, Tag> tagPool = new ConcurrentHashMap<>();
 
+//    public synchronized Tag getTag(String name) {
+//        String normalizedName = name.toLowerCase().trim();
+//
+//        if (tagPool.containsKey(normalizedName)) {
+//            return tagPool.get(normalizedName);
+//        }
+//
+//        Tag newTag = Tag.builder()
+//                .name(normalizedName)
+//                .build();
+//
+//        tagPool.put(normalizedName, newTag);
+//        return newTag;
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     public synchronized Tag getTag(String name) {
         String normalizedName = normalizeName(name);

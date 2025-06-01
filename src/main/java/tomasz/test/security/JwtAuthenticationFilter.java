@@ -35,6 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String STATIC_PATH = "/static/";
     private static final String BEARER_PREFIX = "Bearer ";
     private static final String JWT_COOKIE_NAME = "jwt_token";
+    // T9 wyeliminowanie magicznej liczby
     private static final int BEARER_PREFIX_LENGTH = 7;
 
     private final JwtUtil jwtUtil;
@@ -63,6 +64,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 path.startsWith(STATIC_PATH);
     }
 
+//    protected void doFilterInternal(@NonNull HttpServletRequest request,
+//                                    @NonNull HttpServletResponse response,
+//                                    @NonNull FilterChain filterChain)
+//            throws ServletException, IOException {
+//
+//        String jwt = extractToken(request);
+//        log.debug("Processing JWT token: {}", jwt);
+//
+//        if (jwt != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+//            try {
+//                String username = jwtUtil.extractUsername(jwt);
+//                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+//
+//                if (jwtUtil.validateToken(jwt)) {
+//                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+//                            userDetails,
+//                            null,
+//                            userDetails.getAuthorities());
+//                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+//                    SecurityContextHolder.getContext().setAuthentication(authentication);
+//                    log.debug("Authentication set for user: {}", username);
+//                }
+//            } catch (Exception e) {
+//                log.error("Authentication error: {}", e.getMessage());
+//            }
+//        }
+//
+//        filterChain.doFilter(request, response);
+//    }
+
+    // T9 skrócenie metody
     // wydzielenie różnych funkcjonalności do funkcji
     @Override
     protected void doFilterInternal(
@@ -121,6 +153,34 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return authentication;
     }
 
+//    private String extractToken(HttpServletRequest request) {
+//        String bearerToken = request.getHeader(HttpHeaders.AUTHORIZATION);
+//        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+//            return bearerToken.substring(7);
+//        }
+//
+//        Cookie[] cookies = request.getCookies();
+//        if (cookies != null) {
+//            for (Cookie cookie : cookies) {
+//                if ("jwt_token".equals(cookie.getName())) {
+//                    try {
+//                        String token = URLDecoder.decode(cookie.getValue(), StandardCharsets.UTF_8);
+//                        if (token.startsWith("Bearer ")) {
+//                            return token.substring(7);
+//                        }
+//                        return token;
+//                    } catch (Exception e) {
+//                        log.error("Error decoding token", e);
+//                    }
+//                }
+//            }
+//        }
+//
+//        log.debug("No token found in request");
+//        return null;
+//    }
+
+    // T9 skrócenie metody
     // T9 jedna rola funkcji
     private String extractToken(HttpServletRequest request) {
         String tokenFromHeader = extractTokenFromHeader(request);

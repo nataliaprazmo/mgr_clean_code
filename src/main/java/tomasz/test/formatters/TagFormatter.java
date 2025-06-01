@@ -10,6 +10,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class TagFormatter extends ContentFormatter {
 
+//    protected String processContent(String content) {
+//        // Usuń białe znaki z początku i końca
+//        content = content.trim();
+//
+//        // Zamień spacje na myślniki
+//        content = content.replaceAll("\\s+", "-");
+//
+//        return content;
+//    }
+
     @Override
     protected String processContent(String content) {
         return normalizeTagSpaces(content);
@@ -23,6 +33,16 @@ public class TagFormatter extends ContentFormatter {
         // Zamień spacje na myślniki
         return trimmedContent.replaceAll("\\s+", "-");
     }
+
+//    protected String applyFormatting(String content) {
+//        // Zamień wszystko na małe litery
+//        content = content.toLowerCase();
+//
+//        // Usuń znaki specjalne
+//        content = content.replaceAll("[^a-z0-9\\-]", "");
+//
+//        return content;
+//    }
 
     @Override
     protected String applyFormatting(String content) {

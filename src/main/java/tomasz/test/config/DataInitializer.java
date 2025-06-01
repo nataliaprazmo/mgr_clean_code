@@ -46,6 +46,51 @@ public class DataInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
+//    public void run(String... args) {
+//        // Initialize admin user
+//        if (userService.findByUsername("admin123").isEmpty()) {
+//            String plainPassword = "admin123";
+//            String encodedPassword = passwordEncoder.encode(plainPassword);
+//            log.info("Creating admin user with encoded password: {}", encodedPassword);
+//
+//            // usage L1 Factory 3
+//            UserFactory adminFactory = new AdminUserFactory();
+//            User admin = adminFactory.createUser("admin123", "admin@example.com", encodedPassword);
+//
+//            try {
+//                User savedAdmin = userService.saveUser(admin);
+//                log.info("Created admin user with roles: {} and password hash: {}",
+//                        savedAdmin.getRoles(), savedAdmin.getPassword());
+//            } catch (Exception e) {
+//                log.error("Failed to create admin user", e);
+//            }
+//        } else {
+//            log.debug("Admin user already exists");
+//        }
+//
+//        // Initialize categories
+//        String[] categories = {
+//                "Technology",
+//                "Travel",
+//                "Food & Cooking",
+//                "Health & Fitness",
+//                "Business",
+//                "Personal Development",
+//                "Science",
+//                "Arts & Culture",
+//                "Books & Literature",
+//                "Lifestyle"
+//        };
+//
+//        for (String categoryName : categories) {
+//            if (categoryService.findByName(categoryName).isEmpty()) {
+//                // usage L1 Factory 4
+//                Category category = CategoryFactory.createCategory(categoryName);
+//                categoryService.save(category);
+//            }
+//        }
+//    }
+
     // Poziom L2 - główna metoda publiczna
     // T9 skrócenie metody
     // wydzielenie różnych funkcjonalności do funkcji

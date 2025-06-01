@@ -40,6 +40,53 @@ public class DuplicatePostCommand extends PostCommand implements CommandInvoker.
         this.postId = postId;
     }
 
+//    public void execute() throws CustomException {
+//        originalPost = postService.findById(postId)
+//                .orElseThrow(PostException::notFound);
+//
+//        if (!canEditPost(originalPost)) {
+//            throw PostException.unauthorized();
+//        }
+//
+//        // usage L2 Decorator 3
+//        PostContentFormatter attributionDecorator = new BasePostContentDecorator(
+//                new DefaultPostContentFormatter()) {
+//            @Override
+//            public String format(String content) {
+//                String formattedContent = super.format(content);
+//                return formattedContent + "\n\n---\n*Ten post jest duplikatem oryginalnego postu " +
+//                        "utworzonego przez " + originalPost.getAuthor().getUsername() +
+//                        " w dniu " + originalPost.getCreatedAt() + ".*";
+//            }
+//        };
+//
+//        String attributedContent = attributionDecorator.format(originalPost.getContent());
+//
+//        duplicatedPost = originalPost.clone();
+//        duplicatedPost.setTitle("Copy of " + duplicatedPost.getTitle());
+//        duplicatedPost.setContent(attributedContent);
+//        // usage L5 state
+//        duplicatedPost.setState(new DraftPostState());
+//        duplicatedPost.setStatus(PostStatus.DRAFT);
+//
+//        if (!duplicatedPost.getTitle().startsWith("(Draft)")) {
+//            duplicatedPost.setTitle("(Draft) " + duplicatedPost.getTitle());
+//        }
+//
+//        postService.save(duplicatedPost);
+//
+//        //    usage L3 flyweight
+//        Set<String> tagsToApply = tagNames;
+//        if (tagsToApply == null || tagsToApply.isEmpty()) {
+//            tagsToApply = originalPost.getTags().stream()
+//                    .map(Tag::getName)
+//                    .collect(Collectors.toSet());
+//        }
+//        tagUpdateService.handleTagsUpdate(duplicatedPost.getId(), tagsToApply);
+//
+//        model.addAttribute("message", "Post duplicated successfully");
+//    }
+
     // T9 skrócenie metody
     // wydzielenie różnych funkcjonalności do funkcji
     @Override

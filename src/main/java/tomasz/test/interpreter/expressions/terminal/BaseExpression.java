@@ -12,6 +12,30 @@ import java.util.List;
 public abstract class BaseExpression implements Expression {
     protected final String searchValue;
 
+//    public List<Post> interpret(Context context) {
+//        // Check if we're filtering a single post
+//        if (context.getCurrentPost() != null) {
+//            Post post = context.getCurrentPost();
+//            boolean matches = matchesPost(post);
+//            return matches ? List.of(post) : List.of();
+//        }
+//
+//        // Try to retrieve from cache
+//        String cacheKey = getCacheKey();
+//        if (context.hasCache(cacheKey)) {
+//            return context.getFromCache(cacheKey);
+//        }
+//
+//        // Filter all posts
+//        List<Post> allPosts = context.getPostRepository().findAll();
+//        List<Post> result = allPosts.stream()
+//                .filter(this::matchesPost)
+//                .toList();
+//
+//        context.addToCache(cacheKey, result);
+//        return result;
+//    }
+
     // T9 skrócenie metody
     // wydzielenie różnych funkcjonalności do funkcji
     @Override

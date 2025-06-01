@@ -25,6 +25,11 @@ public class DatabaseLogger implements LogObserver {
 
     public static DatabaseLogger getInstance() {
         if (instance == null) {
+//            synchronized (DatabaseLogger.class) {
+//                if (instance == null) {
+//                    instance = new DatabaseLogger();
+//                }
+//            }
             createInstanceIfNeeded();
         }
         return instance;
@@ -72,6 +77,23 @@ public class DatabaseLogger implements LogObserver {
     }
 
     // wydzielenie różnych funkcjonalności do funkcji
+//    public void exception(String message, Exception exception) {
+//        StringBuilder sb = new StringBuilder();
+//        sb.append(message).append(": ").append(exception.getMessage());
+//
+//        StackTraceElement[] stackTrace = exception.getStackTrace();
+//        if (stackTrace.length > 0) {
+//            sb.append(" | Stack: ");
+//            for (int i = 0; i < Math.min(3, stackTrace.length); i++) {
+//                sb.append(stackTrace[i].toString());
+//                if (i < Math.min(3, stackTrace.length) - 1) {
+//                    sb.append(" <- ");
+//                }
+//            }
+//        }
+//
+//        log(LogLevel.ERROR, sb.toString());
+//    }
     public void exception(String message, Exception exception) {
         String formattedMessage = formatExceptionMessage(message, exception);
         log(LogLevel.ERROR, formattedMessage);
@@ -116,6 +138,21 @@ public class DatabaseLogger implements LogObserver {
     private ResultSet getLogs() throws SQLException {
         return dbConnection.executeQuery("SELECT * FROM logs ORDER BY timestamp DESC");
     }
+
+//    public Set<LogEntry> getLogsAsSet() throws SQLException {
+//        Set<LogEntry> logSet = new java.util.HashSet<>(Set.of()); // Preserves insertion order
+//        try (ResultSet rs = getLogs()) { // Automatically closes the ResultSet
+//            while (rs.next()) {
+//                LogEntry entry = new LogEntry(
+//                        rs.getTimestamp("created_at"),
+//                        rs.getString("event_type"),
+//                        rs.getString("message")
+//                );
+//                logSet.add(entry);
+//            }
+//        }
+//        return logSet;
+//    }
 
     // wydzielenie różnych funkcjonalności do funkcji
     public Set<LogEntry> getLogsAsSet() throws SQLException {

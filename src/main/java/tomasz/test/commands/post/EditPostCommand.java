@@ -40,6 +40,37 @@ public class EditPostCommand extends PostCommand implements CommandInvoker.Resul
         this.tagNames = tagNames;
     }
 
+//    public void execute() throws CustomException {
+//        originalPost = postService.findById(postId)
+//                .orElseThrow(PostException::notFound);
+//
+//        if (!canEditPost(originalPost)) {
+//            throw PostException.unauthorized();
+//        }
+//
+//        // usage L2 Decorator 3
+//        PostContentFormatter emojiFormatter = new EmojiDecorator(new DefaultPostContentFormatter());
+//        String formattedTitle = emojiFormatter.format(updatedPostData.getTitle());
+//        String formattedContent = emojiFormatter.format(updatedPostData.getContent());
+//
+//        // usage L5 state
+//        updatedPost = originalPost.toBuilder()
+//                .title(formattedTitle)
+//                .content(formattedContent)
+//                .category(updatedPostData.getCategory())
+//                .status(originalPost.getStatus())
+//                .build();
+//
+//        if (updatedPost.getState() instanceof DraftPostState &&
+//                !updatedPost.getTitle().startsWith("(Draft)")) {
+//            updatedPost.setTitle("(Draft) " + updatedPost.getTitle());
+//        }
+//
+//        postService.save(updatedPost);
+//        //    usage L3 flyweight
+//        tagUpdateService.handleTagsUpdate(postId, tagNames);
+//    }
+
     // T9 skrócenie metody
     // wydzielenie różnych funkcjonalności do funkcji
     @Override

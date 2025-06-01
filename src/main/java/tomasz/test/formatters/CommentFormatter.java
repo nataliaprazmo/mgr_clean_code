@@ -14,6 +14,14 @@ public class CommentFormatter extends ContentFormatter {
     private static final int TRUNCATED_LENGTH = 997;
     private static final String TRUNCATION_SUFFIX = "...";
 
+//    protected String processContent(String content) {
+//        // Maksymalna długość komentarza
+//        if (content.length() > 1000) {
+//            content = content.substring(0, 997) + "...";
+//        }
+//        return content;
+//    }
+
     @Override
     protected String processContent(String content) {
         return truncateLongContent(content);
@@ -26,6 +34,18 @@ public class CommentFormatter extends ContentFormatter {
         }
         return content;
     }
+
+//    protected String applyFormatting(String content) {
+//        // Przekształca proste emotikony na emoji Unicode
+//        content = content.replace(":)", "😊");
+//        content = content.replace(":(", "😢");
+//        content = content.replace(":D", "😀");
+//
+//        // Podkreśla linki
+//        content = content.replaceAll("(https?://[^\\s]+)", "<a href=\"$1\">$1</a>");
+//
+//        return content;
+//    }
 
     @Override
     protected String applyFormatting(String content) {

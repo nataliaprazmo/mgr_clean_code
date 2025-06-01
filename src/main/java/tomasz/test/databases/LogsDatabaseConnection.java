@@ -47,6 +47,11 @@ public class LogsDatabaseConnection {
     public Connection getConnection() {
         try {
             if (isConnectionClosed()) {
+//                synchronized (this) {
+//                    if (connection == null || connection.isClosed()) {
+//                        connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+//                    }
+//                }
                 reestablishConnection();
             }
         } catch (SQLException e) {

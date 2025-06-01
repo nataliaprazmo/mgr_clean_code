@@ -15,11 +15,27 @@ public class PublishedPostState implements PostState {
         return post;
     }
 
+//    public Post archive(Post post, User user) {
+//        if (post.getAuthor().equals(user) || user.getRoles().contains("ROLE_ADMIN")) {
+//            return post;
+//        }
+//        throw PostException.unauthorized();
+//    }
+
     @Override
     public Post archive(Post post, User user) {
         validateAuthorization(post, user);
         return post;
     }
+
+//    public Post draft(Post post, User user) {
+//        if (post.getAuthor().equals(user) || user.getRoles().contains("ROLE_ADMIN")) {
+//            // Revert to draft by adding "(Draft)" prefix
+//            post.setTitle("(Draft) " + post.getTitle());
+//            return post;
+//        }
+//        throw PostException.unauthorized();
+//    }
 
     @Override
     public Post draft(Post post, User user) {
