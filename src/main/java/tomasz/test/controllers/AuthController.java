@@ -13,10 +13,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.security.JwtUtil;
 
@@ -32,6 +29,25 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+
+    // for frontend verification
+    @GetMapping
+    public ResponseEntity<?> verifyAuth(Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()) {
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            log.debug("Token verification successful for user: {}", userDetails.getUsername());
+
+            return ResponseEntity.ok(Map.of(
+                    "authenticated", true,
+                    "username", userDetails.getUsername(),
+                    "roles", userDetails.getAuthorities()
+            ));
+        }
+
+        log.debug("Token verification failed - user not authenticated");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("authenticated", false));
+    }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpServletResponse response) {

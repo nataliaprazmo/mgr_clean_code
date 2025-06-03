@@ -8,29 +8,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public interface PostService {
-    List<Post> findAll();
-
-    Optional<Post> findById(Long id);
-
-    boolean existsById(Long id);
-
-    Post save(Post post);
-
-    void deleteById(Long id);
-
-    List<Post> findByCategory(Long categoryId);
-
-    List<Post> findByUserAndStatus(User user, PostStatus status);
-
-    List<Post> findAllByAuthor(User author);
-
-    List<Post> findRecentPosts(int limit);
-
-    long count();
-
-    //    usage L3 flyweight
-    Post addTagsToPost(Long postId, Set<String> tagNames);
-
-    Post updatePostTags(Long postId, Set<String> tagNames);
+//t8 zasady3 - Zaktualizowany interfejs łączący segregowane interfejsy postów
+/**
+ * Interfejs łączący wszystkie funkcjonalności związane z postami
+ * Implementacja zasady segregacji interfejsów (ISP)
+ */
+public interface PostService extends PostReader, PostWriter, PostTagManager {
+    // Interfejs ten łączy funkcjonalności segregowanych interfejsów
+    // Klienci mogą zależeć tylko od interfejsów, których potrzebują
 }
+// end t8 zasady3

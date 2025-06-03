@@ -27,6 +27,16 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addViewController("/error").setViewName("error");
     }
 
+//    public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
+//        registry.addResourceHandler("/static/**")
+//                .addResourceLocations("classpath:/static/");
+//        registry.addResourceHandler("/css/**")
+//                .addResourceLocations("classpath:/static/css/");
+//        registry.addResourceHandler("/js/**")
+//                .addResourceLocations("classpath:/static/js/");
+//        registry.addResourceHandler("/images/**")
+//                .addResourceLocations("classpath:/static/images/");
+//    }
     @Override
     public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
         configureResourceHandlers(registry);

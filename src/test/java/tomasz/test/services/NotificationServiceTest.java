@@ -3,22 +3,19 @@ package tomasz.test.services;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tomasz.test.models.Notification;
 import tomasz.test.models.enums.NotificationEvent;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.NotificationRepository;
+import tomasz.test.repositories.notification.NotificationRepository;
 import tomasz.test.services.impl.NotificationServiceImpl;
 import tomasz.test.strategies.EmailNotificationStrategy;
 import tomasz.test.strategies.InAppNotificationStrategy;
-import tomasz.test.strategies.NotificationStrategy;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;

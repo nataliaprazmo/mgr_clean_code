@@ -13,6 +13,11 @@ public class AuthorExpression extends BaseExpression {
         return "author:" + searchValue;
     }
 
+//    protected boolean matchesPost(Post post) {
+//        return post.getAuthor() != null &&
+//                post.getAuthor().getUsername().toLowerCase().contains(searchValue.toLowerCase());
+//    }
+
     @Override
     protected boolean matchesPost(Post post) {
         return hasAuthor(post) && authorNameMatches(post);

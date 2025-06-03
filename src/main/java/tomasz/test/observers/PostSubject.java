@@ -14,6 +14,13 @@ public class PostSubject {
     private final Post post;
     private List<PostObserver> observers = new ArrayList<>();
 
+//    public PostSubject(Post post, NotificationService notificationService) {
+//        this.post = post;
+//        post.getComments().forEach(comment -> {
+//            observers.add( new PostObserver (comment.getAuthor(), notificationService));
+//        });
+//    }
+
     public PostSubject(Post post, NotificationService notificationService) {
         this.post = post;
         initializeObservers(notificationService);
@@ -21,9 +28,6 @@ public class PostSubject {
 
     // wydzielenie różnych funkcjonalności do funkcji
     private void initializeObservers(NotificationService notificationService) {
-        // Było: post.getComments().forEach(comment -> {
-        //     observers.add(new PostObserver(comment.getAuthor(), notificationService));
-        // });
         for (CommentComponent comment : post.getComments()) {
             addObserverForComment((Comment) comment, notificationService);
         }

@@ -58,6 +58,20 @@ public class JwtUtil {
                 .parseClaimsJws(token.trim());
     }
 
+//    public String extractUsername(String token) {
+//        try {
+//            return Jwts.parserBuilder()
+//                    .setSigningKey(getSigningKey())
+//                    .build()
+//                    .parseClaimsJws(token.trim())
+//                    .getBody()
+//                    .getSubject();
+//        } catch (Exception e) {
+//            log.error("Error extracting username from token", e);
+//            return null;
+//        }
+//    }
+
     // T9 jedna rola funkcji
     public String extractUsername(String token) {
         try {

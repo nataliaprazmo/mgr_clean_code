@@ -16,6 +16,17 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     private static final String LOGIN_PATH = "/login";
     private static final String UNAUTHORIZED_MESSAGE = "Unauthorized";
 
+//    public void commence(HttpServletRequest request, HttpServletResponse response,
+//                         AuthenticationException authException) throws IOException, ServletException {
+//        // Check if it's an API request
+//        if (request.getRequestURI().startsWith("/api/")) {
+//            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+//        } else {
+//            // Redirect to login page for web requests
+//            response.sendRedirect("/login");
+//        }
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,

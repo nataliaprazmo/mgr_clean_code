@@ -31,6 +31,7 @@ public class EmojiDecorator extends BasePostContentDecorator {
     }
 
     private Map<String, String> initializeEmojiMap() {
+//        Map<String, String> map = new HashMap<>(10);
         Map<String, String> map = new HashMap<>(INITIAL_EMOJI_MAP_CAPACITY);
         // Popularne skróty emoji i ich reprezentacje HTML
         map.put(":smile:", "😊");

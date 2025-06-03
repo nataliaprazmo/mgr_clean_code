@@ -9,14 +9,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.userRepository.UserRepository;
+import tomasz.test.repositories.user.UserRepository;
 import tomasz.test.services.impl.UserServiceImpl;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,6 +52,8 @@ class UserServiceTest {
         adminUser.setRoles(new HashSet<>(Set.of("ROLE_USER", "ROLE_ADMIN")));
 
         allUsers = Arrays.asList(user, adminUser);
+
+        userService = new UserServiceImpl(userRepository, passwordSer)
     }
 
     @Test

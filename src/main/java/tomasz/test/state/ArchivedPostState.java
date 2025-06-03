@@ -9,6 +9,15 @@ public class ArchivedPostState implements PostState {
     private static final String DRAFT_PREFIX = "(Draft) ";
     private static final String ADMIN_ROLE = "ROLE_ADMIN";
 
+//    public Post publish(Post post, User user) {
+//        if (post.getAuthor().equals(user) || user.getRoles().contains("ROLE_ADMIN")) {
+//            // Remove "(Draft)" prefix if it exists
+//            post.setTitle(post.getTitle().replace("(Draft) ", ""));
+//            return post;
+//        }
+//        throw PostException.unauthorized();
+//    }
+
     @Override
     public Post publish(Post post, User user) {
         validateAuthorization(post, user);
@@ -20,6 +29,17 @@ public class ArchivedPostState implements PostState {
         // Już zarchiwizowany
         return post;
     }
+
+//    public Post draft(Post post, User user) {
+//        if (post.getAuthor().equals(user) || user.getRoles().contains("ROLE_ADMIN")) {
+//            // Ensure "(Draft)" prefix
+//            if (!post.getTitle().startsWith("(Draft) ")) {
+//                post.setTitle("(Draft) " + post.getTitle());
+//            }
+//            return post;
+//        }
+//        throw PostException.unauthorized();
+//    }
 
     @Override
     public Post draft(Post post, User user) {

@@ -22,24 +22,44 @@ public class DisplayVisitor implements CommentVisitor {
 
     @Override
     public void visit(Comment comment) {
-        buildCommentHtml(comment, COMMENT_CSS_CLASS, COMMENT_ICON, COMMENT_ACTION);
+//        buildCommentHtml(comment, COMMENT_CSS_CLASS, COMMENT_ICON, COMMENT_ACTION);
+        buildCommentHtml(comment, false);
     }
 
     @Override
     public void visit(CommentReply reply) {
-        buildCommentHtml(reply, REPLY_CSS_CLASS, REPLY_ICON, REPLY_ACTION);
+//        buildCommentHtml(reply, REPLY_CSS_CLASS, REPLY_ICON, REPLY_ACTION);
+        buildCommentHtml(reply, true);
     }
 
     public String getHtmlOutput() {
         return htmlBuilder.toString();
     }
 
+//    private void buildCommentHtml(CommentComponent comment, String cssClass, String icon, String action) {
+//        String editedIcon = comment.isEdited() ? "✏️" + icon : icon;
+//        String editInfo = getEditInfo(comment);
+//
+//        htmlBuilder.append("<div class='").append(cssClass).append(" mb-2'>")
+//                .append(editedIcon)
+//                .append("<strong>").append(comment.getAuthor().getUsername()).append("</strong>")
+//                .append(" ").append(action).append(" on ")
+//                .append("<span class='text-muted'>").append(comment.getCreatedAt().format(DATE_FORMAT)).append("</span>")
+//                .append("<span class='text-muted'>").append(editInfo).append("</span>")
+//                .append("</div>");
+//    }
+
     // wydzielenie różnych funkcjonalności do funkcji
-    private void buildCommentHtml(CommentComponent comment, String cssClass, String icon, String action) {
+    // T9 max 3 argumenty
+//    private void buildCommentHtml(CommentComponent comment, String cssClass, String icon, String action) {
+    private void buildCommentHtml(CommentComponent comment, boolean isReply) {
         // Wyrzucamy wyjątek, jeśli komentarz jest null
         if (comment == null) {
             throw new IllegalArgumentException("Comment cannot be null");
         }
+        String icon = isReply ? REPLY_ICON : COMMENT_ICON;
+        String cssClass = isReply ? REPLY_CSS_CLASS : COMMENT_CSS_CLASS;
+        String action = isReply ? REPLY_ACTION : COMMENT_ACTION;
 
         String displayIcon = createDisplayIcon(comment, icon);
         String editInfo = createEditInfo(comment);

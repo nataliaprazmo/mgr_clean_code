@@ -9,18 +9,18 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import tomasz.test.models.post.Post;
 import tomasz.test.models.enums.PostStatus;
+import tomasz.test.models.post.Post;
 import tomasz.test.models.tag.Tag;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.postRepository.PostRepository;
+import tomasz.test.repositories.post.PostRepository;
 import tomasz.test.services.impl.PostServiceImpl;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -119,11 +119,11 @@ public class PostServiceTest {
         // Arrange
         Set<String> newTagNames = Set.of("updated", "tags");
         testPost.getTags().addAll(testTags);
-        
+
         Post updatedPost = new Post();
         updatedPost.setId(1L);
         updatedPost.setTitle("Test Post");
-        
+
         when(postRepository.findById(1L)).thenReturn(Optional.of(testPost));
         when(tagService.getOrCreateTags(newTagNames)).thenReturn(new HashSet<>());
         when(postRepository.save(any(Post.class))).thenReturn(updatedPost);

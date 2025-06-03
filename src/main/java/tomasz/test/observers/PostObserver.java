@@ -20,12 +20,34 @@ public class PostObserver {
         this.notificationService = notificationService;
     }
 
+//    void update(Post post, Comment comment){
+//        if (post.getAuthor() == observer) {
+//            return;
+//        }
+//
+//        if (comment.getAuthor() == observer) {
+//            return;
+//        }
+//
+//        Notification notification = Notification.builder()
+//                .recipient(observer)
+//                .type(NotificationEvent.COMMENT_ADDED)
+//                .message(String.format("%s commented on post interesting you", comment.getAuthor().getUsername()))
+//                .read(false)
+//                .referenceId(post.getId())
+//                .build();
+//
+//        notificationService.save(notification);
+//    };
+
     // wydzielenie różnych funkcjonalności do funkcji
     void update(Post post, Comment comment) {
         if (shouldSkipNotification(post, comment)) {
             return;
         }
 
+        boolean isRead = false;
+//        Notification notification = createCommentNotification(observer, comment, post.getId(), isRead);
         Notification notification = createCommentNotification(observer, comment, post.getId());
         notificationService.save(notification);
     }
@@ -46,6 +68,8 @@ public class PostObserver {
     }
 
     // T9 jedna rola funkcji
+    // T9 max 3 argumenty
+//    private Notification createCommentNotification(User recipient, Comment comment, Long postId, boolean isRead) {
     private Notification createCommentNotification(User recipient, Comment comment, Long postId) {
         String message = formatNotificationMessage(comment.getAuthor().getUsername());
 
@@ -53,6 +77,7 @@ public class PostObserver {
                 .recipient(recipient)
                 .type(NotificationEvent.COMMENT_ADDED)
                 .message(message)
+//                .read(isRead)
                 .read(false)
                 .referenceId(postId)
                 .build();

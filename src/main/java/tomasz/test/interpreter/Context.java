@@ -16,6 +16,7 @@ public class Context {
     private final PostRepository postRepository;
     // T9 wyeliminowanie magicznej liczby
     private static final int INITIAL_CACHE_CAPACITY = 16;
+    //  private final Map<String, List<Post>> cache = new HashMap<>(16);
     private final Map<String, List<Post>> cache = new HashMap<>(INITIAL_CACHE_CAPACITY);
     @Getter
     @Setter
@@ -36,6 +37,12 @@ public class Context {
     public boolean hasCache(String key) {
         return cache.containsKey(key);
     }
+
+//    public boolean evaluateForPost(Expression expression, Post post) {
+//        this.currentPost = post;
+//        List<Post> result = expression.interpret(this);
+//        return result.contains(post);
+//    }
 
     // check if expression mathes single post
     // wydzielenie różnych funkcjonalności do funkcji
