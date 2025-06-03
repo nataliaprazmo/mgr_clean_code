@@ -2,15 +2,11 @@ package tomasz.test.controllers;
 
 import org.springframework.ui.Model;
 import tomasz.test.exceptions.CustomException;
-import tomasz.test.exceptions.PostException;
 import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
 import tomasz.test.observers.LogObserver;
 import tomasz.test.observers.LogSubject;
-import tomasz.test.services.LoggingService;
-
-import org.springframework.security.core.Authentication;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -2,6 +2,7 @@ package tomasz.test.services.impl;
 
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import tomasz.test.models.Notification;
 import tomasz.test.models.user.User;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 // needed for L4 mediator
+@Primary
 @Service
 public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;

@@ -1,6 +1,7 @@
 package tomasz.test.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import tomasz.test.interpreter.Context;
 import tomasz.test.interpreter.expressions.Expression;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 //t8 zasady1 - Base content filter service with LSP support
 // usage L4 interpreter
+@Primary
 @Service
 @RequiredArgsConstructor
 public class ContentFilterServiceImpl implements ContentFilterService {

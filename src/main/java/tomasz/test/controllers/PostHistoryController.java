@@ -1,11 +1,16 @@
 package tomasz.test.controllers;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
+import tomasz.test.exceptions.UserException;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
 import tomasz.test.services.PostHistoryService;
@@ -19,24 +24,24 @@ import tomasz.test.services.UserService;
 @Controller
 @RequestMapping("/posts/history")
 public class PostHistoryController extends BaseController {
-    
+
     private final PostService postService;
     private final PostHistoryService postHistoryService;
     private final UserService userService;
 
     public PostHistoryController(
             PostService postService,
-            PostHistoryService postHistoryService,
+            @Qualifier("postHistoryServiceImpl") PostHistoryService postHistoryService,
             UserService userService) {
         this.postService = postService;
         this.postHistoryService = postHistoryService;
         this.userService = userService;
     }
-    
+
     @GetMapping("/{id}")
     public String viewPostHistory(@PathVariable Long id, Model model, Authentication authentication) {
         try {
-            User user = userService.findByUsername(authentication.getName());
+            User user = userService.findByUsername(authentication.getName()).orElseThrow(UserException::notFound);
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
 
@@ -61,7 +66,7 @@ public class PostHistoryController extends BaseController {
             Authentication authentication,
             Model model) {
         try {
-            User user = userService.findByUsername(authentication.getName());
+            User user = userService.findByUsername(authentication.getName()).orElseThrow(UserException::notFound);
             Post post = postService.findById(id)
                     .orElseThrow(PostException::notFound);
 
@@ -72,7 +77,7 @@ public class PostHistoryController extends BaseController {
             boolean restored = postHistoryService.restoreState(post, versionIndex);
 
             if (restored) {
-                notifyObservers("Post restored to version " + versionIndex + " for post ID: " + id + 
+                notifyObservers("Post restored to version " + versionIndex + " for post ID: " + id +
                         " by user: " + authentication.getName());
                 model.addAttribute("message", "Post restored to previous version successfully");
             } else {
