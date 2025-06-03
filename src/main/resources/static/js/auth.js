@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const token = localStorage.getItem('jwt_token');
     if (token) {
         // Verify token is still valid
-        fetch('/api/auth/verify', {
+        fetch('/api/auth', {
             method: 'GET',
             headers: {
                 'Authorization': token

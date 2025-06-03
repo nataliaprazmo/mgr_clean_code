@@ -127,7 +127,7 @@ public class CommentController {
     public String addReplyForm(@PathVariable Long commentId, Model model) {
         model.addAttribute("reply", new CommentReply());
         model.addAttribute("commentId", commentId);
-        return "comments/reply-form";
+        return "posts/post-detail";
     }
 
     @PostMapping("/{commentId}/replies/add")
@@ -138,8 +138,9 @@ public class CommentController {
             Authentication authentication,
             Model model) {
         if (bindingResult.hasErrors()) {
+            populateCommentsModel(postId, model);
             model.addAttribute("commentId", commentId);
-            return "comments/reply-form";
+            return "posts/post-detail";
         }
 
         try {
@@ -154,10 +155,26 @@ public class CommentController {
                     post);
             return "redirect:/posts/" + postId;
         } catch (Exception e) {
+            populateCommentsModel(postId, model);
             model.addAttribute("error", e.getMessage());
             model.addAttribute("commentId", commentId);
-            return "comments/reply-form";
+            return "posts/post-detail";
         }
+    }
+
+    private void populateCommentsModel(Long postId, Model model) {
+        List<CommentComponent> comments = commentService.findByPost(postId);
+
+        // usage L5 visitor
+        StatisticsVisitor statsVisitor = new StatisticsVisitor();
+        commentService.acceptVisitorForPost(postId, statsVisitor);
+
+        DisplayVisitor displayVisitor = new DisplayVisitor();
+        commentService.acceptVisitorForPost(postId, displayVisitor);
+
+        model.addAttribute("comments", comments);
+        model.addAttribute("commentDisplays", displayVisitor.getHtmlOutput());
+        model.addAttribute("stats", statsVisitor);
     }
 
     @GetMapping("/{commentId}/edit")
@@ -180,8 +197,8 @@ public class CommentController {
 
         try {
             // usage L5 visitor
-            EditVisitor visitor = new EditVisitor(commentForm);
-            commentService.acceptVisitor(commentId, visitor);
+//            EditVisitor visitor = new EditVisitor(commentForm);
+//            commentService.acceptVisitor(commentId, visitor);
             Comment comment = commentService.findCommentById(commentId);
 
             commentService.updateCommentContent(commentId, comment.getContent());
@@ -200,8 +217,8 @@ public class CommentController {
                         .read(false)
                         .build();
 
-                // Używamy strategii EMAIL dla powiadomień o edycji
-                notificationService.sendNotification(post.getAuthor(), notification, "EMAIL");
+                // Używamy strategii IN_APP dla powiadomień o edycji
+                notificationService.sendNotification(post.getAuthor(), notification, "IN_APP");
             }
 
             return "redirect:/posts/" + postId;

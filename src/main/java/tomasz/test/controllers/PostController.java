@@ -730,6 +730,6 @@ public class PostController implements LogSubject {
         model.addAttribute("statuses", PostStatus.getStatuses());
 
         log.info("list posts");
-        return "user/posts";
+        return "/user/posts";
     }
 }
