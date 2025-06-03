@@ -11,14 +11,14 @@ import tomasz.test.interpreter.expressions.Expression;
 import tomasz.test.interpreter.query.QueryParser;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.user.User;
-import tomasz.test.repositories.postRepository.PostRepository;
+import tomasz.test.repositories.post.PostRepository;
 import tomasz.test.services.impl.ContentFilterServiceImpl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
