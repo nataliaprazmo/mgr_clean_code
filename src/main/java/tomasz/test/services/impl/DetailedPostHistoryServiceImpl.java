@@ -4,9 +4,9 @@ import org.springframework.stereotype.Service;
 import tomasz.test.memento.DetailedPostMemento;
 import tomasz.test.memento.PostMemento;
 import tomasz.test.models.post.Post;
+import tomasz.test.services.MementoCreator;
 import tomasz.test.services.MementoManager;
-import tomasz.test.services.PostService;
-import tomasz.test.services.TagUpdateService;
+import tomasz.test.services.StateRestorer;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -15,8 +15,8 @@ import java.util.Set;
 @Service
 public class DetailedPostHistoryServiceImpl extends PostHistoryServiceImpl {
 
-    public DetailedPostHistoryServiceImpl(PostService postService, TagUpdateService tagUpdateService, MementoManager mementoManager) {
-        super(postService, tagUpdateService, mementoManager);
+    public DetailedPostHistoryServiceImpl(MementoManager mementoManager, MementoCreator mementoCreator, StateRestorer stateRestorer) {
+        super(mementoManager, mementoCreator, stateRestorer);
     }
 
     @Override

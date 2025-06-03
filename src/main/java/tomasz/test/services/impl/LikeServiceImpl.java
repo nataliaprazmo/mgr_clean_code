@@ -13,8 +13,8 @@ import tomasz.test.services.ReactionProcessor;
 
 import javax.annotation.PostConstruct;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
@@ -90,6 +90,9 @@ public class LikeServiceImpl implements LikeService {
             throw new IllegalArgumentException("Dislikes are not allowed");
         }
 
+        Post post = like.getPost();
+        User user = like.getUser();
+
         // Sprawdzenie czy użytkownik może reagować na własne posty
         if (post.getAuthor().getId().equals(user.getId()) &&
                 !reactionConfig.getOrDefault("allowSelfReactions", false)) {
@@ -101,9 +104,9 @@ public class LikeServiceImpl implements LikeService {
 
         Optional<Like> existingLike = likeValidationService.findExistingLike(post.getId(), user.getId());
 
-        // Deleguj przetwarzanie reakcji do wybranego procesora
-        return processor.processReaction(like);
-        // end t7 zasady2
+//        // Deleguj przetwarzanie reakcji do wybranego procesora
+//        return processor.processReaction(like);
+//        // end t7 zasady2
         // t7 zasady3: Wybór odpowiedniej funkcji obsługi na podstawie scenariusza
         if (existingLike.isPresent()) {
             Like existingLikeObj = existingLike.get();

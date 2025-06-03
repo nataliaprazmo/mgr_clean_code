@@ -5,7 +5,11 @@ import org.springframework.stereotype.Service;
 import tomasz.test.models.user.User;
 import tomasz.test.repositories.user.UserRepository;
 import tomasz.test.services.PasswordService;
+import tomasz.test.services.UserInitializer;
 import tomasz.test.services.UserRoleService;
+import tomasz.test.services.UserValidator;
+
+import java.util.List;
 
 //t8 zasady1 - Admin user service implementation
 @Service
@@ -14,8 +18,10 @@ public class AdminUserServiceImpl extends UserServiceImpl {
     public AdminUserServiceImpl(UserRepository userRepository,
                                 PasswordService passwordService,
                                 UserRoleService userRoleService,
+                                List<UserValidator> validatorBeans,
+                                UserInitializer userInitializer,
                                 PasswordEncoder passwordEncoder) {
-        super(userRepository, passwordService, userRoleService, passwordEncoder);
+        super(userRepository, passwordService, userRoleService, validatorBeans, userInitializer, passwordEncoder);
     }
 
     @Override

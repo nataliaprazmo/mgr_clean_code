@@ -2,9 +2,9 @@ package tomasz.test.services.impl;
 
 import org.springframework.stereotype.Service;
 import tomasz.test.memento.PostMemento;
+import tomasz.test.services.MementoCreator;
 import tomasz.test.services.MementoManager;
-import tomasz.test.services.PostService;
-import tomasz.test.services.TagUpdateService;
+import tomasz.test.services.StateRestorer;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -17,10 +17,8 @@ import java.util.zip.GZIPOutputStream;
 @Service
 public class CompressedPostHistoryServiceImpl extends PostHistoryServiceImpl {
 
-    public CompressedPostHistoryServiceImpl(PostService postService,
-                                            TagUpdateService tagUpdateService,
-                                            MementoManager mementoManager) {
-        super(postService, tagUpdateService, mementoManager);
+    public CompressedPostHistoryServiceImpl(MementoManager mementoManager, MementoCreator mementoCreator, StateRestorer stateRestorer) {
+        super(mementoManager, mementoCreator, stateRestorer);
     }
 
     @Override
