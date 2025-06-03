@@ -3,6 +3,10 @@ src/main/java/tomasz/test/
 ├── adapters
     ├── LoggerAdapter.java
     └── SpringJwtConfigAdapter.java
+├── aspects
+    ├── NonUnicodeCredentialsAspect.java
+    ├── RepositoryPerformanceAspect.java
+    └── UserGetterLoggingAspect.java
 ├── commands
     ├── Command.java
     ├── CommandInvoker.java
@@ -12,9 +16,12 @@ src/main/java/tomasz/test/
     │   ├── EditPostCommand.java
     │   └── PostCommand.java
 ├── config
+    ├── AopConfig.java
     ├── ApplicationConfig.java
+    ├── AspectConfig.java
     ├── DataInitializer.java
     ├── DatabaseConfig.java
+    ├── DependencyInversionConfig.java
     ├── MediatorConfig.java
     ├── SearchConfig.java
     ├── SpringJwtConfig.java
@@ -44,10 +51,13 @@ src/main/java/tomasz/test/
     ├── EmojiDecorator.java
     ├── MarkdownDecorator.java
     └── PostContentFormatter.java
+├── directory_structure.txt
 ├── exceptions
     ├── AdminException.java
     ├── CategoryException.java
+    ├── CommandException.java
     ├── CustomException.java
+    ├── DatabaseException.java
     ├── LikeOperationException.java
     ├── LoginException.java
     ├── PostException.java
@@ -55,6 +65,16 @@ src/main/java/tomasz/test/
     └── UserException.java
 ├── facade
     └── ContentManagementFacade.java
+├── factory
+    ├── AdminUserFactory.java
+    ├── CategoryFactory.java
+    ├── StandardUserFactory.java
+    ├── TagFlyweightFactory.java
+    └── UserFactory.java
+├── formatters
+    ├── CommentFormatter.java
+    ├── ContentFormatter.java
+    └── TagFormatter.java
 ├── interpreter
     ├── Context.java
     ├── expressions
@@ -73,33 +93,33 @@ src/main/java/tomasz/test/
     └── query
     │   └── QueryParser.java
 ├── loggers
+    ├── AbstractLoggingSystem.java
     ├── DatabaseLogger.java
+    ├── DatabaseLoggerSystem.java
     ├── LogLevel.java
-    └── Logger.java
+    ├── Logger.java
+    └── LoggingSystem.java
 ├── mediator
     ├── NotificationMediator.java
     └── NotificationMediatorImpl.java
 ├── memento
+    ├── DetailedPostMemento.java
     └── PostMemento.java
 ├── models
-    ├── Category.java
     ├── Like.java
     ├── Notification.java
-    ├── categoriesGroup
+    ├── category
+    │   ├── Category.java
     │   ├── CategoryComponent.java
     │   └── CategoryGroup.java
-    ├── comments
+    ├── comment
     │   ├── Comment.java
     │   ├── CommentComponent.java
     │   ├── CommentEditDTO.java
     │   └── CommentReply.java
     ├── enums
-    │   └── NotificationEvent.java
-    ├── factories
-    │   ├── AdminUserFactory.java
-    │   ├── CategoryFactory.java
-    │   ├── StandardUserFactory.java
-    │   └── UserFactory.java
+    │   ├── NotificationEvent.java
+    │   └── PostStatus.java
     ├── logEntry
     │   ├── LogEntry.java
     │   ├── LogEntryCollection.java
@@ -107,18 +127,20 @@ src/main/java/tomasz/test/
     ├── post
     │   ├── Post.java
     │   ├── PostCollection.java
-    │   ├── PostIterator.java
-    │   └── PostStatus.java
-    ├── tags
+    │   └── PostIterator.java
+    ├── tag
     │   ├── Tag.java
     │   ├── TagComponent.java
-    │   ├── TagFlyweightFactory.java
     │   ├── TagGroup.java
     │   └── TagPoolInitializer.java
     └── user
     │   ├── User.java
     │   ├── UserCollection.java
     │   └── UserIterator.java
+├── notification
+    ├── EmailNotificationProvider.java
+    ├── InAppNotificationProvider.java
+    └── NotificationProvider.java
 ├── observers
     ├── LogObserver.java
     ├── LogSubject.java
@@ -130,18 +152,22 @@ src/main/java/tomasz/test/
     ├── RenderingImplementation.java
     └── SanitizedHtmlRenderer.java
 ├── repositories
-    ├── CommentRepository.java
-    ├── LikeRepository.java
-    ├── NotificationRepository.java
-    ├── TagRepository.java
-    ├── categoryRepository
+    ├── category
     │   └── CategoryRepository.java
-    ├── postRepository
+    ├── comment
+    │   └── CommentRepository.java
+    ├── like
+    │   └── LikeRepository.java
+    ├── notification
+    │   └── NotificationRepository.java
+    ├── post
     │   ├── CustomPostRepository.java
     │   ├── PostCacheProxy.java
     │   ├── PostRepository.java
     │   └── PostRepositoryImple.java
-    └── userRepository
+    ├── tag
+    │   └── TagRepository.java
+    └── user
     │   ├── CustomUserRepository.java
     │   ├── UserCacheProxy.java
     │   ├── UserRepository.java
@@ -154,7 +180,9 @@ src/main/java/tomasz/test/
     ├── JwtUtil.java
     └── SecurityConfig.java
 ├── services
+    ├── AbstractNotificationService.java
     ├── CategoryService.java
+    ├── CommentFormatterService.java
     ├── CommentService.java
     ├── ContentFilterService.java
     ├── LikeService.java
@@ -164,20 +192,28 @@ src/main/java/tomasz/test/
     ├── PostService.java
     ├── RecommendationService.java
     ├── SearchService.java
+    ├── TagFormatterService.java
     ├── TagService.java
     ├── TagUpdateService.java
     ├── UserService.java
     └── impl
+    │   ├── AdminUserServiceImpl.java
     │   ├── CategoryServiceImpl.java
     │   ├── CommentServiceImpl.java
+    │   ├── CompressedPostHistoryServiceImpl.java
     │   ├── ContentFilterServiceImpl.java
+    │   ├── DetailedPostHistoryServiceImpl.java
+    │   ├── EnhancedNotificationServiceImpl.java
+    │   ├── EnhancedPostBackupServiceImpl.java
     │   ├── LikeServiceImpl.java
     │   ├── NotificationServiceImpl.java
+    │   ├── ParameterizedContentFilterServiceImpl.java
     │   ├── PostBackupServiceImpl.java
     │   ├── PostHistoryServiceImpl.java
     │   ├── PostServiceImpl.java
     │   ├── RecommendationServiceImpl.java
     │   ├── SearchServiceImpl.java
+    │   ├── StandardUserServiceImpl.java
     │   ├── TagServiceImpl.java
     │   ├── TagUpdateServiceImpl.java
     │   └── UserServiceImpl.java
@@ -186,6 +222,10 @@ src/main/java/tomasz/test/
     ├── DraftPostState.java
     ├── PostState.java
     └── PublishedPostState.java
+├── storage
+    ├── AbstractStorageService.java
+    ├── InMemoryStorageService.java
+    └── StorageService.java
 ├── strategies
     ├── EmailNotificationStrategy.java
     ├── InAppNotificationStrategy.java
@@ -193,6 +233,7 @@ src/main/java/tomasz/test/
 ├── utils
     ├── IterableCollection.java
     └── Prototype.java
+├── validators
 └── visitor
     ├── CommentVisitor.java
     ├── DisplayVisitor.java
@@ -201,7 +242,11 @@ src/main/java/tomasz/test/
 
 src/test/java/tomasz/test/
 └── services
-    └── LikeServiceTest.java
+    ├── ContentFilterServiceTest.java
+    ├── LikeServiceTest.java
+    ├── NotificationServiceTest.java
+    ├── PostServiceTest.java
+    └── UserServiceTest.java
 
 src/main/resources/
 ├── application.properties

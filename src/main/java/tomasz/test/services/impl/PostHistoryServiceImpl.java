@@ -13,13 +13,16 @@ import tomasz.test.services.TagUpdateService;
 import java.util.*;
 import java.util.stream.Collectors;
 
-// start L4 Memento 2
+//t8 zasady1 - Base post history service with LSP support
 @Service
 @RequiredArgsConstructor
 public class PostHistoryServiceImpl implements PostHistoryService {
     private final PostService postService;
     private final TagUpdateService tagUpdateService;
     private final MementoManager mementoManager;
+
+    // Mapa przechowująca historię wersji postów (w praktyce powinno być zapisywane w bazie danych)
+    protected final Map<Long, List<PostMemento>> postHistory = new HashMap<>();
 
     // t7 zasady3: Mapa konfiguracji sterującej zachowaniem historii postów
     private final Map<String, Object> historyConfig = new HashMap<>();
@@ -37,10 +40,7 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         // Limit długości zawartości w historii (0 = bez limitu)
         historyConfig.put("contentMaxLength", 10000);
     }
-    // end t7 zasady3
 
-    // t7 zasady1: Klasa odpowiedzialna tylko za operacje na historii postów,
-    // deleguje zarządzanie memento
     @Override
     public void saveState(Post post, String username) {
         Long postId = post.getId();
@@ -56,15 +56,11 @@ public class PostHistoryServiceImpl implements PostHistoryService {
                     .collect(Collectors.toSet());
         }
 
-        // Utwórz obiekt memento
-        PostMemento memento = new PostMemento(
-                postId,
-                trackedFields.contains("title") ? post.getTitle() : null,
-                trackedFields.contains("content") ? limitContentLength(post.getContent()) : null,
-                trackedFields.contains("category") ? post.getCategory() : null,
-                trackedFields.contains("tags") ? tagNames : null,
-                trackedFields.contains("status") ? post.getStatus() : null,
-                username);
+        // Create memento using template method
+        PostMemento memento = createMemento(post, tagNames, username);
+
+        // Dodaj do historii
+        saveMemento(postId, memento);
 
         // Delegacja odpowiedzialności do MementoManager
         mementoManager.addMemento(memento);
@@ -75,7 +71,23 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         }
     }
 
-    // t7 zasady3: Metoda do ograniczenia długości zawartości
+    protected PostMemento createMemento(Post post, Set<String> tagNames, String username) {
+        List<String> trackedFields = (List<String>) historyConfig.get("trackedFields");
+
+        return new PostMemento(
+                post.getId(),
+                trackedFields.contains("title") ? post.getTitle() : null,
+                trackedFields.contains("content") ? limitContentLength(post.getContent()) : null,
+                trackedFields.contains("category") ? post.getCategory() : null,
+                trackedFields.contains("tags") ? tagNames : null,
+                trackedFields.contains("status") ? post.getStatus() : null,
+                username);
+    }
+
+    protected void saveMemento(Long postId, PostMemento memento) {
+        postHistory.computeIfAbsent(postId, k -> new ArrayList<>()).add(memento);
+    }
+
     private String limitContentLength(String content) {
         Integer maxLength = (Integer) historyConfig.get("contentMaxLength");
         if (maxLength > 0 && content != null && content.length() > maxLength) {
@@ -84,29 +96,24 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         return content;
     }
 
-    // t7 zasady3: Metoda do czyszczenia historii zgodnie z konfiguracją
     private void cleanupHistoryIfNeeded(Long postId) {
         int maxVersions = (Integer) historyConfig.get("maxVersions");
         List<PostMemento> history = mementoManager.getMementos(postId);
 
         if (history.size() > maxVersions) {
-            // Jeśli to implementacja posiada tę funkcję, usuwamy najstarsze wersje
-            // W przeciwnym razie czyścimy całą historię i dodajemy tylko najnowsze wersje
             mementoManager.clearMementos(postId);
-
-            // Zapisz tylko najnowsze wersje (od najnowszej do najstarszej)
             List<PostMemento> latestVersions = history.subList(history.size() - maxVersions, history.size());
             for (PostMemento m : latestVersions) {
                 mementoManager.addMemento(m);
             }
         }
     }
-    // end t7 zasady3
 
     @Override
     public boolean restoreState(Post post, int versionIndex) {
         Long postId = post.getId();
-        PostMemento memento = mementoManager.getMemento(postId, versionIndex);
+        List<PostMemento> history = getHistoryForPost(postId);
+        PostMemento memento = loadMemento(history, versionIndex);
 
         if (memento == null) {
             return false;
@@ -115,7 +122,6 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         // t7 zasady3: Przywracanie tylko tych pól, które są skonfigurowane do śledzenia
         List<String> trackedFields = (List<String>) historyConfig.get("trackedFields");
 
-        // Przywróć stan posta dla śledzonych pól
         if (trackedFields.contains("title") && memento.getTitle() != null) {
             post.setTitle(memento.getTitle());
         }
@@ -131,17 +137,25 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         if (trackedFields.contains("status") && memento.getStatus() != null) {
             post.setStatus(memento.getStatus());
         }
-        // end t7 zasady3
 
-        // Zapisz zmiany
         postService.save(post);
 
-        // Aktualizuj tagi tylko jeśli są śledzone
         if (trackedFields.contains("tags") && memento.getTagNames() != null) {
             tagUpdateService.handleTagsUpdate(postId, memento.getTagNames());
         }
 
         return true;
+    }
+
+    protected List<PostMemento> getHistoryForPost(Long postId) {
+        return postHistory.get(postId);
+    }
+
+    protected PostMemento loadMemento(List<PostMemento> history, int versionIndex) {
+        if (history == null || versionIndex < 0 || versionIndex >= history.size()) {
+            return null;
+        }
+        return history.get(versionIndex);
     }
 
     @Override
@@ -159,7 +173,6 @@ public class PostHistoryServiceImpl implements PostHistoryService {
         mementoManager.clearMementos(postId);
     }
 
-    // t7 zasady3: Metody do konfiguracji zachowania historii
     public void setHistoryConfig(String key, Object value) {
         historyConfig.put(key, value);
     }
@@ -167,6 +180,4 @@ public class PostHistoryServiceImpl implements PostHistoryService {
     public Object getHistoryConfig(String key) {
         return historyConfig.get(key);
     }
-    // end t7 zasady3
 }
-// Koniec, L4 Memento 2

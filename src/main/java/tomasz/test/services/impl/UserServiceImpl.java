@@ -2,6 +2,7 @@ package tomasz.test.services.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tomasz.test.exceptions.UserException;
@@ -16,12 +17,13 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+//t8 zasady1 - Convert to abstract base class to support LSP implementations
 // t7 zasady1: Klasa UserServiceImpl ma teraz jedną odpowiedzialność - zarządzanie podstawowymi danymi użytkownika
 @Service
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class UserServiceImpl implements UserService {
+public abstract class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordService passwordService;
@@ -29,6 +31,15 @@ public class UserServiceImpl implements UserService {
 
     // t7 zasady3: Konfiguracja sterowana danymi dla operacji na użytkownikach
     private final Map<String, Object> userServiceConfig = new HashMap<>();
+    protected final PasswordEncoder passwordEncoder;
+
+    // usage t8 zasady
+    // Template method that can be overridden by subclasses
+    protected void prepareUserBeforeRegistration(User user) {
+        // Default implementation - just add the base role
+        user.getRoles().add("ROLE_USER");
+    }
+    // end t8 zasady
 
     // t7 zasady3: Mapa funkcji walidujących dla różnych aspektów użytkownika
     private final Map<String, Predicate<User>> validators = new HashMap<>();
@@ -102,6 +113,9 @@ public class UserServiceImpl implements UserService {
             }
         }
 
+        // usage t8 zasady
+        prepareUserBeforeRegistration(user);
+        // end t8 zasady
         // Dodanie domyślnej roli z konfiguracji
         String defaultRole = (String) userServiceConfig.getOrDefault("defaultRole", "ROLE_USER");
         user.getRoles().add(defaultRole);
@@ -126,11 +140,31 @@ public class UserServiceImpl implements UserService {
         }
         // end t7 zasady3
 
+        // usage t8 zasady
+        beforeUserSave(user);
+        // end t8 zasady
+
         User savedUser = userRepository.save(user);
         log.info("Saved user {} with roles: {} and password hash: {}",
                 savedUser.getUsername(), savedUser.getRoles(), savedUser.getPassword());
+
+        // usage t8 zasady
+        afterUserSave(savedUser);
+        // end t8 zasady
+
         return savedUser;
     }
+
+    // usage t8 zasady
+    // Hook methods for subclasses to extend functionality
+    protected void beforeUserSave(User user) {
+        // Default implementation does nothing
+    }
+
+    protected void afterUserSave(User user) {
+        // Default implementation does nothing
+    }
+    // end t8 zasady
 
     @Override
     public Optional<User> findByUsername(String username) {

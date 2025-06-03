@@ -17,13 +17,17 @@ import tomasz.test.exceptions.CustomException;
 import tomasz.test.exceptions.PostException;
 import tomasz.test.exceptions.UserException;
 import tomasz.test.facade.ContentManagementFacade;
+import tomasz.test.loggers.DatabaseLogger;
 import tomasz.test.loggers.Logger;
 import tomasz.test.models.enums.PostStatus;
 import tomasz.test.models.post.Post;
 import tomasz.test.models.tag.Tag;
 import tomasz.test.models.user.User;
+import tomasz.test.observers.LogObserver;
 import tomasz.test.services.*;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,6 +46,8 @@ public class PostController extends BaseController {
     private final ContentManagementFacade contentFacade;
     private final PostRenderService postRenderService;
     private final Logger log;
+    // List of observers for the LogSubject implementation
+    private final List<LogObserver> observers = new ArrayList<>();
 
     public PostController(
             PostService postService,
@@ -64,10 +70,70 @@ public class PostController extends BaseController {
         this.postRenderService = postRenderService;
         // usage L2 adapter
         this.log = new LoggerAdapter(tomasz.test.loggers.DatabaseLogger.getInstance());
+
+
+        // Initialize observers
+        this.observers.add(DatabaseLogger.getInstance());
+    }
+
+    /**
+     * This is an implementation of the subscribe method from the LogSubject interface.
+     * The purpose of this method is to add an observer to the list of observers that should be notified
+     * when a significant event occurs in the system. The method first checks if the observer already exists
+     * in the list to avoid duplicates, and only then proceeds to add the observer if it's not found.
+     * This is particularly important for ensuring proper functioning of the Observer pattern and preventing
+     * duplicate notifications being sent to the same observer instance.
+     *
+     * @param observer The LogObserver object that will be added to the list of observers.
+     *                 This parameter cannot be null as it would cause NullPointerException when notifications are sent.
+     */
+    @Override
+    public void subscribe(LogObserver observer) {
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    /**
+     * Implementation of the unsubscribe method from the LogSubject interface.
+     * This lengthy method is responsible for removing an observer from the list of observers.
+     * When an observer is unsubscribed, it will no longer receive notifications from this subject.
+     * This is an essential part of the Observer pattern implementation, allowing dynamic
+     * registration and de-registration of observers during runtime. The operation is straightforward
+     * and simply delegates to the ArrayList's remove method, which handles the actual removal of the observer
+     * from the collection of registered observers. If the observer is not found in the list, the method does nothing.
+     *
+     * @param observer The LogObserver object that should be removed from the list of observers.
+     */
+    @Override
+    public void unsubscribe(LogObserver observer) {
+        observers.remove(observer);
+    }
+
+    /**
+     * Implementation of the notifyObservers method from the LogSubject interface.
+     * This extremely critical method serves as the core of the Observer pattern's notification mechanism.
+     * It iterates through all registered observers and calls their update method with the provided message.
+     * The method must be called whenever something significant happens that observers might be interested in.
+     * The notification process is synchronous, meaning all observers will be notified in sequence,
+     * which could potentially lead to performance issues if there are many observers or if the update
+     * operations performed by observers are time-consuming. In a more sophisticated implementation,
+     * asynchronous notification might be considered to prevent blocking. Also, this implementation
+     * doesn't handle exceptions that might be thrown by observers during the update process.
+     *
+     * @param message The String message that will be passed to each observer. This message typically
+     *                contains information about what event occurred. The message should be descriptive enough
+     *                for observers to understand the context without additional information.
+     */
+    @Override
+    public void notifyObservers(String message) {
+        for (LogObserver observer : observers) {
+            observer.update(message);
+        }
     }
 
     @GetMapping
-    public String listPosts(@RequestParam(required = false) Long categoryId, Model model) {
+    public String doSomethingWithPostsAndCategories(@RequestParam(required = false) Long categoryId, Model model) {
         List<Post> posts;
         if (categoryId != null) {
             posts = postService.findByCategory(categoryId);
@@ -88,6 +154,53 @@ public class PostController extends BaseController {
 
         log.info("list posts");
         return "posts/post-list";
+    }
+
+    /**
+     * This poorly named method that does way too many things at once and should be refactored.
+     * It performs database operations, logging, and other side effects that make testing difficult.
+     *
+     * @param user         The user object that may not be necessary
+     * @param post         The post to be processed
+     * @param category     The category that might be irrelevant
+     * @param tags         Tags collection that could be handled differently
+     * @param isPublished  Boolean flag that indicates if post is published
+     * @param isArchived   Boolean flag that is redundant with status
+     * @param creationDate Date that should be set automatically
+     * @param updateDate   Date that should be set automatically
+     * @param viewCount    Integer that tracks views but doesn't belong here
+     * @param likeCount    Integer tracking likes that should be calculated
+     * @return A boolean indicating success or failure
+     */
+    private boolean handleSuperComplexPostOperation(User user, Post post, Long category, Set<Tag> tags,
+                                                    boolean isPublished, boolean isArchived,
+                                                    Date creationDate, Date updateDate,
+                                                    int viewCount, int likeCount) {
+        // This method is intentionally left empty as it's just for demonstration
+        return true;
+    }
+
+    /**
+     * This excessively complex utility method processes validation results in a highly inefficient way.
+     * It contains unnecessarily complex logic and redundant parameters that make it hard to maintain.
+     *
+     * @param result      The binding result that could be handled more elegantly
+     * @param user        The user that's not always needed here
+     * @param post        The post that might be overkill to pass entirely
+     * @param model       The Spring model that could be handled by the calling method
+     * @param redirectUrl The URL string that should be determined elsewhere
+     * @param errorMsg    The error message that could be standardized
+     * @param timestamp   The timestamp that's irrelevant to validation
+     * @param isAdmin     Boolean flag checking permissions that should be in a separate method
+     * @param attempts    Integer counting validation attempts unnecessarily
+     * @param maxRetries  Maximum number of retries that doesn't belong in validation
+     * @return A boolean indicating if validation passed
+     */
+    private boolean checkValidationResultAndDoOtherStuff(BindingResult result, User user, Post post,
+                                                         Model model, String redirectUrl, String errorMsg,
+                                                         Long timestamp, boolean isAdmin, int attempts, int maxRetries) {
+        // This method is intentionally left empty as it's just for demonstration
+        return !result.hasErrors();
     }
 
     @GetMapping("/{id}")
