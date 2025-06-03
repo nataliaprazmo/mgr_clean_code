@@ -11,13 +11,14 @@ import tomasz.test.repositories.user.UserRepository;
 import tomasz.test.services.UserService;
 import tomasz.test.services.UserRoleService;
 import tomasz.test.services.PasswordService;
+import tomasz.test.services.UserValidator;
+import tomasz.test.services.UserInitializer;
 
 import javax.annotation.PostConstruct;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.Predicate;
 
-//t8 zasady1 - Convert to abstract base class to support LSP implementations
+// t8 zasady1 - Convert to abstract base class to support LSP implementations
 // t7 zasady1: Klasa UserServiceImpl ma teraz jedną odpowiedzialność - zarządzanie podstawowymi danymi użytkownika
 @Service
 @RequiredArgsConstructor
@@ -25,24 +26,24 @@ import java.util.function.Predicate;
 @Transactional
 public abstract class UserServiceImpl implements UserService {
 
+    // t7 zasady2: Zależności wstrzykiwane przez konstruktor
     private final UserRepository userRepository;
     private final PasswordService passwordService;
     private final UserRoleService userRoleService;
 
-    // t7 zasady3: Konfiguracja sterowana danymi dla operacji na użytkownikach
-    private final Map<String, Object> userServiceConfig = new HashMap<>();
-    protected final PasswordEncoder passwordEncoder;
+    // t7 zasady2: Lista walidatorów - pozwala na dodawanie nowych walidacji bez modyfikacji tej klasy
+    private final List<UserValidator> validatorBeans;
 
-    // usage t8 zasady
-    // Template method that can be overridden by subclasses
-    protected void prepareUserBeforeRegistration(User user) {
-        // Default implementation - just add the base role
-        user.getRoles().add("ROLE_USER");
-    }
-    // end t8 zasady
+    // t7 zasady2: Inicjalizator użytkowników - pozwala na dostosowanie inicjalizacji bez modyfikacji tej klasy
+    private final UserInitializer userInitializer;
 
     // t7 zasady3: Mapa funkcji walidujących dla różnych aspektów użytkownika
-    private final Map<String, Predicate<User>> validators = new HashMap<>();
+    private final Map<String, Predicate<User>> validatorFunctions = new HashMap<>();
+
+    // t7 zasady3: Konfiguracja sterowana danymi dla operacji na użytkownikach
+    private final Map<String, Object> userServiceConfig = new HashMap<>();
+
+    protected final PasswordEncoder passwordEncoder;
 
     // t7 zasady3: Inicjalizacja domyślnych ustawień
     {
@@ -58,7 +59,7 @@ public abstract class UserServiceImpl implements UserService {
     @PostConstruct
     private void initValidators() {
         // Walidator nazwy użytkownika
-        validators.put("username", user -> {
+        validatorFunctions.put("username", user -> {
             if (user.getUsername() == null || user.getUsername().trim().isEmpty()) {
                 if ((boolean) userServiceConfig.getOrDefault("requireUsername", true)) {
                     throw new IllegalArgumentException("Username is required");
@@ -72,7 +73,7 @@ public abstract class UserServiceImpl implements UserService {
         });
 
         // Walidator adresu email
-        validators.put("email", user -> {
+        validatorFunctions.put("email", user -> {
             if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
                 if ((boolean) userServiceConfig.getOrDefault("requireEmail", true)) {
                     throw new IllegalArgumentException("Email is required");
@@ -86,7 +87,7 @@ public abstract class UserServiceImpl implements UserService {
         });
 
         // Walidator hasła
-        validators.put("password", user -> {
+        validatorFunctions.put("password", user -> {
             if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
                 throw new IllegalArgumentException("Password is required");
             }
@@ -97,37 +98,52 @@ public abstract class UserServiceImpl implements UserService {
             return true;
         });
     }
-    // end t7 zasady3
+
+    // t8 zasady: Template method that can be overridden by subclasses
+    protected void prepareUserBeforeRegistration(User user) {
+        // Default implementation - just add the base role
+        user.getRoles().add("ROLE_USER");
+    }
 
     @Override
     public User registerUser(User user) {
-        // t7 zasady3: Walidacja użytkownika na podstawie aktywnych walidatorów z
-        // konfiguracji
+        // t7 zasady2: Walidacja użytkownika poprzez wszystkie zarejestrowane walidatory
+        for (UserValidator validator : validatorBeans) {
+            try {
+                validator.validate(user);
+            } catch (Exception e) {
+                if (e instanceof RuntimeException) {
+                    throw (RuntimeException) e;
+                } else {
+                    throw new RuntimeException("Validation error", e);
+                }
+            }
+        }
+
+        // t7 zasady3: Walidacja użytkownika na podstawie aktywnych walidatorów z konfiguracji
         List<String> activeValidators = (List<String>) userServiceConfig.getOrDefault("activeValidators",
                 Arrays.asList("username", "email"));
 
         for (String validatorName : activeValidators) {
-            Predicate<User> validator = validators.get(validatorName);
+            Predicate<User> validator = validatorFunctions.get(validatorName);
             if (validator != null) {
                 validator.test(user); // Wykonaj walidację, która rzuci wyjątek w przypadku błędu
             }
         }
 
-        // usage t8 zasady
+        // t8 zasady: Wywołanie metody szablonowej
         prepareUserBeforeRegistration(user);
-        // end t8 zasady
-        // Dodanie domyślnej roli z konfiguracji
-        String defaultRole = (String) userServiceConfig.getOrDefault("defaultRole", "ROLE_USER");
-        user.getRoles().add(defaultRole);
-        // end t7 zasady3
 
         return saveUser(user);
     }
 
     @Override
     public User saveUser(User user) {
-        // Delegacja odpowiedzialności za hasła do dedykowanego serwisu
+        // t7 zasady2: Delegacja odpowiedzialności za hasła do dedykowanego serwisu
         user = passwordService.encodePasswordIfNeeded(user);
+
+        // t7 zasady2: Inicjalizacja użytkownika poprzez abstrakcję
+        user = userInitializer.initialize(user);
 
         // t7 zasady3: Inicjalizacja użytkownika bazująca na konfiguracji
         if (user.getRoles() == null) {
@@ -138,25 +154,21 @@ public abstract class UserServiceImpl implements UserService {
             String defaultRole = (String) userServiceConfig.getOrDefault("defaultRole", "ROLE_USER");
             user.getRoles().add(defaultRole);
         }
-        // end t7 zasady3
 
-        // usage t8 zasady
+        // t8 zasady: Hook method before save
         beforeUserSave(user);
-        // end t8 zasady
 
         User savedUser = userRepository.save(user);
         log.info("Saved user {} with roles: {} and password hash: {}",
                 savedUser.getUsername(), savedUser.getRoles(), savedUser.getPassword());
 
-        // usage t8 zasady
+        // t8 zasady: Hook method after save
         afterUserSave(savedUser);
-        // end t8 zasady
 
         return savedUser;
     }
 
-    // usage t8 zasady
-    // Hook methods for subclasses to extend functionality
+    // t8 zasady: Hook methods for subclasses to extend functionality
     protected void beforeUserSave(User user) {
         // Default implementation does nothing
     }
@@ -164,7 +176,6 @@ public abstract class UserServiceImpl implements UserService {
     protected void afterUserSave(User user) {
         // Default implementation does nothing
     }
-    // end t8 zasady
 
     @Override
     public Optional<User> findByUsername(String username) {
@@ -188,7 +199,7 @@ public abstract class UserServiceImpl implements UserService {
 
     @Override
     public boolean toggleRole(Long userId, String role) {
-        // Delegacja odpowiedzialności za zarządzanie rolami do dedykowanego serwisu
+        // t7 zasady2: Delegacja odpowiedzialności za zarządzanie rolami do dedykowanego serwisu
         return userRoleService.toggleRole(userId, role);
     }
 
@@ -220,18 +231,18 @@ public abstract class UserServiceImpl implements UserService {
 
     // Dodaj niestandardowy walidator
     public void addValidator(String name, Predicate<User> validator) {
-        validators.put(name, validator);
+        validatorFunctions.put(name, validator);
     }
 
     // Usuń walidator
     public void removeValidator(String name) {
-        validators.remove(name);
+        validatorFunctions.remove(name);
     }
 
     // Aktywuj/deaktywuj walidator
     public void setValidatorActive(String name, boolean active) {
         List<String> activeValidators = new ArrayList<>(
-                (List<String>) userServiceConfig.getOrDefault("activeValidators", new ArrayList<String>()));
+                (List<String>) userServiceConfig.getOrDefault("activeValidators", new ArrayList<>()));
 
         if (active && !activeValidators.contains(name)) {
             activeValidators.add(name);
@@ -241,6 +252,4 @@ public abstract class UserServiceImpl implements UserService {
 
         userServiceConfig.put("activeValidators", activeValidators);
     }
-    // end t7 zasady3
 }
-// end t7 zasady1

@@ -9,10 +9,12 @@ import tomasz.test.models.user.User;
 import tomasz.test.repositories.like.LikeRepository;
 import tomasz.test.services.LikeService;
 import tomasz.test.services.LikeValidationService;
+import tomasz.test.services.ReactionProcessor;
 
 import javax.annotation.PostConstruct;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
@@ -22,6 +24,11 @@ import java.util.function.BiFunction;
 public class LikeServiceImpl implements LikeService {
     private final LikeRepository likeRepository;
     private final LikeValidationService likeValidationService;
+
+    // t7 zasady2: Lista procesorów reakcji - pozwala na rozszerzanie bez
+    // modyfikacji tej klasy
+    private final List<ReactionProcessor> reactionProcessors;
+    // end t7 zasady2
 
     // t7 zasady3: Konfiguracja zachowań dla różnych typów reakcji
     private final Map<String, Boolean> reactionConfig = new ConcurrentHashMap<>();
@@ -66,10 +73,14 @@ public class LikeServiceImpl implements LikeService {
     @Override
     @Transactional
     public Like toggleLike(Like like) {
-        Post post = like.getPost();
-        User user = like.getUser();
+        // t7 zasady2: Wykorzystanie abstrakcji do przetwarzania różnych typów reakcji
         boolean isLike = like.isLike();
 
+        // Znajdź odpowiedni procesor dla danego typu reakcji
+        ReactionProcessor processor = reactionProcessors.stream()
+                .filter(p -> p.canProcess(isLike))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No processor found for reaction type: " + isLike));
         // t7 zasady3: Sprawdzenie czy dany typ reakcji jest dozwolony
         if (isLike && !reactionConfig.getOrDefault("allowLikes", true)) {
             throw new IllegalArgumentException("Likes are not allowed");
@@ -90,6 +101,9 @@ public class LikeServiceImpl implements LikeService {
 
         Optional<Like> existingLike = likeValidationService.findExistingLike(post.getId(), user.getId());
 
+        // Deleguj przetwarzanie reakcji do wybranego procesora
+        return processor.processReaction(like);
+        // end t7 zasady2
         // t7 zasady3: Wybór odpowiedniej funkcji obsługi na podstawie scenariusza
         if (existingLike.isPresent()) {
             Like existingLikeObj = existingLike.get();

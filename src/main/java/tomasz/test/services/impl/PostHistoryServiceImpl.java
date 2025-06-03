@@ -4,22 +4,23 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tomasz.test.memento.PostMemento;
 import tomasz.test.models.post.Post;
-import tomasz.test.models.tag.Tag;
+import tomasz.test.services.MementoCreator;
 import tomasz.test.services.MementoManager;
 import tomasz.test.services.PostHistoryService;
-import tomasz.test.services.PostService;
-import tomasz.test.services.TagUpdateService;
+import tomasz.test.services.StateRestorer;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 //t8 zasady1 - Base post history service with LSP support
 @Service
 @RequiredArgsConstructor
 public class PostHistoryServiceImpl implements PostHistoryService {
-    private final PostService postService;
-    private final TagUpdateService tagUpdateService;
+
+    // t7 zasady2: Zależność od abstrakcji zamiast od konkretnych implementacji
     private final MementoManager mementoManager;
+    private final MementoCreator mementoCreator;
+    private final StateRestorer stateRestorer;
+    // end t7 zasady2
 
     // Mapa przechowująca historię wersji postów (w praktyce powinno być zapisywane w bazie danych)
     protected final Map<Long, List<PostMemento>> postHistory = new HashMap<>();
@@ -43,21 +44,10 @@ public class PostHistoryServiceImpl implements PostHistoryService {
 
     @Override
     public void saveState(Post post, String username) {
+        // t7 zasady2: Delegacja tworzenia memento do abstrakcji
+        PostMemento memento = mementoCreator.createMemento(post, username);
+        // end t7 zasady2
         Long postId = post.getId();
-
-        // t7 zasady3: Zbieranie tylko tych pól, które są skonfigurowane do śledzenia
-        List<String> trackedFields = (List<String>) historyConfig.get("trackedFields");
-
-        // Pobierz nazwy tagów dla posta tylko jeśli tagi są śledzone
-        Set<String> tagNames = Collections.emptySet();
-        if (trackedFields.contains("tags")) {
-            tagNames = post.getTags().stream()
-                    .map(Tag::getName)
-                    .collect(Collectors.toSet());
-        }
-
-        // Create memento using template method
-        PostMemento memento = createMemento(post, tagNames, username);
 
         // Dodaj do historii
         saveMemento(postId, memento);
@@ -119,31 +109,8 @@ public class PostHistoryServiceImpl implements PostHistoryService {
             return false;
         }
 
-        // t7 zasady3: Przywracanie tylko tych pól, które są skonfigurowane do śledzenia
-        List<String> trackedFields = (List<String>) historyConfig.get("trackedFields");
-
-        if (trackedFields.contains("title") && memento.getTitle() != null) {
-            post.setTitle(memento.getTitle());
-        }
-
-        if (trackedFields.contains("content") && memento.getContent() != null) {
-            post.setContent(memento.getContent());
-        }
-
-        if (trackedFields.contains("category") && memento.getCategory() != null) {
-            post.setCategory(memento.getCategory());
-        }
-
-        if (trackedFields.contains("status") && memento.getStatus() != null) {
-            post.setStatus(memento.getStatus());
-        }
-
-        postService.save(post);
-
-        if (trackedFields.contains("tags") && memento.getTagNames() != null) {
-            tagUpdateService.handleTagsUpdate(postId, memento.getTagNames());
-        }
-
+        // t7 zasady2: Delegacja przywracania stanu do abstrakcji
+        stateRestorer.restoreState(post, memento);
         return true;
     }
 
